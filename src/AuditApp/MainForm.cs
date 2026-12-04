@@ -19,15 +19,14 @@ namespace AuditApp
         private static readonly Color RiskColor = Color.FromArgb(230, 126, 0);
         private static readonly Color GoodColor = Color.FromArgb(46, 125, 50);
 
-        private readonly TextBox _client = new TextBox();
         private readonly Dictionary<string, CheckBox> _sections = new Dictionary<string, CheckBox>();
         private readonly CheckBox _searchUpdates = new CheckBox { Text = "шукати доступні оновлення (довго)", AutoSize = true };
         private readonly CheckBox _clientReport = new CheckBox { Text = "Для клієнта", Checked = true, AutoSize = true };
         private readonly CheckBox _techReport = new CheckBox { Text = "Технічний", Checked = true, AutoSize = true };
         private readonly CheckBox _desktopCopy = new CheckBox { Text = "Зберегти звіт для клієнта на робочий стіл", AutoSize = true };
-        private readonly Button _start = new Button { Text = "▶  Почати перевірку", AutoSize = true, Padding = new Padding(10, 4, 10, 4) };
-        private readonly Button _cancel = new Button { Text = "Скасувати", AutoSize = true, Visible = false };
-        private readonly ProgressBar _progress = new ProgressBar { Dock = DockStyle.Fill, Visible = false, Height = 22 };
+        private readonly AccentButton _start = new AccentButton { Text = "▶  Почати перевірку", Anchor = AnchorStyles.Right };
+        private readonly Button _cancel = new Button { Text = "Скасувати", AutoSize = true, Visible = false, Anchor = AnchorStyles.Right };
+        private readonly GradientProgressBar _progress = new GradientProgressBar { Anchor = AnchorStyles.Left | AnchorStyles.Right, Visible = false, Margin = new Padding(0, 3, 12, 3) };
         private readonly Label _progressText = new Label { AutoSize = true, Visible = false, Anchor = AnchorStyles.Left };
         private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
@@ -64,25 +63,17 @@ namespace AuditApp
                     MaximumSize = new Size(660, 0)
                 });
 
-            // Header: client + settings
-            var head = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Top };
-            head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            head.Controls.Add(new Label { Text = "Клієнт (необов'язково):", AutoSize = true, Anchor = AnchorStyles.Left });
-            _client.Dock = DockStyle.Fill;
-            head.Controls.Add(_client);
-            var settings = new Button { Text = "⚙ Налаштування", AutoSize = true };
+            var settings = new Button { Text = "⚙ Налаштування", AutoSize = true, Anchor = AnchorStyles.Right };
             settings.Click += (s, e) =>
             {
                 using (var f = new SettingsForm())
                     if (f.ShowDialog(this) == DialogResult.OK) ApplyTheme(f.SavedTheme);
             };
-            head.Controls.Add(settings);
-            root.Controls.Add(head);
 
             // Sections
-            root.Controls.Add(Heading("Що перевіряти:"));
+            var first = Heading("Що перевіряти:");
+            first.Margin = new Padding(0, 0, 0, 4);
+            root.Controls.Add(first);
             var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -103,7 +94,7 @@ namespace AuditApp
             grid.SetColumnSpan(extra, 2);
             root.Controls.Add(grid);
 
-            var presets = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top };
+            var presets = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0) };
             var all = new Button { Text = "Вибрати все", AutoSize = true };
             var quick = new Button { Text = "Швидка перевірка", AutoSize = true };
             var none = new Button { Text = "Зняти все", AutoSize = true };
@@ -111,7 +102,13 @@ namespace AuditApp
             quick.Click += (s, e) => { SetSections(SectionCatalog.QuickIds); _searchUpdates.Checked = false; };
             none.Click += (s, e) => { SetSections(new string[0]); _searchUpdates.Checked = false; };
             presets.Controls.AddRange(new Control[] { all, quick, none });
-            root.Controls.Add(presets);
+            // Preset buttons on the left, settings on the right of the same row.
+            var buttonsRow = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top };
+            buttonsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            buttonsRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            buttonsRow.Controls.Add(presets, 0, 0);
+            buttonsRow.Controls.Add(settings, 1, 0);
+            root.Controls.Add(buttonsRow);
 
             // Reports
             root.Controls.Add(Heading("Звіти:"));
@@ -136,7 +133,7 @@ namespace AuditApp
             BuildResultPanel();
             root.Controls.Add(_resultPanel);
 
-            _inputs.AddRange(new Control[] { _client, settings, grid, presets, reports, _desktopCopy });
+            _inputs.AddRange(new Control[] { settings, grid, presets, reports, _desktopCopy });
             foreach (var cb in _sections.Values) cb.CheckedChanged += (s, e) => UpdateState();
             _sections["updates"].CheckedChanged += (s, e) => { _searchUpdates.Enabled = _sections["updates"].Checked; if (!_searchUpdates.Enabled) _searchUpdates.Checked = false; };
             _clientReport.CheckedChanged += (s, e) => { _desktopCopy.Enabled = _clientReport.Checked; UpdateState(); };
@@ -217,12 +214,11 @@ namespace AuditApp
             });
             var client = _clientReport.Checked;
             var tech = _techReport.Checked;
-            var clientName = _client.Text.Trim();
             var desktop = _desktopCopy.Checked && client;
             var token = _cts.Token;
             try
             {
-                _outcome = await Task.Run(() => ScanService.Run(options, client, tech, clientName, null, null, desktop, progress, token));
+                _outcome = await Task.Run(() => ScanService.Run(options, client, tech, null, null, null, desktop, progress, token));
                 ShowResult(_outcome);
             }
             catch (Exception ex)
