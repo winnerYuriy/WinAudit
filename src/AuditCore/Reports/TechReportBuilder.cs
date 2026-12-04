@@ -76,7 +76,7 @@ namespace AuditCore
         private static void RawData(StringBuilder sb, SectionResult sec)
         {
             if (sec.Data == null || sec.Data.Count == 0) return;
-            sb.Append("<details>\n<summary>Сирі дані розділу</summary>\n");
+            sb.Append("<details>\n<summary>Всі дані розділу</summary>\n");
             var scalars = new List<KeyValuePair<string, object>>();
             foreach (var kv in sec.Data)
             {

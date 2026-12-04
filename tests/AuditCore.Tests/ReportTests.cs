@@ -141,6 +141,8 @@ public class ReportTests
         Assert.Contains("net.db.exposed", tech);
         Assert.Contains("net.llmnr", tech);
         Assert.Contains("<details", tech);
+        Assert.Contains("<summary>Всі дані розділу</summary>", tech);
+        Assert.DoesNotContain("Сирі", tech);
         Assert.Contains("redis-server", tech);
         Assert.Contains("listeners", tech);
         Assert.Contains("0.1.0", tech);
