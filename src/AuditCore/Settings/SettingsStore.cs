@@ -29,7 +29,8 @@ namespace AuditCore
                         LogoBase64 = Facts.Str(d, "logoBase64") ?? "",
                         LogoMime = Facts.Str(d, "logoMime") ?? "",
                         ReportsFolder = Facts.Str(d, "reportsFolder") ?? "",
-                        AnonymizeMachineName = Facts.Bool(d, "anonymizeMachineName") == true
+                        AnonymizeMachineName = Facts.Bool(d, "anonymizeMachineName") == true,
+                        Theme = ThemeChoice.Normalize(Facts.Str(d, "theme"))
                     };
                 }
                 catch (Exception)
@@ -54,6 +55,7 @@ namespace AuditCore
                 { "logoMime", s.LogoMime ?? "" },
                 { "reportsFolder", s.ReportsFolder ?? "" },
                 { "anonymizeMachineName", s.AnonymizeMachineName },
+                { "theme", ThemeChoice.Normalize(s.Theme) },
             }, indented: true);
             var primary = Path.Combine(exeDir ?? "", FileName);
             try

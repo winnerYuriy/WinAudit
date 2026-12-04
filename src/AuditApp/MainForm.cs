@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using AuditCore;
+using Microsoft.Win32;
 
 namespace AuditApp
 {
@@ -29,7 +30,7 @@ namespace AuditApp
         private readonly ProgressBar _progress = new ProgressBar { Dock = DockStyle.Fill, Visible = false, Height = 22 };
         private readonly Label _progressText = new Label { AutoSize = true, Visible = false, Anchor = AnchorStyles.Left };
         private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
-        private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0) };
+        private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
         private readonly Label _counts = new Label { AutoSize = true };
         private readonly TextBox _comment = new TextBox { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, Height = 70, Dock = DockStyle.Fill };
         private readonly Button _regenerate = new Button { Text = "Оновити звіт", AutoSize = true };
@@ -40,6 +41,7 @@ namespace AuditApp
 
         private CancellationTokenSource _cts;
         private ScanOutcome _outcome;
+        private string _themeChoice = ThemeChoice.System;
 
         public MainForm()
         {
@@ -58,7 +60,7 @@ namespace AuditApp
                 root.Controls.Add(new Label
                 {
                     Text = "Програма запущена без прав адміністратора — частина перевірок буде неповною. Запустіть її від імені адміністратора.",
-                    BackColor = Color.FromArgb(255, 243, 205), AutoSize = true, Padding = new Padding(8), Margin = new Padding(0, 0, 0, 10),
+                    BackColor = Color.FromArgb(255, 243, 205), ForeColor = Color.Black, Name = Theme.KeepColors, AutoSize = true, Padding = new Padding(8), Margin = new Padding(0, 0, 0, 10),
                     MaximumSize = new Size(660, 0)
                 });
 
@@ -71,7 +73,11 @@ namespace AuditApp
             _client.Dock = DockStyle.Fill;
             head.Controls.Add(_client);
             var settings = new Button { Text = "⚙ Налаштування", AutoSize = true };
-            settings.Click += (s, e) => { using (var f = new SettingsForm()) f.ShowDialog(this); };
+            settings.Click += (s, e) =>
+            {
+                using (var f = new SettingsForm())
+                    if (f.ShowDialog(this) == DialogResult.OK) ApplyTheme(f.SavedTheme);
+            };
             head.Controls.Add(settings);
             root.Controls.Add(head);
 
@@ -148,6 +154,22 @@ namespace AuditApp
                 _cts.Cancel();   // Program.Main ends the process, background sections included
             };
             UpdateState();
+
+            ApplyTheme(SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir).Theme);
+            // "Як у Windows": follow the Windows light/dark switch while the program is open.
+            UserPreferenceChangedEventHandler onPrefs = (s, e) =>
+            {
+                if (_themeChoice == ThemeChoice.System && IsHandleCreated)
+                    BeginInvoke((Action)(() => ApplyTheme(_themeChoice)));
+            };
+            SystemEvents.UserPreferenceChanged += onPrefs;
+            FormClosed += (s, e) => SystemEvents.UserPreferenceChanged -= onPrefs;
+        }
+
+        private void ApplyTheme(string choice)
+        {
+            _themeChoice = ThemeChoice.Normalize(choice);
+            Theme.Apply(this, Theme.IsDark(_themeChoice));
         }
 
         private void BuildResultPanel()

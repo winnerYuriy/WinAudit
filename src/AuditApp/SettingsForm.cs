@@ -19,7 +19,12 @@ namespace AuditApp
         private readonly TextBox _folder = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
         private readonly CheckBox _anonymize = new CheckBox { Text = "Приховувати ім'я комп'ютера у звітах", AutoSize = true };
         private readonly PictureBox _logo = new PictureBox { Size = new Size(160, 64), SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle };
+        private readonly ComboBox _theme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
+        private static readonly string[] ThemeValues = { ThemeChoice.System, ThemeChoice.Light, ThemeChoice.Dark };
         private string _logoBase64 = "";
+
+        /// <summary>Theme saved by the last successful "Зберегти".</summary>
+        public string SavedTheme { get; private set; }
         private string _logoMime = "";
 
         public SettingsForm()
@@ -67,6 +72,13 @@ namespace AuditApp
             t.Controls.Add(_folder);
             t.Controls.Add(folderButtons);
 
+            _theme.Items.AddRange(new object[] { "Як у Windows", "Світла", "Темна" });
+            // Preview: the dialog repaints at once; the main window changes after "Зберегти".
+            _theme.SelectedIndexChanged += (s, e) => Theme.Apply(this, Theme.IsDark(SelectedTheme()));
+            t.Controls.Add(Lbl("Тема вікна:"));
+            t.Controls.Add(_theme);
+            t.Controls.Add(new Label());
+
             t.Controls.Add(new Label());
             t.Controls.Add(_anonymize);
             t.SetColumnSpan(_anonymize, 2);
@@ -90,6 +102,7 @@ namespace AuditApp
             _website.Text = st.Website;
             _folder.Text = st.ReportsFolder;
             _anonymize.Checked = st.AnonymizeMachineName;
+            _theme.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeValues, ThemeChoice.Normalize(st.Theme)));
             _logoBase64 = st.LogoBase64 ?? "";
             _logoMime = st.LogoMime ?? "";
             SetPreview();
@@ -140,13 +153,15 @@ namespace AuditApp
                 LogoBase64 = _logoBase64,
                 LogoMime = _logoMime,
                 ReportsFolder = _folder.Text.Trim(),
-                AnonymizeMachineName = _anonymize.Checked
+                AnonymizeMachineName = _anonymize.Checked,
+                Theme = SelectedTheme()
             };
             try
             {
                 var path = SettingsStore.Save(s, AppInfo.ExeDir, AppInfo.AppDataDir);
                 if (!path.StartsWith(AppInfo.ExeDir, StringComparison.OrdinalIgnoreCase))
                     MessageBox.Show(this, "Папка програми лише для читання, тому налаштування збережено в:\n" + path, "Налаштування", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SavedTheme = s.Theme;
                 DialogResult = DialogResult.OK;
                 Close();
             }
@@ -154,6 +169,11 @@ namespace AuditApp
             {
                 MessageBox.Show(this, ex.Message, "Не вдалося зберегти налаштування", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private string SelectedTheme()
+        {
+            return ThemeValues[Math.Max(0, _theme.SelectedIndex)];
         }
 
         private static void Row(TableLayoutPanel t, string label, Control c)
