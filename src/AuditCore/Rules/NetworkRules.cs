@@ -24,6 +24,16 @@ namespace AuditCore.Rules
             new Db("Elasticsearch", 9200, "elasticsearch"),
         };
 
+        private static readonly KeyValuePair<string, string>[] Vpns =
+        {
+            new KeyValuePair<string, string>("zerotier", "ZeroTier"),
+            new KeyValuePair<string, string>("tailscale", "Tailscale"),
+            new KeyValuePair<string, string>("wireguard", "WireGuard"),
+            new KeyValuePair<string, string>("openvpn", "OpenVPN"),
+            new KeyValuePair<string, string>("hamachi", "Hamachi"),
+            new KeyValuePair<string, string>("radmin", "Radmin VPN"),
+        };
+
         public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
         {
             var d = R.Data(scan, "network");
@@ -87,6 +97,16 @@ namespace AuditCore.Rules
                     "Якщо пароль доступу слабкий або його дізнаються шахраї, вони зможуть керувати комп'ютером.",
                     "Вимкнути автозапуск або видалити програму, якщо постійний доступ не потрібен; встановити надійний пароль.",
                     Facts.Str(t, "name") + ": service installed, start=Auto", new[] { t });
+
+            // VPN clients (informational)
+            var procs = Facts.List(d, "listeners").Concat(Facts.List(d, "connections")).Select(x => Facts.Str(x, "process") ?? "").ToList();
+            var vpns = Vpns.Where(v => procs.Any(p => p.StartsWith(v.Key, StringComparison.OrdinalIgnoreCase))).Select(v => v.Value).Distinct().ToList();
+            if (vpns.Count > 0)
+                yield return R.F("net.vpn", Severity.Info,
+                    "Встановлено VPN-клієнт: " + string.Join(", ", vpns),
+                    "VPN з'єднує комп'ютер з іншою мережею; учасники цієї мережі можуть бачити його як сусіда в локальній мережі.",
+                    "Переконатися, що VPN потрібен і в мережі лише довірені учасники.",
+                    "VPN processes: " + string.Join(", ", vpns));
 
             // Shares open to Everyone (excluding administrative X$ shares)
             var open = Facts.List(d, "shares").Where(s => Facts.Bool(s, "everyone") == true && !(Facts.Str(s, "name") ?? "").EndsWith("$", StringComparison.Ordinal)).ToList();

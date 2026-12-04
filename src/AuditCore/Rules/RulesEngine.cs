@@ -16,6 +16,8 @@ namespace AuditCore
             new NetworkRules(),
             new AccountsRules(),
             new SystemRules(),
+            new AutostartRules(),
+            new SoftwareRules(),
         };
 
         /// <summary>Runs every rule, stores findings in their sections and returns them sorted
