@@ -6,6 +6,7 @@ namespace AuditCore.Rules
 {
     internal sealed class AutostartRules : IRule
     {
+        private const string OrphanFlag = "file missing";
         private const string DisguiseFlag = "NON-MICROSOFT FILE IN \\Microsoft\\";
 
         public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
@@ -15,7 +16,8 @@ namespace AuditCore.Rules
 
             var tasks = Facts.List(d, "suspiciousTasks");
             var disguised = tasks.Where(t => Facts.List(t, "flags").OfType<string>().Any(f => f.StartsWith(DisguiseFlag, StringComparison.OrdinalIgnoreCase))).ToList();
-            var other = tasks.Except(disguised).ToList();
+            var orphans = tasks.Except(disguised).Where(t => Facts.List(t, "flags").OfType<string>().All(f => f.StartsWith(OrphanFlag, StringComparison.OrdinalIgnoreCase))).ToList();
+            var other = tasks.Except(disguised).Except(orphans).ToList();
             if (disguised.Count > 0)
                 yield return R.F("auto.disguisedTask", Severity.Critical,
                     "Знайдено завдання, замасковане під системне",
@@ -28,6 +30,13 @@ namespace AuditCore.Rules
                     "Завдання, що запускають скрипти в обхід захисту або непідписані програми, можуть належати шкідливому ПЗ.",
                     "Переглянути ці завдання й видалити ті, що не належать відомим вам програмам.",
                     "Heuristically flagged tasks: " + string.Join("; ", other.Select(t => Facts.Str(t, "task") + " [" + string.Join(", ", Facts.List(t, "flags").OfType<string>()) + "]")), other);
+
+            if (orphans.Count > 0)
+                yield return R.F("auto.orphanTasks", Severity.Info,
+                    "Завдання в Планувальнику без програми: " + orphans.Count,
+                    "Такі завдання нічого не запускають; це залишки видалених програм.",
+                    "Можна видалити ці завдання в Планувальнику, якщо вони не належать Windows.",
+                    "Tasks whose action file is missing: " + string.Join("; ", orphans.Select(t => Facts.Str(t, "task"))), orphans);
 
             var unsigned = new List<object>();
             foreach (var key in new[] { "startup", "services", "processes" })

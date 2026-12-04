@@ -35,7 +35,7 @@ public class RulesAutostartSoftwareTests
     {
         var f = Assert.Single(Eval(Owner()), x => x.Id == "auto.suspiciousTasks");
         Assert.Equal(Severity.Warning, f.Severity);
-        Assert.Equal(3, f.Tech.Evidence.Count);
+        Assert.Equal(2, f.Tech.Evidence.Count);
         Assert.DoesNotContain(Eval(Owner()), x => x.Id == "auto.disguisedTask");
     }
 
@@ -54,6 +54,18 @@ public class RulesAutostartSoftwareTests
         var f = Eval(Owner().With("autostart", "suspiciousTasks",
             "[{\"task\":\"\\\\Microsoft\\\\Windows\\\\UpdateOrchestrator\\\\USO_UxBroker\",\"runAs\":\"SYSTEM\",\"signer\":\"FILE NOT FOUND\",\"flags\":[\"file missing (orphan task)\"],\"action\":\"%systemroot%\\\\system32\\\\MusNotification.exe\"}]"));
         Assert.DoesNotContain(f, x => x.Id == "auto.disguisedTask");
+    }
+
+    [Fact]
+    public void OrphanOnlyTasks_InfoNotWarning()
+    {
+        var f = Eval(Owner());
+        var o = Assert.Single(f, x => x.Id == "auto.orphanTasks");
+        Assert.Equal(Severity.Info, o.Severity);
+        Assert.Single(o.Tech.Evidence);
+        var only = Eval(Owner().With("autostart", "suspiciousTasks",
+            "[{\"task\":\"\\\\Microsoft\\\\Office\\\\Office 15 Subscription Heartbeat\",\"runAs\":\"SYSTEM\",\"signer\":\"FILE NOT FOUND\",\"flags\":[\"file missing (orphan task)\"],\"action\":\"x\"}]"));
+        Assert.DoesNotContain(only, x => x.Id == "auto.suspiciousTasks");
     }
 
     [Fact]
