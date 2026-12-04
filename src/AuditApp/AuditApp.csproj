@@ -6,6 +6,7 @@
     <RootNamespace>AuditApp</RootNamespace>
     <AssemblyName>AuditApp</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <Version>0.1.0</Version>
     <Product>Аудит безпеки ПК</Product>
     <Copyright>winnerYuriy</Copyright>
