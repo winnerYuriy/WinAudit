@@ -518,7 +518,7 @@ Add-Section 'Scheduled tasks - SUSPICIOUS (all folders incl. \Microsoft\, heuris
             $argStr = "$($a.Arguments)"
             $sig    = Get-Signer $exe
             $flags  = @()
-            if ($isMsFolder -and $sig -notmatch 'Microsoft') { $flags += 'NON-MICROSOFT FILE IN \Microsoft\ FOLDER (disguise?)' }
+            if ($isMsFolder -and $sig -ne 'FILE NOT FOUND' -and $sig -notmatch 'Microsoft') { $flags += 'NON-MICROSOFT FILE IN \Microsoft\ FOLDER (disguise?)' }
             if ($sig -like 'UNSIGNED*')                      { $flags += 'unsigned' }
             if ($sig -eq 'FILE NOT FOUND')                   { $flags += 'file missing (orphan task)' }
             if ($exe -match $userPathRx)                     { $flags += 'runs from user-writable folder' }
