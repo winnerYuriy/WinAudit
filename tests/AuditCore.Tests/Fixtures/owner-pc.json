@@ -81,7 +81,7 @@
       "dns": [ { "iface": "Ethernet", "servers": "127.0.2.2, 127.0.2.3" } ],
       "proxy": { "enabled": false, "server": "", "pac": "" },
       "hostsCustom": [],
-      "remoteTools": [ { "name": "AnyDesk", "service": true, "autoStart": true }, { "name": "ZeroTier One", "service": true, "autoStart": true } ]
+      "remoteTools": [ { "name": "AnyDesk", "service": true, "autoStart": true } ]
     } },
     { "section": "accounts", "data": {
       "users": [

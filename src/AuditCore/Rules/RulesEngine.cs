@@ -11,6 +11,11 @@ namespace AuditCore
         {
             new LicenseRules(),
             new ProtectionRules(),
+            new UpdatesRules(),
+            new FirewallRules(),
+            new NetworkRules(),
+            new AccountsRules(),
+            new SystemRules(),
         };
 
         /// <summary>Runs every rule, stores findings in their sections and returns them sorted
