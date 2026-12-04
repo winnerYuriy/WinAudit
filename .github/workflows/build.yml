@@ -28,6 +28,14 @@ jobs:
         run: dotnet build src/AuditApp -c Release
       - name: Core unit tests
         run: dotnet test tests/AuditCore.Tests -c Release
+      - name: Pester tests for PowerShell checks
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable Pester | Where-Object { $_.Version -ge [version]'5.0' })) {
+            Install-Module Pester -MinimumVersion 5.5 -Force -Scope CurrentUser -SkipPublisherCheck
+          }
+          Import-Module Pester -MinimumVersion 5.0
+          Invoke-Pester -Path tests/checks -CI -Output Detailed
       - name: Upload AuditApp.exe
         uses: actions/upload-artifact@v4
         with:
