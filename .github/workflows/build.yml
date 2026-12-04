@@ -36,6 +36,26 @@ jobs:
           }
           Import-Module Pester -MinimumVersion 5.0
           Invoke-Pester -Path tests/checks -CI -Output Detailed
+      - name: Smoke test (full scan via command line)
+        shell: pwsh
+        run: |
+          $p = Start-Process src/AuditApp/bin/Release/net48/AuditApp.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
+          $d = Get-ChildItem smoke -Recurse -Filter data.json -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($d) {
+            (Get-Content $d.FullName -Raw | ConvertFrom-Json).sections |
+              Format-Table section, ok, durationMs, error -AutoSize | Out-String -Width 300 | Write-Host
+          }
+          if ($p.ExitCode -ne 0) { throw "AuditApp exit code $($p.ExitCode)" }
+          foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
+            if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
+          }
+      - name: Upload smoke reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-reports
+          path: smoke/
+          if-no-files-found: ignore
       - name: Upload AuditApp.exe
         uses: actions/upload-artifact@v4
         with:
