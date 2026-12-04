@@ -111,6 +111,7 @@ namespace AuditCore
         public string MachineName;
         public DateTime StartedAt;
         public string AppVersion;
+        public bool Cancelled;
         public List<SectionResult> Sections = new List<SectionResult>();
 
         public SectionResult Get(string id)
@@ -126,6 +127,7 @@ namespace AuditCore
             w.Prop("machineName", MachineName);
             w.Prop("startedAt", StartedAt);
             w.Prop("appVersion", AppVersion);
+            w.Prop("cancelled", Cancelled);
             w.Prop("sections", Sections);
             w.EndObject();
         }
