@@ -94,7 +94,7 @@ namespace AuditApp
             grid.SetColumnSpan(extra, 2);
             root.Controls.Add(grid);
 
-            var presets = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0) };
+            var presets = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Left, Margin = new Padding(0) };
             var all = new Button { Text = "Вибрати все", AutoSize = true };
             var quick = new Button { Text = "Швидка перевірка", AutoSize = true };
             var none = new Button { Text = "Зняти все", AutoSize = true };
