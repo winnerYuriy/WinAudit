@@ -61,13 +61,8 @@ jobs:
             [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
             [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
-            [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
           }
           "@
-          # Diagnostic: does DWM accept the dark title bar attribute on this Windows build?
-          $f = New-Object System.Windows.Forms.Form
-          $f.add_HandleCreated({ $on = 1; Write-Host ("DWM attr20 hr=" + [Native]::DwmSetWindowAttribute($f.Handle, 20, [ref]$on, 4)) })
-          $f.Show(); [System.Windows.Forms.Application]::DoEvents(); $f.Close()
           $exe = (Resolve-Path src/AuditApp/bin/Release/net48/AuditApp.exe).Path
           $settings = Join-Path (Split-Path $exe) 'settings.json'
           function Shot([string]$name) {

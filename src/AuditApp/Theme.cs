@@ -45,7 +45,14 @@ namespace AuditApp
             Paint(form, dark);
             form.ResumeLayout(true);
             if (form.IsHandleCreated) SetTitleBar(form, dark);
-            else form.HandleCreated += (s, e) => SetTitleBar(form, dark);
+            else
+            {
+                form.HandleCreated += (s, e) => SetTitleBar(form, dark);
+                // DWM sometimes ignores the attribute set before the first show: set it again once shown.
+                EventHandler onShown = null;
+                onShown = (s, e) => { form.Shown -= onShown; SetTitleBar(form, dark); };
+                form.Shown += onShown;
+            }
             form.Invalidate(true);
         }
 
