@@ -30,7 +30,7 @@ namespace AuditApp
         private readonly Label _progressText = new Label { AutoSize = true, Visible = false, Anchor = AnchorStyles.Left };
         private readonly TableLayoutPanel _resultPanel = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Top, AutoSize = true, Visible = false, Margin = new Padding(0, 8, 0, 0) };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
-        private readonly Label _counts = new Label { AutoSize = true };
+        private readonly Label _counts = new Label { AutoSize = true, MaximumSize = new Size(660, 0) };
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200, ShowAlways = true };
         private readonly Button _openClient = new Button { Text = "Відкрити звіт для клієнта", AutoSize = true };
         private readonly Button _openTech = new Button { Text = "Відкрити технічний звіт", AutoSize = true };
@@ -250,12 +250,21 @@ namespace AuditApp
             _counts.Text = "Критичних: " + crit + " · Попереджень: " + warn +
                            (failed > 0 ? " · Не вдалося перевірити: " + failed : "") +
                            (o.Scan.Cancelled ? " · перевірку зупинено" : "") +
-                           "\nЗвіти збережено: " + o.ReportFolder;
+                           "\nЗвіти збережено: " + ShortFolder(o.ReportFolder);
             _openClient.Enabled = o.ClientReportPath != null;
             _openTech.Enabled = o.TechReportPath != null;
             _resultPanel.Visible = true;
             _progress.Value = _progress.Maximum;
             _progressText.Text = "Готово.";
+        }
+
+        /// <summary>"Звіти\PC_2026-12-04_1530" instead of the full path (the full path is one click away).</summary>
+        private static string ShortFolder(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return "";
+            var name = System.IO.Path.GetFileName(path.TrimEnd('\\'));
+            var parent = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path.TrimEnd('\\')) ?? "");
+            return string.IsNullOrEmpty(parent) ? name : parent + "\\" + name;
         }
 
         private void SetRunning(bool running)
