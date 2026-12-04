@@ -82,13 +82,12 @@ public class OrchestratorTests
         var checks = new ICheck[]
         {
             Fake("license"),
-            Fake("protection", body: ct => { cts.Cancel(); ct.WaitHandle.WaitOne(3000); return "{}"; }),
+            Fake("protection", body: ct => { cts.Cancel(); Thread.Sleep(300); return "{\"section\":\"protection\",\"data\":{}}"; }),
             third
         };
         var r = ScanOrchestrator.Run(checks, Opts(), "PC", "1.0", null, cts.Token);
         Assert.True(r.Get("license").Ok);
-        Assert.False(r.Get("protection").Ok);
-        Assert.Equal("Перевірку скасовано", r.Get("protection").Error);
+        Assert.True(r.Get("protection").Ok); // spec: Cancel stops after the current section
         Assert.Null(r.Get("firewall"));
         Assert.False(third.Ran);
         Assert.True(r.Cancelled);

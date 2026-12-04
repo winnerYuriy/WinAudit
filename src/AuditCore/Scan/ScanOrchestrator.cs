@@ -9,11 +9,10 @@ namespace AuditCore
     public static class ScanOrchestrator
     {
         public const string TimeoutError = "Перевищено час очікування";
-        public const string CancelledError = "Перевірку скасовано";
 
         /// <summary>Runs checks one after another. A check that throws, returns bad JSON or exceeds its
         /// timeout is marked failed and the scan continues. User cancellation stops the scan; finished
-        /// sections stay in the result.</summary>
+        /// sections stay in the result; the section running at that moment is allowed to finish.</summary>
         public static ScanResult Run(IList<ICheck> checks, ScanOptions options, string machineName, string appVersion,
                                      IProgress<ScanProgress> progress, CancellationToken ct)
         {
@@ -25,21 +24,16 @@ namespace AuditCore
                 if (progress != null) progress.Report(new ScanProgress { Index = i + 1, Total = checks.Count, Title = check.Title });
 
                 var sw = Stopwatch.StartNew();
-                var checkCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                // The check gets its own token: user cancellation lets the current section finish (spec),
+                // only the timeout aborts it.
+                var checkCts = new CancellationTokenSource();
                 var task = Task.Factory.StartNew(() => check.Run(options, checkCts.Token), CancellationToken.None,
                                                  TaskCreationOptions.LongRunning, TaskScheduler.Default);
                 SectionResult section;
                 bool finished;
                 try
                 {
-                    finished = task.Wait((int)Math.Min(int.MaxValue, check.Timeout.TotalMilliseconds), ct);
-                }
-                catch (OperationCanceledException)
-                {
-                    checkCts.Cancel();
-                    result.Sections.Add(SectionResult.Failed(check.Id, check.Title, CancelledError, sw.ElapsedMilliseconds));
-                    result.Cancelled = true;
-                    break;
+                    finished = task.Wait((int)Math.Min(int.MaxValue, check.Timeout.TotalMilliseconds));
                 }
                 catch (AggregateException ex)
                 {
@@ -59,14 +53,6 @@ namespace AuditCore
                 {
                     section = SectionResult.FromCheckOutput(task.Result, check.Title, sw.ElapsedMilliseconds);
                     section.Section = check.Id;
-                }
-                if (ct.IsCancellationRequested)
-                {
-                    // Cancelled while this check was finishing: keep a good result, otherwise report the cancel.
-                    if (!section.Ok) section = SectionResult.Failed(check.Id, check.Title, CancelledError, sw.ElapsedMilliseconds);
-                    result.Sections.Add(section);
-                    result.Cancelled = true;
-                    break;
                 }
                 result.Sections.Add(section);
             }
