@@ -32,8 +32,7 @@ namespace AuditApp
         private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
         private readonly Label _counts = new Label { AutoSize = true };
-        private readonly TextBox _comment = new TextBox { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, Height = 70, Dock = DockStyle.Fill };
-        private readonly Button _regenerate = new Button { Text = "Оновити звіт", AutoSize = true };
+        private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200 };
         private readonly Button _openClient = new Button { Text = "Відкрити звіт для клієнта", AutoSize = true };
         private readonly Button _openTech = new Button { Text = "Відкрити технічний звіт", AutoSize = true };
         private readonly Button _openFolder = new Button { Text = "Відкрити папку", AutoSize = true };
@@ -49,8 +48,9 @@ namespace AuditApp
             Font = new Font("Segoe UI", 9F);
             AutoScaleMode = AutoScaleMode.Dpi;
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(640, 560);
-            Size = new Size(720, 700);
+            MaximizeBox = false;   // the window is not meant to be full screen
+            MinimumSize = new Size(640, 520);
+            Size = new Size(720, 620);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14), AutoScroll = true };
@@ -87,7 +87,11 @@ namespace AuditApp
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             foreach (var s in SectionCatalog.All)
+            {
                 _sections[s.Id] = new CheckBox { Text = s.Title, AutoSize = true, Checked = s.Quick, Tag = s.Id };
+                _tips.SetToolTip(_sections[s.Id], s.Description);
+            }
+            _tips.SetToolTip(_searchUpdates, "Запитати Windows Update, які оновлення доступні. Потрібен інтернет; може тривати кілька хвилин.");
 
             var left = Column(_sections["license"], _sections["protection"], _sections["updates"], Indent(_searchUpdates), _sections["firewall"]);
             var right = Column(_sections["network"], _sections["accounts"], _sections["system"], _sections["autostart"]);
@@ -178,27 +182,13 @@ namespace AuditApp
             _rating.Font = new Font(Font.FontFamily, 16F, FontStyle.Bold);
             t.Controls.Add(_rating);
             t.Controls.Add(_counts);
-            t.Controls.Add(new Label { Text = "Коментар майстра (з'явиться у звіті):", AutoSize = true, Margin = new Padding(0, 10, 0, 2) });
-            t.Controls.Add(_comment);
             var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, WrapContents = true };
-            buttons.Controls.AddRange(new Control[] { _regenerate, _openClient, _openTech, _openFolder });
+            buttons.Controls.AddRange(new Control[] { _openClient, _openTech, _openFolder });
             t.Controls.Add(buttons);
             _rating.Dock = DockStyle.Fill;
-            _comment.Dock = DockStyle.Fill;
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             _resultPanel.Controls.Add(t);
 
-            _regenerate.Click += (s, e) =>
-            {
-                if (_outcome == null) return;
-                try
-                {
-                    ScanService.Regenerate(_outcome, _comment.Text);
-                    _regenerate.Text = "Звіт оновлено ✓";
-                }
-                catch (Exception ex) { ShowError("Не вдалося оновити звіт", ex); }
-            };
-            _comment.TextChanged += (s, e) => _regenerate.Text = "Оновити звіт";
             _openClient.Click += (s, e) => Open(_outcome != null ? _outcome.ClientReportPath : null);
             _openTech.Click += (s, e) => Open(_outcome != null ? _outcome.TechReportPath : null);
             _openFolder.Click += (s, e) => Open(_outcome != null ? _outcome.ReportFolder : null);
@@ -209,6 +199,13 @@ namespace AuditApp
             var options = new ScanOptions { SearchPendingUpdates = _searchUpdates.Checked && _sections["updates"].Checked };
             foreach (var kv in _sections) if (kv.Value.Checked) options.Sections.Add(kv.Key);
             if (options.Sections.Count == 0 || !(_clientReport.Checked || _techReport.Checked)) return;
+
+            var problem = ReportsLocation.Problem(SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir).ReportsFolder);
+            if (problem != null)
+            {
+                MessageBox.Show(this, problem, "Шлях збереження звітів", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             SetRunning(true);
             _cts = new CancellationTokenSource();
@@ -254,8 +251,6 @@ namespace AuditApp
                            "\nЗвіти збережено: " + o.ReportFolder;
             _openClient.Enabled = o.ClientReportPath != null;
             _openTech.Enabled = o.TechReportPath != null;
-            _comment.Text = "";
-            _regenerate.Text = "Оновити звіт";
             _resultPanel.Visible = true;
             _progress.Value = _progress.Maximum;
             _progressText.Text = "Готово.";
