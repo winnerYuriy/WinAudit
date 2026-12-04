@@ -55,6 +55,19 @@ jobs:
         shell: powershell
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public static class Native {
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
+          }
+          "@
+          # Diagnostic: does DWM accept the dark title bar attribute on this Windows build?
+          $f = New-Object System.Windows.Forms.Form
+          $f.add_HandleCreated({ $on = 1; Write-Host ("DWM attr20 hr=" + [Native]::DwmSetWindowAttribute($f.Handle, 20, [ref]$on, 4)) })
+          $f.Show(); [System.Windows.Forms.Application]::DoEvents(); $f.Close()
           $exe = (Resolve-Path src/AuditApp/bin/Release/net48/AuditApp.exe).Path
           $settings = Join-Path (Split-Path $exe) 'settings.json'
           function Shot([string]$name) {
@@ -76,8 +89,10 @@ jobs:
                 (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty), $p.Id))
               $btn = @($win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition)) |
                 Where-Object { $_.Current.Name -like "$([char]0x2699)*" } | Select-Object -First 1
-              $btn.SetFocus()
-              [System.Windows.Forms.SendKeys]::SendWait(' ')
+              $r = $btn.Current.BoundingRectangle
+              [Native]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+              [Native]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) | Out-Null
+              [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
               Start-Sleep -Seconds 3
               Shot 'settings'
             }
