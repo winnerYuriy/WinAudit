@@ -12,5 +12,7 @@ namespace AuditCore
         public string LogoMime = "";
         public string ReportsFolder = "";
         public bool AnonymizeMachineName;
+        /// <summary>Window theme: ThemeChoice.System, Light or Dark.</summary>
+        public string Theme = ThemeChoice.System;
     }
 }
