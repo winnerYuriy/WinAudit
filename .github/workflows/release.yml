@@ -1,0 +1,53 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}' -replace '^v', ''
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Build AuditApp.exe
+        run: dotnet build src/AuditApp -c Release -p:Version=${{ steps.ver.outputs.version }}
+      - name: Core unit tests
+        run: dotnet test tests/AuditCore.Tests -c Release
+      - name: Pester tests for PowerShell checks
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable Pester | Where-Object { $_.Version -ge [version]'5.0' })) {
+            Install-Module Pester -MinimumVersion 5.5 -Force -Scope CurrentUser -SkipPublisherCheck
+          }
+          Import-Module Pester -MinimumVersion 5.0
+          Invoke-Pester -Path tests/checks -CI -Output Detailed
+      - name: Smoke test (full scan via command line)
+        shell: pwsh
+        run: |
+          $p = Start-Process src/AuditApp/bin/Release/net48/AuditApp.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "AuditApp exit code $($p.ExitCode)" }
+          $d = Get-ChildItem smoke -Recurse -Filter data.json | Select-Object -First 1
+          foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
+            if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
+          }
+          $info = (Get-Item src/AuditApp/bin/Release/net48/AuditApp.exe).VersionInfo
+          if ($info.ProductVersion -notlike '${{ steps.ver.outputs.version }}*') { throw "exe version $($info.ProductVersion)" }
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create '${{ github.ref_name }}' src/AuditApp/bin/Release/net48/AuditApp.exe `
+            --title "AuditApp ${{ steps.ver.outputs.version }}" --notes-file .github/release-notes.md
