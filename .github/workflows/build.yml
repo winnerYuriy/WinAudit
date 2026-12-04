@@ -100,14 +100,6 @@ jobs:
             if ($name -eq 'light') { Shot 'light' }
             if ($name -eq 'dark') {
               Shot 'dark'
-              # activate the window (click its title bar), then hover a section for the tooltip
-              $w = $AE::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition ($AE::ProcessIdProperty), $p.Id)).Current.BoundingRectangle
-              [Native]::SetCursorPos([int]($w.X + 300), [int]($w.Y + 15)) | Out-Null
-              [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
-              Start-Sleep -Milliseconds 500
-              Point-At $p (Find-Control $p { $_.Current.ControlType.ProgrammaticName -eq 'ControlType.CheckBox' })
-              Start-Sleep -Seconds 2
-              Shot 'tooltip'
               Point-At $p (Find-Control $p { $_.Current.Name -like "$([char]0x2699)*" }) -Click
               Start-Sleep -Seconds 3
               Shot 'settings'

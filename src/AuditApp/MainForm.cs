@@ -49,7 +49,7 @@ namespace AuditApp
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;   // the window is not meant to be full screen
             MinimumSize = new Size(640, 520);
-            Size = new Size(720, 620);
+            Size = new Size(720, 640);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14), AutoScroll = true };
@@ -132,6 +132,13 @@ namespace AuditApp
             // Result
             BuildResultPanel();
             root.Controls.Add(_resultPanel);
+
+            // Every row takes only the height it needs; spare height goes to an empty last row,
+            // so there are no gaps between the blocks.
+            root.RowCount = root.Controls.Count + 1;
+            root.RowStyles.Clear();
+            for (int i = 0; i < root.Controls.Count; i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             _inputs.AddRange(new Control[] { settings, grid, presets, reports, _desktopCopy });
             foreach (var cb in _sections.Values) cb.CheckedChanged += (s, e) => UpdateState();
