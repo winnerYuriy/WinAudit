@@ -1,0 +1,129 @@
+{
+  "machineName": "DESKTOP-OWNER",
+  "startedAt": "2026-12-04T14:27:00",
+  "sections": [
+    { "section": "license", "data": {
+      "partOfDomain": false,
+      "products": [
+        { "name": "Windows(R), Professional edition", "channel": "RETAIL channel", "keyChannel": "Retail", "status": "Licensed", "graceDays": 0, "kmsHost": "", "kmsClient": false },
+        { "name": "Office 16, Office16ProPlusVL_KMS_Client edition", "channel": "VOLUME_KMSCLIENT channel", "keyChannel": "Volume:GVLK", "status": "Licensed", "graceDays": 178, "kmsHost": "", "kmsClient": true }
+      ],
+      "kmsRegistry": [ { "path": "HKLM:\\SOFTWARE\\Microsoft\\OfficeSoftwareProtectionPlatform", "value": "<not set>" } ],
+      "ifeoHooks": [],
+      "activatorFiles": [],
+      "activatorTasks": [],
+      "activatorServices": [],
+      "defenderExclusions": [],
+      "hostsBlocked": [ "appanalytics.embarcadero.com", "comapi.embarcadero.com", "external.ws.sanctx.embarcadero.com", "getit.embarcadero.com", "getit-1032.embarcadero.com", "getit-104.embarcadero.com", "ide.embarcadero.com", "installers.codegear.com", "installers.embarcadero.com", "license-stage.codegear.com", "license.codegear.com", "license.embarcadero.com", "object.ws.sanctx.embarcadero.com", "services.server.v8.srs.sanctuary.codegear.com", "track.embarcadero.com", "LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com", "LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com", "RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com" ],
+      "repacks": [
+        { "name": "AIDA64 Business v7.50", "publisher": "RePack by Andreyonohov" },
+        { "name": "Embarcadero RAD Studio 10.4", "publisher": "Lsuper" },
+        { "name": "Hetman Partition Recovery v4.1", "publisher": "Hetman Software (RePack by Dodakaedr)" },
+        { "name": "STDUtility", "publisher": "RePack by Andreyonohov" },
+        { "name": "TechPowerUp GPU-Z", "publisher": "RePack by Andreyonohov" },
+        { "name": "WinTools.net Premium 24.12.1", "publisher": "RePack by Andreyonohov" }
+      ]
+    } },
+    { "section": "protection", "data": {
+      "avProducts": [
+        { "name": "Windows Defender", "enabled": false, "upToDate": true },
+        { "name": "ESET Security", "enabled": true, "upToDate": true }
+      ],
+      "defender": null,
+      "exclusions": { "paths": [], "processes": [], "extensions": [] },
+      "threats": [],
+      "smartScreen": null
+    } },
+    { "section": "updates", "data": {
+      "osCaption": "Microsoft Windows 11 Pro", "displayVersion": "25H2", "build": "26200.7462", "isWindows10": false,
+      "hotfixes": [
+        { "id": "KB5132688", "description": "Security Update", "installedOn": "2026-11-22" },
+        { "id": "KB5127690", "description": "Update", "installedOn": "2026-11-09" }
+      ],
+      "lastSecurityUpdate": "2026-11-22",
+      "pending": [ "AOC International (Europe) GmbH - Monitor - 7/16/2016 12:00:00 AM - 1.0.0.0", "2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)" ],
+      "auOptions": 2,
+      "wuService": { "status": "Running", "startType": "Automatic" }
+    } },
+    { "section": "firewall", "data": {
+      "profiles": [
+        { "name": "Domain", "enabled": true, "defaultInbound": "NotConfigured" },
+        { "name": "Private", "enabled": true, "defaultInbound": "NotConfigured" },
+        { "name": "Public", "enabled": true, "defaultInbound": "NotConfigured" }
+      ],
+      "thirdPartyFirewalls": [ { "name": "ESET Брандмауер", "enabled": true } ],
+      "inboundAllowRules": [
+        { "name": "AnyDesk", "profile": "Public", "protocol": "TCP", "port": "Any", "program": "C:\\Program Files (x86)\\AnyDesk\\AnyDesk.exe" },
+        { "name": "Redis", "profile": "Any", "protocol": "Any", "port": "Any", "program": "C:\\Program Files\\Redis\\redis-server.exe" },
+        { "name": "SALARIS PostgreSQL 5432", "profile": "Domain, Private", "protocol": "TCP", "port": "5432", "program": "Any" },
+        { "name": "ZeroTier One", "profile": "Any", "protocol": "Any", "port": "Any", "program": "C:\\ProgramData\\ZeroTier\\One\\zerotier-one_x64.exe" }
+      ]
+    } },
+    { "section": "network", "data": {
+      "rdp": { "enabled": true, "nla": true, "port": 3389 },
+      "smb1": { "server": false, "feature": "Disabled" },
+      "smbSigningRequired": true,
+      "llmnrDisabled": false,
+      "netbios": [ { "adapter": "Realtek PCIe GbE Family Controller", "option": 0 } ],
+      "winrm": "Stopped / Manual",
+      "remoteRegistry": "Stopped / Disabled",
+      "shares": [ { "name": "ADMIN$", "path": "C:\\Windows", "everyone": false }, { "name": "C$", "path": "C:\\", "everyone": false } ],
+      "listeners": [
+        { "proto": "TCP", "address": "0.0.0.0", "port": 3050, "process": "fbserver", "path": "C:\\Program Files (x86)\\Firebird\\Firebird_2_5\\bin\\fbserver.exe" },
+        { "proto": "TCP", "address": "0.0.0.0", "port": 3389, "process": "svchost", "path": "C:\\Windows\\System32\\svchost.exe" },
+        { "proto": "TCP", "address": "0.0.0.0", "port": 5432, "process": "postgres", "path": "C:\\Program Files\\PostgreSQL\\18\\bin\\postgres.exe" },
+        { "proto": "TCP", "address": "::", "port": 5432, "process": "postgres", "path": "C:\\Program Files\\PostgreSQL\\18\\bin\\postgres.exe" },
+        { "proto": "TCP", "address": "0.0.0.0", "port": 6379, "process": "redis-server", "path": "C:\\Program Files\\Redis\\redis-server.exe" },
+        { "proto": "TCP", "address": "0.0.0.0", "port": 7070, "process": "AnyDesk", "path": "C:\\Program Files (x86)\\AnyDesk\\AnyDesk.exe" },
+        { "proto": "TCP", "address": "127.0.0.1", "port": 6380, "process": "redis-server", "path": "C:\\Program Files\\Redis\\redis-server.exe" }
+      ],
+      "connections": [ { "process": "AnyDesk", "remote": "162.19.171.181", "port": 443 } ],
+      "dns": [ { "iface": "Ethernet", "servers": "127.0.2.2, 127.0.2.3" } ],
+      "proxy": { "enabled": false, "server": "", "pac": "" },
+      "hostsCustom": [],
+      "remoteTools": [ { "name": "AnyDesk", "service": true, "autoStart": true } ]
+    } },
+    { "section": "accounts", "data": {
+      "users": [
+        { "name": "<USER>", "enabled": true, "passwordRequired": false, "isAdmin": true, "lastLogon": "2026-12-04T13:05:08" },
+        { "name": "Administrator", "enabled": false, "passwordRequired": true, "isAdmin": true, "lastLogon": null }
+      ],
+      "minPasswordLength": 0,
+      "uac": { "enableLua": 1, "consentAdmin": 5, "secureDesktop": 1 },
+      "autoAdminLogon": false,
+      "plaintextPassword": false
+    } },
+    { "section": "system", "data": {
+      "secureBoot": false,
+      "tpm": { "present": true, "ready": true },
+      "bitlocker": [ { "mount": "C:", "protection": "Off", "status": "FullyDecrypted" }, { "mount": "D:", "protection": "Off", "status": "FullyDecrypted" } ],
+      "vbsRunning": true, "hvci": true, "lsaPpl": true, "wshEnabled": true, "autorunRestricted": false, "systemDrive": "C:"
+    } },
+    { "section": "autostart", "data": {
+      "startup": [ { "name": "VoxClub Tray Utility", "location": "HKU\\...\\Run", "signer": "UNSIGNED/NotSigned", "command": "C:\\Program Files\\VoxClub\\VoxTray.exe" } ],
+      "suspiciousTasks": [
+        { "task": "\\Winhance\\BloatRemoval", "runAs": "SYSTEM Highest", "signer": "Microsoft Windows", "flags": [ "script interpreter with suspicious arguments" ], "action": "powershell.exe -ExecutionPolicy Bypass -NoProfile -Command \"iex(...BloatRemoval.ps1)\"" },
+        { "task": "\\Winhance\\EdgeRemoval", "runAs": "SYSTEM Highest", "signer": "Microsoft Windows", "flags": [ "script interpreter with suspicious arguments" ], "action": "powershell.exe -ExecutionPolicy Bypass -File \"C:\\ProgramData\\Winhance\\Scripts\\EdgeRemoval.ps1\"" },
+        { "task": "\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker", "runAs": "SYSTEM Limited", "signer": "FILE NOT FOUND", "flags": [ "file missing (orphan task)" ], "action": "%systemroot%\\system32\\MusNotification.exe" }
+      ],
+      "services": [ { "name": "Redis", "display": "Redis", "state": "Running", "start": "Auto", "account": "NT AUTHORITY\\NetworkService", "signer": "MSOpenTech", "path": "C:\\Program Files\\Redis\\redis-server.exe" } ],
+      "unquotedServices": [],
+      "processes": [ { "name": "claude", "count": 9, "signer": "Anthropic", "path": "C:\\Users\\<USER>\\AppData\\Local\\AnthropicClaude\\claude.exe" } ]
+    } },
+    { "section": "software", "data": {
+      "programs": [
+        { "name": "Microsoft Office профессиональный плюс 2016", "version": "16.0.4266.1001", "publisher": "Microsoft Corporation", "installDate": "2025-08-03" },
+        { "name": "Redis on Windows", "version": "3.0.504", "publisher": "MSOpenTech", "installDate": "2026-02-24" },
+        { "name": "AnyDesk", "version": "9.0", "publisher": "AnyDesk Software GmbH", "installDate": null }
+      ],
+      "msix": []
+    } },
+    { "section": "browsers", "data": {
+      "chromium": [ { "browser": "Brave", "profile": "Default", "id": "nngceckbapebfimnlniiiahkandclblb", "name": "Bitwarden", "version": "2026.11.0", "mv": 3, "permissions": [ "tabs", "storage", "<all_urls>" ] } ],
+      "firefox": []
+    } },
+    { "section": "policies", "data": {
+      "entries": [ { "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "AUOptions", "value": "2" } ]
+    } }
+  ]
+}

@@ -1,0 +1,311 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Linq;
+using System.Security.Principal;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using AuditCore;
+
+namespace AuditApp
+{
+    /// <summary>Main window: choose sections and report types, run the scan, open the reports.</summary>
+    internal sealed class MainForm : Form
+    {
+        private static readonly Color CriticalColor = Color.FromArgb(198, 40, 40);
+        private static readonly Color RiskColor = Color.FromArgb(230, 126, 0);
+        private static readonly Color GoodColor = Color.FromArgb(46, 125, 50);
+
+        private readonly TextBox _client = new TextBox();
+        private readonly Dictionary<string, CheckBox> _sections = new Dictionary<string, CheckBox>();
+        private readonly CheckBox _searchUpdates = new CheckBox { Text = "шукати доступні оновлення (довго)", AutoSize = true };
+        private readonly CheckBox _clientReport = new CheckBox { Text = "Для клієнта", Checked = true, AutoSize = true };
+        private readonly CheckBox _techReport = new CheckBox { Text = "Технічний", Checked = true, AutoSize = true };
+        private readonly CheckBox _desktopCopy = new CheckBox { Text = "Зберегти звіт для клієнта на робочий стіл", AutoSize = true };
+        private readonly Button _start = new Button { Text = "▶  Почати перевірку", AutoSize = true, Padding = new Padding(10, 4, 10, 4) };
+        private readonly Button _cancel = new Button { Text = "Скасувати", AutoSize = true, Visible = false };
+        private readonly ProgressBar _progress = new ProgressBar { Dock = DockStyle.Fill, Visible = false, Height = 22 };
+        private readonly Label _progressText = new Label { AutoSize = true, Visible = false, Anchor = AnchorStyles.Left };
+        private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
+        private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0) };
+        private readonly Label _counts = new Label { AutoSize = true };
+        private readonly TextBox _comment = new TextBox { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, Height = 70, Dock = DockStyle.Fill };
+        private readonly Button _regenerate = new Button { Text = "Оновити звіт", AutoSize = true };
+        private readonly Button _openClient = new Button { Text = "Відкрити звіт для клієнта", AutoSize = true };
+        private readonly Button _openTech = new Button { Text = "Відкрити технічний звіт", AutoSize = true };
+        private readonly Button _openFolder = new Button { Text = "Відкрити папку", AutoSize = true };
+        private readonly List<Control> _inputs = new List<Control>();
+
+        private CancellationTokenSource _cts;
+        private ScanOutcome _outcome;
+
+        public MainForm()
+        {
+            Text = "Аудит безпеки ПК " + AppInfo.Version;
+            Font = new Font("Segoe UI", 9F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            StartPosition = FormStartPosition.CenterScreen;
+            MinimumSize = new Size(640, 560);
+            Size = new Size(720, 700);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
+
+            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14), AutoScroll = true };
+            Controls.Add(root);
+
+            if (!IsElevated())
+                root.Controls.Add(new Label
+                {
+                    Text = "Програма запущена без прав адміністратора — частина перевірок буде неповною. Запустіть її від імені адміністратора.",
+                    BackColor = Color.FromArgb(255, 243, 205), AutoSize = true, Padding = new Padding(8), Margin = new Padding(0, 0, 0, 10),
+                    MaximumSize = new Size(660, 0)
+                });
+
+            // Header: client + settings
+            var head = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Top };
+            head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            head.Controls.Add(new Label { Text = "Клієнт (необов'язково):", AutoSize = true, Anchor = AnchorStyles.Left });
+            _client.Dock = DockStyle.Fill;
+            head.Controls.Add(_client);
+            var settings = new Button { Text = "⚙ Налаштування", AutoSize = true };
+            settings.Click += (s, e) => { using (var f = new SettingsForm()) f.ShowDialog(this); };
+            head.Controls.Add(settings);
+            root.Controls.Add(head);
+
+            // Sections
+            root.Controls.Add(Heading("Що перевіряти:"));
+            var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top };
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            foreach (var s in SectionCatalog.All)
+                _sections[s.Id] = new CheckBox { Text = s.Title, AutoSize = true, Checked = s.Quick, Tag = s.Id };
+
+            var left = Column(_sections["license"], _sections["protection"], _sections["updates"], Indent(_searchUpdates), _sections["firewall"]);
+            var right = Column(_sections["network"], _sections["accounts"], _sections["system"], _sections["autostart"]);
+            grid.Controls.Add(left, 0, 0);
+            grid.Controls.Add(right, 1, 0);
+            var extra = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Dock = DockStyle.Top };
+            extra.Controls.AddRange(new Control[] { _sections["software"], _sections["browsers"], _sections["policies"] });
+            grid.Controls.Add(extra, 0, 1);
+            grid.SetColumnSpan(extra, 2);
+            root.Controls.Add(grid);
+
+            var presets = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top };
+            var all = new Button { Text = "Вибрати все", AutoSize = true };
+            var quick = new Button { Text = "Швидка перевірка", AutoSize = true };
+            var none = new Button { Text = "Зняти все", AutoSize = true };
+            all.Click += (s, e) => SetSections(SectionCatalog.All.Select(x => x.Id));
+            quick.Click += (s, e) => { SetSections(SectionCatalog.QuickIds); _searchUpdates.Checked = false; };
+            none.Click += (s, e) => { SetSections(new string[0]); _searchUpdates.Checked = false; };
+            presets.Controls.AddRange(new Control[] { all, quick, none });
+            root.Controls.Add(presets);
+
+            // Reports
+            root.Controls.Add(Heading("Звіти:"));
+            var reports = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top };
+            reports.Controls.AddRange(new Control[] { _clientReport, _techReport });
+            root.Controls.Add(reports);
+            root.Controls.Add(Indent(_desktopCopy));
+
+            // Progress + start/cancel
+            var run = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0, 12, 0, 0) };
+            run.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            run.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            run.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            run.Controls.Add(_progress, 0, 0);
+            run.Controls.Add(_cancel, 1, 0);
+            run.Controls.Add(_start, 2, 0);
+            run.Controls.Add(_progressText, 0, 1);
+            run.SetColumnSpan(_progressText, 3);
+            root.Controls.Add(run);
+
+            // Result
+            BuildResultPanel();
+            root.Controls.Add(_resultPanel);
+
+            _inputs.AddRange(new Control[] { _client, settings, grid, presets, reports, _desktopCopy });
+            foreach (var cb in _sections.Values) cb.CheckedChanged += (s, e) => UpdateState();
+            _sections["updates"].CheckedChanged += (s, e) => { _searchUpdates.Enabled = _sections["updates"].Checked; if (!_searchUpdates.Enabled) _searchUpdates.Checked = false; };
+            _clientReport.CheckedChanged += (s, e) => { _desktopCopy.Enabled = _clientReport.Checked; UpdateState(); };
+            _techReport.CheckedChanged += (s, e) => UpdateState();
+            _start.Click += async (s, e) => await StartScan();
+            _cancel.Click += (s, e) =>
+            {
+                if (_cts != null) _cts.Cancel();
+                _cancel.Enabled = false;
+                _progressText.Text = "Зупиняю після поточного розділу…";
+            };
+            AcceptButton = _start;
+            FormClosing += (s, e) =>
+            {
+                if (_cts == null) return;
+                var answer = MessageBox.Show(this, "Перевірка ще триває. Зупинити її й закрити програму?", Text,
+                                             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                if (answer != DialogResult.Yes) { e.Cancel = true; return; }
+                _cts.Cancel();   // Program.Main ends the process, background sections included
+            };
+            UpdateState();
+        }
+
+        private void BuildResultPanel()
+        {
+            var t = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0, 12, 0, 0) };
+            _rating.Font = new Font(Font.FontFamily, 16F, FontStyle.Bold);
+            t.Controls.Add(_rating);
+            t.Controls.Add(_counts);
+            t.Controls.Add(new Label { Text = "Коментар майстра (з'явиться у звіті):", AutoSize = true, Margin = new Padding(0, 10, 0, 2) });
+            t.Controls.Add(_comment);
+            var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, WrapContents = true };
+            buttons.Controls.AddRange(new Control[] { _regenerate, _openClient, _openTech, _openFolder });
+            t.Controls.Add(buttons);
+            _rating.Dock = DockStyle.Fill;
+            _comment.Dock = DockStyle.Fill;
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            _resultPanel.Controls.Add(t);
+
+            _regenerate.Click += (s, e) =>
+            {
+                if (_outcome == null) return;
+                try
+                {
+                    ScanService.Regenerate(_outcome, _comment.Text);
+                    _regenerate.Text = "Звіт оновлено ✓";
+                }
+                catch (Exception ex) { ShowError("Не вдалося оновити звіт", ex); }
+            };
+            _comment.TextChanged += (s, e) => _regenerate.Text = "Оновити звіт";
+            _openClient.Click += (s, e) => Open(_outcome != null ? _outcome.ClientReportPath : null);
+            _openTech.Click += (s, e) => Open(_outcome != null ? _outcome.TechReportPath : null);
+            _openFolder.Click += (s, e) => Open(_outcome != null ? _outcome.ReportFolder : null);
+        }
+
+        private async Task StartScan()
+        {
+            var options = new ScanOptions { SearchPendingUpdates = _searchUpdates.Checked && _sections["updates"].Checked };
+            foreach (var kv in _sections) if (kv.Value.Checked) options.Sections.Add(kv.Key);
+            if (options.Sections.Count == 0 || !(_clientReport.Checked || _techReport.Checked)) return;
+
+            SetRunning(true);
+            _cts = new CancellationTokenSource();
+            var progress = new Progress<ScanProgress>(p =>
+            {
+                _progress.Maximum = p.Total;
+                _progress.Value = Math.Max(0, Math.Min(p.Total, p.Index - 1));
+                if (_cancel.Enabled) _progressText.Text = p.Index + " / " + p.Total + " · " + p.Title + "…";
+            });
+            var client = _clientReport.Checked;
+            var tech = _techReport.Checked;
+            var clientName = _client.Text.Trim();
+            var desktop = _desktopCopy.Checked && client;
+            var token = _cts.Token;
+            try
+            {
+                _outcome = await Task.Run(() => ScanService.Run(options, client, tech, clientName, null, null, desktop, progress, token));
+                ShowResult(_outcome);
+            }
+            catch (Exception ex)
+            {
+                ShowError("Перевірку не вдалося завершити", ex);
+            }
+            finally
+            {
+                var done = _cts;
+                _cts = null;
+                done.Dispose();
+                SetRunning(false);
+            }
+        }
+
+        private void ShowResult(ScanOutcome o)
+        {
+            var crit = o.Findings.Count(f => f.Severity == Severity.Critical);
+            var warn = o.Findings.Count(f => f.Severity == Severity.Warning);
+            var failed = o.Scan.Sections.Count(s => !s.Ok);
+            _rating.Text = "Оцінка: " + o.Rating;
+            _rating.BackColor = o.Rating == "Критично" ? CriticalColor : o.Rating == "Є ризики" ? RiskColor : GoodColor;
+            _counts.Text = "Критичних: " + crit + " · Попереджень: " + warn +
+                           (failed > 0 ? " · Не вдалося перевірити: " + failed : "") +
+                           (o.Scan.Cancelled ? " · перевірку зупинено" : "") +
+                           "\nЗвіти збережено: " + o.ReportFolder;
+            _openClient.Enabled = o.ClientReportPath != null;
+            _openTech.Enabled = o.TechReportPath != null;
+            _comment.Text = "";
+            _regenerate.Text = "Оновити звіт";
+            _resultPanel.Visible = true;
+            _progress.Value = _progress.Maximum;
+            _progressText.Text = "Готово.";
+        }
+
+        private void SetRunning(bool running)
+        {
+            foreach (var c in _inputs) c.Enabled = !running;
+            _start.Enabled = !running;
+            _cancel.Visible = running;
+            _cancel.Enabled = running;
+            _progress.Visible = true;
+            _progressText.Visible = true;
+            if (running)
+            {
+                _resultPanel.Visible = false;
+                _progress.Value = 0;
+                _progressText.Text = "Підготовка…";
+                UseWaitCursor = true;
+            }
+            else
+            {
+                UseWaitCursor = false;
+                UpdateState();
+            }
+        }
+
+        private void UpdateState()
+        {
+            _start.Enabled = _cts == null && _sections.Values.Any(c => c.Checked) && (_clientReport.Checked || _techReport.Checked);
+        }
+
+        private void SetSections(IEnumerable<string> ids)
+        {
+            var set = new HashSet<string>(ids);
+            foreach (var kv in _sections) kv.Value.Checked = set.Contains(kv.Key);
+        }
+
+        private void Open(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            catch (Exception ex) { ShowError("Не вдалося відкрити", ex); }
+        }
+
+        private void ShowError(string title, Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        private static Label Heading(string text)
+        {
+            return new Label { Text = text, AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Margin = new Padding(0, 12, 0, 4) };
+        }
+
+        private static Control Indent(Control c)
+        {
+            c.Margin = new Padding(22, 0, 0, 4);
+            return c;
+        }
+
+        private static FlowLayoutPanel Column(params Control[] items)
+        {
+            var p = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
+            p.Controls.AddRange(items);
+            return p;
+        }
+
+        private static bool IsElevated()
+        {
+            try { return new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); }
+            catch (Exception) { return false; }
+        }
+    }
+}

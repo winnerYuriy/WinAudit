@@ -1,0 +1,82 @@
+name: build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Core unit tests
+        run: dotnet test tests/AuditCore.Tests -c Release
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build AuditApp.exe
+        run: dotnet build src/AuditApp -c Release
+      - name: Core unit tests
+        run: dotnet test tests/AuditCore.Tests -c Release
+      - name: Pester tests for PowerShell checks
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable Pester | Where-Object { $_.Version -ge [version]'5.0' })) {
+            Install-Module Pester -MinimumVersion 5.5 -Force -Scope CurrentUser -SkipPublisherCheck
+          }
+          Import-Module Pester -MinimumVersion 5.0
+          Invoke-Pester -Path tests/checks -CI -Output Detailed
+      - name: Smoke test (full scan via command line)
+        shell: pwsh
+        run: |
+          $p = Start-Process src/AuditApp/bin/Release/net48/AuditApp.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
+          $d = Get-ChildItem smoke -Recurse -Filter data.json -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($d) {
+            (Get-Content $d.FullName -Raw | ConvertFrom-Json).sections |
+              Format-Table section, ok, durationMs, error -AutoSize | Out-String -Width 300 | Write-Host
+          }
+          if ($p.ExitCode -ne 0) { throw "AuditApp exit code $($p.ExitCode)" }
+          foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
+            if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
+          }
+      - name: Window screenshot (printed to the log as base64)
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $p = Start-Process src/AuditApp/bin/Release/net48/AuditApp.exe -PassThru
+          Start-Sleep -Seconds 6
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $ms = New-Object System.IO.MemoryStream
+          $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+          Write-Host "SCREENSHOT-BEGIN"
+          $s = [Convert]::ToBase64String($ms.ToArray())
+          for ($i = 0; $i -lt $s.Length; $i += 4000) { Write-Host ("B64:" + $s.Substring($i, [Math]::Min(4000, $s.Length - $i))) }
+          Write-Host "SCREENSHOT-END"
+          Stop-Process -Id $p.Id -Force
+      - name: Upload smoke reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-reports
+          path: smoke/
+          if-no-files-found: ignore
+      - name: Upload AuditApp.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuditApp
+          path: src/AuditApp/bin/Release/net48/AuditApp.exe
