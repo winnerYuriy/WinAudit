@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Core unit tests
+        run: dotnet test tests/AuditCore.Tests -c Release
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build AuditApp.exe
+        run: dotnet build src/AuditApp -c Release
+      - name: Core unit tests
+        run: dotnet test tests/AuditCore.Tests -c Release
+      - name: Upload AuditApp.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuditApp
+          path: src/AuditApp/bin/Release/net48/AuditApp.exe
