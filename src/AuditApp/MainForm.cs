@@ -32,7 +32,7 @@ namespace AuditApp
         private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
         private readonly Label _counts = new Label { AutoSize = true };
-        private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200 };
+        private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200, ShowAlways = true };
         private readonly Button _openClient = new Button { Text = "Відкрити звіт для клієнта", AutoSize = true };
         private readonly Button _openTech = new Button { Text = "Відкрити технічний звіт", AutoSize = true };
         private readonly Button _openFolder = new Button { Text = "Відкрити папку", AutoSize = true };

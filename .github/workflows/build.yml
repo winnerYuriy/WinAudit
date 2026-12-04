@@ -83,6 +83,7 @@ jobs:
             $r = $el.Current.BoundingRectangle
             [Native]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
             [Native]::SetCursorPos([int]($r.X + 12), [int]($r.Y + $r.Height / 2)) | Out-Null
+            [Native]::mouse_event(1, 2, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(1, -2, 0, 0, [IntPtr]::Zero)
             if ($Click) { [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
           }
           $cases = [ordered]@{
