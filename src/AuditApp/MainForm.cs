@@ -28,7 +28,7 @@ namespace AuditApp
         private readonly Button _cancel = new Button { Text = "Скасувати", AutoSize = true, Visible = false, Anchor = AnchorStyles.Right };
         private readonly GradientProgressBar _progress = new GradientProgressBar { Anchor = AnchorStyles.Left | AnchorStyles.Right, Visible = false, Margin = new Padding(0, 3, 12, 3) };
         private readonly Label _progressText = new Label { AutoSize = true, Visible = false, Anchor = AnchorStyles.Left };
-        private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
+        private readonly TableLayoutPanel _resultPanel = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Top, AutoSize = true, Visible = false, Margin = new Padding(0, 8, 0, 0) };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
         private readonly Label _counts = new Label { AutoSize = true };
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200, ShowAlways = true };
@@ -182,16 +182,15 @@ namespace AuditApp
 
         private void BuildResultPanel()
         {
-            var t = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Top, AutoSize = true, Margin = new Padding(0, 12, 0, 0) };
+            var t = _resultPanel;
             _rating.Font = new Font(Font.FontFamily, 16F, FontStyle.Bold);
             t.Controls.Add(_rating);
             t.Controls.Add(_counts);
-            var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, WrapContents = true };
+            var buttons = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Left, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
             buttons.Controls.AddRange(new Control[] { _openClient, _openTech, _openFolder });
             t.Controls.Add(buttons);
             _rating.Dock = DockStyle.Fill;
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            _resultPanel.Controls.Add(t);
 
             _openClient.Click += (s, e) => Open(_outcome != null ? _outcome.ClientReportPath : null);
             _openTech.Click += (s, e) => Open(_outcome != null ? _outcome.TechReportPath : null);
