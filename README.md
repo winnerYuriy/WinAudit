@@ -93,7 +93,7 @@ PowerShell-скрипт для **аудиту безпеки Windows 10/11**. В
 
 ### Збирання з коду
 
-Програму збирає GitHub Actions (`.github/workflows/build.yml`). Новий реліз створюється автоматично, коли надіслати тег виду `v0.1.0` (`.github/workflows/release.yml`). Для локального збирання потрібен .NET SDK 8:
+Програму збирає GitHub Actions (`.github/workflows/build.yml`). Новий реліз створюється в GitHub: **Actions → release → Run workflow**, гілка `main`, номер версії (наприклад `0.1.0`). Також реліз створюється автоматично, якщо надіслати тег виду `v0.1.0` (`.github/workflows/release.yml`). Для локального збирання потрібен .NET SDK 8:
 
 ```bash
 dotnet build src/AuditApp -c Release
