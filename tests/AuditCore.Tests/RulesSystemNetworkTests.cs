@@ -179,7 +179,9 @@ public class RulesSystemNetworkTests
     {
         var f = Eval(Owner());
         Assert.DoesNotContain(f, x => x.Id.StartsWith("acc.uac"));
+        // PasswordRequired=False is common on healthy OOBE/Microsoft-account admins → tech-only Info
         var a = Assert.Single(f, x => x.Id == "acc.admin.noPassword");
+        Assert.Equal(Severity.Info, a.Severity);
         Assert.Single(a.Tech.Evidence);
         Assert.Contains(f, x => x.Id == "acc.minPwd0" && x.Severity == Severity.Info);
     }

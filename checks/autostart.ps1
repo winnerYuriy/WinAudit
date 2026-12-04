@@ -59,7 +59,7 @@ $unquoted = @(foreach ($s in $allServices) {
 
 $processes = @()
 try {
-    $processes = @(Get-Process | Where-Object { $_.Path } | Group-Object Path | ForEach-Object {
+    $processes = @(Get-Process | Where-Object { $_.Path -and $_.Id -ne $PID } | Group-Object Path | ForEach-Object {
         $sig = Get-Signer $_.Name
         if ($sig -notmatch 'Microsoft') { [ordered]@{ name = "$($_.Group[0].ProcessName)"; count = [int]$_.Count; signer = $sig; path = "$($_.Name)" } }
     })

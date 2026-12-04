@@ -26,11 +26,14 @@ namespace AuditApp
                 return 2;
             }
 
-            if (cli.IsCli) return RunCli(cli);
+            // Environment.Exit ends the process even if a timed-out section is stuck in a native call
+            // on a foreground PowerShell pipeline thread (otherwise the exe would stay running and hold the USB stick).
+            if (cli.IsCli) Environment.Exit(RunCli(cli));
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
+            Environment.Exit(0);
             return 0;
         }
 

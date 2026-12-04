@@ -42,26 +42,38 @@ namespace AuditApp
             var script = LoadScript("_common") + "\n" + LoadScript(_info.Id);
             var iss = InitialSessionState.CreateDefault();
             iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
-            using (var rs = RunspaceFactory.CreateRunspace(iss))
+            var rs = RunspaceFactory.CreateRunspace(iss);
+            PowerShell ps = null;
+            bool abandoned = false;
+            try
             {
                 rs.Open();
                 rs.SessionStateProxy.SetVariable("AuditOptions", new Hashtable { { "SearchPendingUpdates", options.SearchPendingUpdates } });
-                using (var ps = PowerShell.Create())
+                ps = PowerShell.Create();
+                ps.Runspace = rs;
+                ps.AddScript(script);
+                var async = ps.BeginInvoke();
+                WaitHandle.WaitAny(new[] { async.AsyncWaitHandle, ct.WaitHandle });
+                if (!async.IsCompleted)
                 {
-                    ps.Runspace = rs;
-                    ps.AddScript(script);
-                    var async = ps.BeginInvoke();
-                    WaitHandle.WaitAny(new[] { async.AsyncWaitHandle, ct.WaitHandle });
-                    if (!async.IsCompleted)
-                    {
-                        try { ps.Stop(); } catch (Exception) { }
-                        throw new OperationCanceledException(ct);
-                    }
-                    var output = ps.EndInvoke(async);
-                    var line = output.Where(o => o != null).Select(o => o.ToString()).LastOrDefault(s => s.TrimStart().StartsWith("{", StringComparison.Ordinal));
-                    if (line != null) return line;
-                    var err = ps.Streams.Error.Count > 0 ? ps.Streams.Error[0].ToString() : "перевірка не повернула даних";
-                    throw new InvalidOperationException(err);
+                    // BeginStop: a pipeline stuck in a native/COM call cannot be stopped, and the synchronous
+                    // Stop()/Dispose() would block this thread forever. The stuck pipeline is abandoned.
+                    try { ps.BeginStop(null, null); } catch (Exception) { }
+                    abandoned = true;
+                    throw new OperationCanceledException(ct);
+                }
+                var output = ps.EndInvoke(async);
+                var line = output.Where(o => o != null).Select(o => o.ToString()).LastOrDefault(s => s.TrimStart().StartsWith("{", StringComparison.Ordinal));
+                if (line != null) return line;
+                var err = ps.Streams.Error.Count > 0 ? ps.Streams.Error[0].ToString() : "перевірка не повернула даних";
+                throw new InvalidOperationException(err);
+            }
+            finally
+            {
+                if (!abandoned)
+                {
+                    if (ps != null) ps.Dispose();
+                    rs.Dispose();
                 }
             }
         }

@@ -39,11 +39,13 @@ namespace AuditCore.Rules
 
             var noPwd = Facts.List(d, "users").Where(u => Facts.Bool(u, "enabled") == true && Facts.Bool(u, "isAdmin") == true && Facts.Bool(u, "passwordRequired") == false).ToList();
             if (noPwd.Count > 0)
-                yield return R.F("acc.admin.noPassword", Severity.Warning,
+                // PasswordRequired=False (UF_PASSWD_NOTREQD) is set on many healthy OOBE / Microsoft-account
+                // admins, so it is not proof of an empty password: tech-only Info.
+                yield return R.F("acc.admin.noPassword", Severity.Info,
                     "Обліковий запис адміністратора може не мати пароля",
                     "Без пароля будь-хто з фізичним або мережевим доступом може увійти з повними правами.",
                     "Перевірити й встановити надійний пароль (або PIN Windows Hello) для облікових записів адміністраторів.",
-                    "Enabled admin accounts with PasswordRequired=False: " + string.Join(", ", noPwd.Select(u => Facts.Str(u, "name"))), noPwd);
+                    "Enabled admin accounts with PasswordRequired=False (flag only, often set by Windows setup; verify manually): " + string.Join(", ", noPwd.Select(u => Facts.Str(u, "name"))), noPwd);
 
             if (Facts.Int(d, "minPasswordLength") == 0)
                 yield return R.F("acc.minPwd0", Severity.Info,

@@ -7,7 +7,7 @@ namespace AuditCore.Rules
     /// <summary>Rules for the software, browsers and policies sections.</summary>
     internal sealed class SoftwareRules : IRule
     {
-        private static readonly string[] OldOfficeYears = { "2019", "2016", "2013", "2010", "2007" };
+        private static readonly string[] OldOfficeYears = { "2021", "2019", "2016", "2013", "2010", "2007" };
         private static readonly string[] RiskyPermissions = { "<all_urls>", "webRequest", "cookies", "debugger", "*://*/*" };
 
         public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)

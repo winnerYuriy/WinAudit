@@ -31,7 +31,7 @@ namespace AuditApp
         private readonly Panel _resultPanel = new Panel { Dock = DockStyle.Fill, Visible = false, AutoSize = true };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0) };
         private readonly Label _counts = new Label { AutoSize = true };
-        private readonly TextBox _comment = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical, Height = 70, Dock = DockStyle.Fill };
+        private readonly TextBox _comment = new TextBox { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, Height = 70, Dock = DockStyle.Fill };
         private readonly Button _regenerate = new Button { Text = "Оновити звіт", AutoSize = true };
         private readonly Button _openClient = new Button { Text = "Відкрити звіт для клієнта", AutoSize = true };
         private readonly Button _openTech = new Button { Text = "Відкрити технічний звіт", AutoSize = true };
@@ -139,6 +139,14 @@ namespace AuditApp
                 _progressText.Text = "Зупиняю після поточного розділу…";
             };
             AcceptButton = _start;
+            FormClosing += (s, e) =>
+            {
+                if (_cts == null) return;
+                var answer = MessageBox.Show(this, "Перевірка ще триває. Зупинити її й закрити програму?", Text,
+                                             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                if (answer != DialogResult.Yes) { e.Cancel = true; return; }
+                _cts.Cancel();   // Program.Main ends the process, background sections included
+            };
             UpdateState();
         }
 

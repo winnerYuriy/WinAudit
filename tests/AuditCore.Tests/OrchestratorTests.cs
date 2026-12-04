@@ -88,9 +88,12 @@ public class OrchestratorTests
         var r = ScanOrchestrator.Run(checks, Opts(), "PC", "1.0", null, cts.Token);
         Assert.True(r.Get("license").Ok);
         Assert.True(r.Get("protection").Ok); // spec: Cancel stops after the current section
-        Assert.Null(r.Get("firewall"));
         Assert.False(third.Ran);
         Assert.True(r.Cancelled);
+        // sections that never ran must read "could not check", not vanish (spec §6)
+        Assert.False(r.Get("firewall").Ok);
+        Assert.Equal("Перевірку скасовано", r.Get("firewall").Error);
+        Assert.Equal("Брандмауер", r.Get("firewall").Title);
     }
 
     [Fact]

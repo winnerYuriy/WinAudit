@@ -20,7 +20,9 @@ public class RulesAutostartSoftwareTests
     [Theory]
     [InlineData("Microsoft Office Professional Plus 2013", true)]
     [InlineData("Microsoft Office Standard 2019", true)]
-    [InlineData("Microsoft Office LTSC Professional Plus 2021", false)]
+    [InlineData("Microsoft Office LTSC Professional Plus 2021", true)]
+    [InlineData("Microsoft Office Home and Business 2021", true)]
+    [InlineData("Microsoft Office LTSC Professional Plus 2024", false)]
     [InlineData("Microsoft 365 Apps for business", false)]
     [InlineData("Microsoft Office 365 ProPlus 2016", false)]
     [InlineData("OnlyOffice Desktop Editors 2016", false)]
@@ -66,6 +68,34 @@ public class RulesAutostartSoftwareTests
         var only = Eval(Owner().With("autostart", "suspiciousTasks",
             "[{\"task\":\"\\\\Microsoft\\\\Office\\\\Office 15 Subscription Heartbeat\",\"runAs\":\"SYSTEM\",\"signer\":\"FILE NOT FOUND\",\"flags\":[\"file missing (orphan task)\"],\"action\":\"x\"}]"));
         Assert.DoesNotContain(only, x => x.Id == "auto.suspiciousTasks");
+    }
+
+    static string Task(string task, string signer, string flags) =>
+        "{\"task\":\"" + task + "\",\"runAs\":\"user\",\"signer\":\"" + signer + "\",\"flags\":[" + flags + "],\"action\":\"x\"}";
+
+    [Fact]
+    public void SignedTaskInUserFolder_NotSuspicious()
+    {
+        var f = Eval(Owner().With("autostart", "suspiciousTasks",
+            "[" + Task("\\\\OneDrive Standalone Update Task-S-1-5-21-1", "Microsoft Corporation", "\"runs from user-writable folder\"") + "]"));
+        Assert.DoesNotContain(f, x => x.Id == "auto.suspiciousTasks");
+    }
+
+    [Fact]
+    public void UnsignedTaskInUserFolder_StillSuspicious()
+    {
+        var f = Eval(Owner().With("autostart", "suspiciousTasks",
+            "[" + Task("\\\\Updater", "UNSIGNED/NotSigned", "\"unsigned\",\"runs from user-writable folder\"") + "]"));
+        Assert.Contains(f, x => x.Id == "auto.suspiciousTasks" && x.Severity == Severity.Warning);
+    }
+
+    [Fact]
+    public void UnsignedRunningProcessOnly_NotWarning()
+    {
+        // AuditApp.exe itself is unsigned and always running during the scan
+        var f = Eval(Owner().With("autostart", "startup", "[]")
+            .With("autostart", "processes", "[{\"name\":\"AuditApp\",\"count\":1,\"signer\":\"UNSIGNED/NotSigned\",\"path\":\"E:\\\\AuditApp.exe\"}]"));
+        Assert.DoesNotContain(f, x => x.Id == "auto.unsigned");
     }
 
     [Fact]

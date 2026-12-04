@@ -8,6 +8,17 @@ namespace AuditCore.Rules
     {
         private const string OrphanFlag = "file missing";
         private const string DisguiseFlag = "NON-MICROSOFT FILE IN \\Microsoft\\";
+        private const string UserFolderFlag = "runs from user-writable folder";
+
+        /// <summary>A validly signed program whose only flag is the user folder (OneDrive, browser updaters).</summary>
+        private static bool IsSignedUserFolderOnly(object task)
+        {
+            var flags = Facts.List(task, "flags").OfType<string>().ToList();
+            var signer = Facts.Str(task, "signer") ?? "";
+            return flags.Count > 0 && flags.All(f => f == UserFolderFlag) && signer.Length > 0
+                && !signer.StartsWith("UNSIGNED", StringComparison.OrdinalIgnoreCase)
+                && signer != "FILE NOT FOUND" && signer != "NO PATH";
+        }
 
         public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
         {
@@ -17,7 +28,7 @@ namespace AuditCore.Rules
             var tasks = Facts.List(d, "suspiciousTasks");
             var disguised = tasks.Where(t => Facts.List(t, "flags").OfType<string>().Any(f => f.StartsWith(DisguiseFlag, StringComparison.OrdinalIgnoreCase))).ToList();
             var orphans = tasks.Except(disguised).Where(t => Facts.List(t, "flags").OfType<string>().All(f => f.StartsWith(OrphanFlag, StringComparison.OrdinalIgnoreCase))).ToList();
-            var other = tasks.Except(disguised).Except(orphans).ToList();
+            var other = tasks.Except(disguised).Except(orphans).Where(t => !IsSignedUserFolderOnly(t)).ToList();
             if (disguised.Count > 0)
                 yield return R.F("auto.disguisedTask", Severity.Critical,
                     "Знайдено завдання, замасковане під системне",
@@ -39,14 +50,24 @@ namespace AuditCore.Rules
                     "Tasks whose action file is missing: " + string.Join("; ", orphans.Select(t => Facts.Str(t, "task"))), orphans);
 
             var unsigned = new List<object>();
-            foreach (var key in new[] { "startup", "services", "processes" })
+            // Startup entries and services only: running processes are not autostart, and the unsigned
+            // AuditApp.exe itself is always among them.
+            foreach (var key in new[] { "startup", "services" })
                 unsigned.AddRange(Facts.List(d, key).Where(x => (Facts.Str(x, "signer") ?? "").StartsWith("UNSIGNED", StringComparison.OrdinalIgnoreCase)));
             if (unsigned.Count > 0)
                 yield return R.F("auto.unsigned", Severity.Warning,
                     "Непідписані програми запускаються автоматично: " + unsigned.Count,
                     "Справжність таких програм неможливо перевірити; під них часто маскуються віруси.",
                     "Перевірити ці програми (наприклад, на virustotal.com) і прибрати з автозапуску непотрібні.",
-                    "Unsigned startup entries/services/processes: " + string.Join("; ", unsigned.Select(x => Facts.Str(x, "name"))), unsigned);
+                    "Unsigned startup entries/services: " + string.Join("; ", unsigned.Select(x => Facts.Str(x, "name"))), unsigned);
+
+            var unsignedProcs = Facts.List(d, "processes").Where(x => (Facts.Str(x, "signer") ?? "").StartsWith("UNSIGNED", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (unsignedProcs.Count > 0)
+                yield return R.F("auto.unsignedProcesses", Severity.Info,
+                    "Запущені непідписані програми: " + unsignedProcs.Count,
+                    "Справжність таких програм неможливо перевірити.",
+                    "Переглянути список у технічному звіті.",
+                    "Running unsigned processes: " + string.Join("; ", unsignedProcs.Select(x => Facts.Str(x, "name"))), unsignedProcs);
 
             var unq = Facts.List(d, "unquotedServices");
             if (unq.Count > 0)
