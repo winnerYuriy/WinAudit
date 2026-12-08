@@ -82,6 +82,13 @@ public class RemediationFilesTests
     }
 
     [Fact]
+    public void AllWarningFindingsHaveGuides()
+    {
+        var missing = WarningIds().Where(id => !File.Exists(Path.Combine(GuidesDir(), id + ".md"))).OrderBy(x => x).ToList();
+        Assert.True(missing.Count == 0, "no guide for: " + string.Join(", ", missing));
+    }
+
+    [Fact]
     public void GuidesFolderHasAtLeastOneGuide()
     {
         Assert.True(Directory.Exists(GuidesDir()), "remediations/ folder is missing");
