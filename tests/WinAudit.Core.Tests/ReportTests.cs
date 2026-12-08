@@ -230,4 +230,15 @@ public class ReportTests
     [Fact]
     public void TechReport_RawData_HasExplanation() =>
         Assert.Contains("Усе, що зібрала перевірка, без обробки", TechReportBuilder.Build(OwnerScanEvaluated(), Ctx()));
+
+    [Fact]
+    public void TechReport_ShortValueColumnsDoNotWrap()
+    {
+        var tech = TechReportBuilder.Build(OwnerScanEvaluated(), Ctx());
+        Assert.Contains("<th class=\"nw\">installDate</th>", tech);
+        Assert.Contains("<td class=\"nw\">2025-08-03</td>", tech);
+        Assert.Contains("<th class=\"nw\">version</th>", tech);
+        Assert.Contains("<th>name</th>", tech);
+        Assert.Contains(".nw{white-space:nowrap", tech);
+    }
 }
