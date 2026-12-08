@@ -161,6 +161,9 @@ public class RemediationFilesTests
     /// <summary>id → phrase that must appear (any case) in the guide's "Перед початком" section.</summary>
     public static readonly Dictionary<string, string> RequiredBeforeStarting = new Dictionary<string, string>
     {
+        { "acc.autologon", "пароль" },
+        { "sys.bitlocker.off", "ключ відновлення" },
+        { "sys.secureBoot.off", "MBR" },
     };
 
     internal static string Section(string guideText, string heading)
@@ -178,6 +181,10 @@ public class RemediationFilesTests
 
     [Theory]
     [InlineData("net.db.exposed")]
+    [InlineData("acc.autologon")]
+    [InlineData("acc.uac.silent")]
+    [InlineData("sys.bitlocker.off")]
+    [InlineData("sys.secureBoot.off")]
     public void GuideExists(string id) =>
         Assert.True(File.Exists(Path.Combine(GuidesDir(), id + ".md")), "no guide for " + id);
 
