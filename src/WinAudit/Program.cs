@@ -59,12 +59,27 @@ namespace WinAudit
                 Console.Error.WriteLine(CommandLine.Usage);
                 return 2;
             }
+            if (cli.PrintMachineCode)
+            {
+                if (!LicenseService.MachineCodeAvailable) { Console.Error.WriteLine(LicenseService.MachineCodeText); return 2; }
+                Console.WriteLine(LicenseService.MachineCodeText);
+                return 0;
+            }
+            var license = LicenseService.Current;
+            if (!license.IsPro && cli.ReportGiven && cli.DetailedReport)
+            {
+                Console.Error.WriteLine("Детальний звіт доступний у WinAudit Pro.");
+                if (license.Status != LicenseStatus.None) Console.Error.WriteLine(license.Message);
+                return 2;
+            }
+            if (!cli.ShortReport && !license.IsPro) { Console.Error.WriteLine(CommandLine.Usage); return 2; }
             try
             {
                 var progress = new ConsoleProgress();
-                var outcome = ScanService.Run(cli.Options, cli.ShortReport, cli.DetailedReport, null, null, cli.OutDir, false, progress, CancellationToken.None);
+                var outcome = ScanService.Run(cli.Options, cli.ShortReport, cli.DetailedReport, cli.OutDir, false, progress, CancellationToken.None);
                 Console.WriteLine("Оцінка: " + outcome.Rating);
                 Console.WriteLine("Звіти: " + outcome.ReportFolder);
+                Console.WriteLine(license.Message);
                 var failed = outcome.Scan.Sections.Where(s => !s.Ok).ToList();
                 foreach (var s in failed) Console.Error.WriteLine("Не вдалося перевірити: " + s.Section + " — " + s.Error);
                 return failed.Count == 0 ? 0 : 1;

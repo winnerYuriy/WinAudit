@@ -16,7 +16,7 @@ namespace WinAudit.Core
         public Dictionary<string, string> Keys;
     }
 
-    public enum LicenseStatus { Valid, NotConfigured, Malformed, BadSignature, OtherMachine, UpdatesExpired, Revoked }
+    public enum LicenseStatus { None, Valid, NotConfigured, Malformed, BadSignature, OtherMachine, UpdatesExpired, Revoked }
 
     public sealed class LicenseCheck
     {

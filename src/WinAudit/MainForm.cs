@@ -21,9 +21,10 @@ namespace WinAudit
 
         private readonly Dictionary<string, CheckBox> _sections = new Dictionary<string, CheckBox>();
         private readonly CheckBox _searchUpdates = new CheckBox { Text = "шукати доступні оновлення (довго)", AutoSize = true };
-        private readonly CheckBox _clientReport = new CheckBox { Text = "Для клієнта", Checked = true, AutoSize = true };
-        private readonly CheckBox _techReport = new CheckBox { Text = "Технічний", Checked = true, AutoSize = true };
-        private readonly CheckBox _desktopCopy = new CheckBox { Text = "Зберегти звіт для клієнта на робочий стіл", AutoSize = true };
+        private const string ProTip = "Детальний звіт з інструкціями «Як виправити» — у WinAudit Pro. Ліцензія: ⚙ Налаштування.";
+        private readonly CheckBox _clientReport = new CheckBox { Text = "Короткий", Checked = true, AutoSize = true };
+        private readonly CheckBox _techReport = new CheckBox { Text = "Детальний", Checked = true, AutoSize = true };
+        private readonly CheckBox _desktopCopy = new CheckBox { Text = "Зберегти короткий звіт на робочий стіл", AutoSize = true };
         private readonly AccentButton _start = new AccentButton { Text = "▶  Почати перевірку", Anchor = AnchorStyles.Right };
         private readonly Button _cancel = new Button { Text = "Скасувати", AutoSize = true, Visible = false, Anchor = AnchorStyles.Right };
         private readonly GradientProgressBar _progress = new GradientProgressBar { Anchor = AnchorStyles.Left | AnchorStyles.Right, Visible = false, Margin = new Padding(0, 3, 12, 3) };
@@ -32,18 +33,18 @@ namespace WinAudit
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
         private readonly Label _counts = new Label { AutoSize = true, MaximumSize = new Size(660, 0) };
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200, ShowAlways = true };
-        private readonly Button _openClient = new Button { Text = "Відкрити звіт для клієнта", AutoSize = true };
-        private readonly Button _openTech = new Button { Text = "Відкрити технічний звіт", AutoSize = true };
+        private readonly Button _openClient = new Button { Text = "Відкрити короткий звіт", AutoSize = true };
+        private readonly Button _openTech = new Button { Text = "Відкрити детальний звіт", AutoSize = true };
         private readonly Button _openFolder = new Button { Text = "Відкрити папку", AutoSize = true };
         private readonly List<Control> _inputs = new List<Control>();
 
         private CancellationTokenSource _cts;
         private ScanOutcome _outcome;
         private string _themeChoice = ThemeChoice.System;
+        private bool _pro;
 
         public MainForm()
         {
-            Text = "WinAudit " + AppInfo.Version + " — утиліта перевірки безпеки ОС Windows 10/11";
             Font = new Font("Segoe UI", 9F);
             AutoScaleMode = AutoScaleMode.Dpi;
             StartPosition = FormStartPosition.CenterScreen;
@@ -67,7 +68,10 @@ namespace WinAudit
             settings.Click += (s, e) =>
             {
                 using (var f = new SettingsForm())
+                {
                     if (f.ShowDialog(this) == DialogResult.OK) ApplyTheme(f.SavedTheme);
+                    RefreshEdition();   // a license may have been loaded even if the dialog was cancelled
+                }
             };
 
             // Sections
@@ -144,7 +148,17 @@ namespace WinAudit
             foreach (var cb in _sections.Values) cb.CheckedChanged += (s, e) => UpdateState();
             _sections["updates"].CheckedChanged += (s, e) => { _searchUpdates.Enabled = _sections["updates"].Checked; if (!_searchUpdates.Enabled) _searchUpdates.Checked = false; };
             _clientReport.CheckedChanged += (s, e) => { _desktopCopy.Enabled = _clientReport.Checked; UpdateState(); };
-            _techReport.CheckedChanged += (s, e) => UpdateState();
+            _techReport.CheckedChanged += (s, e) =>
+            {
+                // Lite: the box stays clickable so its tooltip shows; ticking it explains where to get Pro.
+                if (_techReport.Checked && !_pro)
+                {
+                    _techReport.Checked = false;
+                    MessageBox.Show(this, ProTip + "\n\n" + ProductInfo.PurchaseContacts, ProductInfo.ProName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                UpdateState();
+            };
+            RefreshEdition();
             _start.Click += async (s, e) => await StartScan();
             _cancel.Click += (s, e) =>
             {
@@ -201,7 +215,7 @@ namespace WinAudit
         {
             var options = new ScanOptions { SearchPendingUpdates = _searchUpdates.Checked && _sections["updates"].Checked };
             foreach (var kv in _sections) if (kv.Value.Checked) options.Sections.Add(kv.Key);
-            if (options.Sections.Count == 0 || !(_clientReport.Checked || _techReport.Checked)) return;
+            if (options.Sections.Count == 0 || !(_clientReport.Checked || (_techReport.Checked && _pro))) return;
 
             var problem = ReportsLocation.Problem(SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir).ReportsFolder);
             if (problem != null)
@@ -219,12 +233,12 @@ namespace WinAudit
                 if (_cancel.Enabled) _progressText.Text = p.Index + " / " + p.Total + " · " + p.Title + "…";
             });
             var client = _clientReport.Checked;
-            var tech = _techReport.Checked;
+            var tech = _techReport.Checked && _pro;
             var desktop = _desktopCopy.Checked && client;
             var token = _cts.Token;
             try
             {
-                _outcome = await Task.Run(() => ScanService.Run(options, client, tech, null, null, null, desktop, progress, token));
+                _outcome = await Task.Run(() => ScanService.Run(options, client, tech, null, desktop, progress, token));
                 ShowResult(_outcome);
             }
             catch (Exception ex)
@@ -252,7 +266,7 @@ namespace WinAudit
                            (o.Scan.Cancelled ? " · перевірку зупинено" : "") +
                            "\nЗвіти збережено: " + ShortFolder(o.ReportFolder);
             _openClient.Enabled = o.ClientReportPath != null;
-            _openTech.Enabled = o.TechReportPath != null;
+            _openTech.Visible = o.TechReportPath != null;
             _resultPanel.Visible = true;
             _progress.Value = _progress.Maximum;
             _progressText.Text = "Готово.";
@@ -291,7 +305,18 @@ namespace WinAudit
 
         private void UpdateState()
         {
-            _start.Enabled = _cts == null && _sections.Values.Any(c => c.Checked) && (_clientReport.Checked || _techReport.Checked);
+            _start.Enabled = _cts == null && _sections.Values.Any(c => c.Checked) && (_clientReport.Checked || (_techReport.Checked && _pro));
+        }
+
+        /// <summary>Lite: the detailed report is locked; Pro: available. Also updates the window title.</summary>
+        private void RefreshEdition()
+        {
+            bool pro = _pro = LicenseService.Current.IsPro;
+            Text = "WinAudit" + (pro ? " Pro " : " ") + AppInfo.Version + " — утиліта перевірки безпеки ОС Windows 10/11";
+            _techReport.Text = pro ? "Детальний" : "Детальний 🔒 Pro";
+            _techReport.Checked = pro;
+            _tips.SetToolTip(_techReport, pro ? "Усі знахідки з технічними деталями та інструкціями «Як виправити»." : ProTip);
+            UpdateState();
         }
 
         private void SetSections(IEnumerable<string> ids)

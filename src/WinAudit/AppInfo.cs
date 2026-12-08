@@ -18,6 +18,22 @@ namespace WinAudit
             }
         }
 
+        /// <summary>Date the exe was built (assembly metadata "BuildDate"); licenses give Pro to builds up to their updates date.</summary>
+        public static DateTime BuildDate
+        {
+            get
+            {
+                foreach (AssemblyMetadataAttribute a in Attribute.GetCustomAttributes(typeof(AppInfo).Assembly, typeof(AssemblyMetadataAttribute)))
+                {
+                    DateTime d;
+                    if (a.Key == "BuildDate" && DateTime.TryParseExact(a.Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                                                                       System.Globalization.DateTimeStyles.None, out d))
+                        return d;
+                }
+                return DateTime.Today;
+            }
+        }
+
         public static string ExeDir
         {
             get { return Path.GetDirectoryName(typeof(AppInfo).Assembly.Location) ?? Environment.CurrentDirectory; }
