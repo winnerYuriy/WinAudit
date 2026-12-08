@@ -172,6 +172,10 @@ public class RemediationFilesTests
         { "upd.notifyOnly", "адміністратор" },
         { "upd.pending", "перезавантаж" },
         { "upd.win10", "резервн" },
+        { "lic.hosts.other", "перестати працювати" },
+        { "lic.repack", "збереж" },
+        { "auto.suspiciousTasks", "вимкніть" },
+        { "br.forcedExtensions", "адміністратор" },
     };
 
     internal static string Section(string guideText, string heading)
@@ -202,6 +206,12 @@ public class RemediationFilesTests
     [InlineData("upd.pending")]
     [InlineData("upd.stale")]
     [InlineData("upd.win10")]
+    [InlineData("lic.hosts.other")]
+    [InlineData("lic.notActivated")]
+    [InlineData("lic.repack")]
+    [InlineData("auto.suspiciousTasks")]
+    [InlineData("auto.unsigned")]
+    [InlineData("br.forcedExtensions")]
     public void GuideExists(string id) =>
         Assert.True(File.Exists(Path.Combine(GuidesDir(), id + ".md")), "no guide for " + id);
 
