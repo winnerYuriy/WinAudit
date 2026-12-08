@@ -8,16 +8,19 @@ namespace WinAudit.Core
     {
         public bool IsCli;
         public ScanOptions Options = new ScanOptions();
-        public bool ClientReport = true;
-        public bool TechReport = true;
+        public bool ShortReport = true;
+        public bool DetailedReport = true;
+        /// <summary>True when /report: was given (then a detailed report in Lite is an error, not silently dropped).</summary>
+        public bool ReportGiven;
+        public bool PrintMachineCode;
         public string OutDir;
         public string Error;
     }
 
-    /// <summary>WinAudit.exe /scan:all|quick|id,id /report:client,tech /out:dir /updates:search</summary>
+    /// <summary>WinAudit.exe /scan:all|quick|id,id /report:short,full /out:dir /updates:search | /machinecode</summary>
     public static class CommandLine
     {
-        public const string Usage = "WinAudit.exe /scan:all|quick|<id>,<id> /report:client,tech /out:<папка> [/updates:search]";
+        public const string Usage = "WinAudit.exe /scan:all|quick|<id>,<id> /report:short,full /out:<папка> [/updates:search] | /machinecode";
 
         public static CliArgs Parse(string[] args)
         {
@@ -47,13 +50,17 @@ namespace WinAudit.Core
                         if (a.Options.Sections.Count == 0) { a.Error = "Не вказано жодного розділу"; return a; }
                         break;
                     case "report":
-                        a.ClientReport = a.TechReport = false;
+                        a.ShortReport = a.DetailedReport = false;
+                        a.ReportGiven = true;
                         foreach (var r in Split(val))
                         {
-                            if (r == "client") a.ClientReport = true;
-                            else if (r == "tech") a.TechReport = true;
+                            if (r == "short" || r == "client") a.ShortReport = true;
+                            else if (r == "full" || r == "tech") a.DetailedReport = true;
                             else { a.Error = "Невідомий тип звіту: " + r; return a; }
                         }
+                        break;
+                    case "machinecode":
+                        a.PrintMachineCode = true;
                         break;
                     case "out":
                         a.OutDir = val.Trim().Trim('"');

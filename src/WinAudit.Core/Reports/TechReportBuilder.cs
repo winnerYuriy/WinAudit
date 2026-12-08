@@ -8,13 +8,15 @@ namespace WinAudit.Core
     /// <summary>Detailed report for the technician: all findings, evidence and raw data.</summary>
     public static class TechReportBuilder
     {
+        public const string Title = "Детальний звіт про безпеку комп'ютера";
+
         public static string Build(ScanResult scan, ReportContext ctx)
         {
             var findings = scan.Sections.SelectMany(s => s.Findings)
                 .OrderByDescending(f => (int)f.Severity).ThenBy(f => SectionCatalog.IndexOf(f.Section)).ToList();
             var sb = new StringBuilder(256 * 1024);
-            Html.Head(sb, "Технічний звіт");
-            Html.Header(sb, scan, ctx, "Технічний звіт");
+            Html.Head(sb, Title);
+            Html.Header(sb, scan, ctx, Title);
             Html.Rating(sb, findings);
 
             sb.Append("<h2>Зведення висновків</h2>\n<table>\n<tr><th>Рівень</th><th>Розділ</th><th>Id</th><th>Коротко</th></tr>\n");
@@ -27,8 +29,6 @@ namespace WinAudit.Core
             }
             sb.Append("</table>\n");
 
-            if (!string.IsNullOrWhiteSpace(ctx.TechComment))
-                sb.Append("<h2>Коментар майстра</h2>\n<div class=\"comment\">").Append(Html.EncodeMultiline(ctx.TechComment)).Append("</div>\n");
 
             foreach (var sec in scan.Sections.OrderBy(s => SectionCatalog.IndexOf(s.Section)))
             {
@@ -48,6 +48,7 @@ namespace WinAudit.Core
                     if (!string.IsNullOrWhiteSpace(f.Tech.Detail))
                         sb.Append("<div class=\"detail\">").Append(Html.Encode(f.Tech.Detail)).Append("</div>\n");
                     if (f.Tech.Evidence != null && f.Tech.Evidence.Count > 0) Table(sb, f.Tech.Evidence);
+                    if (f.Severity == Severity.Critical || f.Severity == Severity.Warning) Fix(sb, f, ctx);
                     sb.Append("</article>\n");
                 }
                 if (sec.Section == "policies") OtherPolicies(sb, sec);
@@ -61,9 +62,20 @@ namespace WinAudit.Core
                   .Append("</td><td>").Append(Html.Encode(sec.Error)).Append("</td></tr>\n");
             sb.Append("</table>\n<p class=\"muted\">Версія програми: ").Append(Html.Encode(ctx.AppVersion ?? scan.AppVersion)).Append("</p>\n");
 
-            ClientReportBuilder.Footer(sb, ctx);
+            ClientReportBuilder.Footer(sb, ctx, showLicense: true);
             Html.Tail(sb);
             return sb.ToString();
+        }
+
+        private static void Fix(StringBuilder sb, Finding f, ReportContext ctx)
+        {
+            var guide = (ctx.Guides ?? RemediationPack.Empty).Get(f.Id);
+            if (guide == null)
+            {
+                sb.Append("<p class=\"muted\">Інструкцій для цієї знахідки ще немає.</p>\n");
+                return;
+            }
+            sb.Append("<details class=\"fix\" open><summary>Як виправити</summary>\n").Append(GuideMarkdown.ToHtml(guide)).Append("</details>\n");
         }
 
         private static string SectionTitle(ScanResult scan, string id)

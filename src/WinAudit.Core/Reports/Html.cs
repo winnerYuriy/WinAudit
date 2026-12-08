@@ -77,21 +77,15 @@ namespace WinAudit.Core
         {
             sb.Append("<!DOCTYPE html>\n<html lang=\"uk\">\n<head>\n<meta charset=\"utf-8\">\n")
               .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-              .Append("<title>").Append(Encode(title)).Append("</title>\n<style>\n").Append(BaseCss).Append("</style>\n</head>\n<body>\n<main>\n");
+              .Append("<title>").Append(Encode(title)).Append("</title>\n<style>\n").Append(BaseCss).Append("</style>\n").Append(CopyScript).Append("</head>\n<body>\n<main>\n");
         }
 
         public static void Header(StringBuilder sb, ScanResult scan, ReportContext ctx, string reportTitle)
         {
-            var st = ctx.Settings ?? new AppSettings();
-            sb.Append("<header class=\"top\">\n");
-            if (!string.IsNullOrEmpty(st.LogoBase64) && !string.IsNullOrEmpty(st.LogoMime))
-                sb.Append("<img src=\"data:").Append(Encode(st.LogoMime)).Append(";base64,").Append(Encode(st.LogoBase64)).Append("\" alt=\"\" class=\"logo\">\n");
-            sb.Append("<div class=\"head-text\">\n");
-            if (!string.IsNullOrWhiteSpace(st.ServiceName)) sb.Append("<div class=\"service\">").Append(Encode(st.ServiceName)).Append("</div>\n");
+            sb.Append("<header class=\"top\">\n<div class=\"head-text\">\n");
             sb.Append("<h1>").Append(Encode(reportTitle)).Append("</h1>\n<div class=\"meta\">");
             sb.Append("<span>Дата: ").Append(scan.StartedAt.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)).Append("</span>");
             sb.Append("<span>Комп'ютер: ").Append(Encode(ctx.MachineLabel(scan))).Append("</span>");
-            if (!string.IsNullOrWhiteSpace(ctx.ClientName)) sb.Append("<span>Клієнт: ").Append(Encode(ctx.ClientName.Trim())).Append("</span>");
             sb.Append("</div>\n</div>\n</header>\n");
         }
 
@@ -106,6 +100,10 @@ namespace WinAudit.Core
         {
             sb.Append("</main>\n</body>\n</html>\n");
         }
+
+        private const string CopyScript = "<script>function copyCmd(b){var t=b.parentNode.querySelector('pre').innerText;"
+            + "if(navigator.clipboard){navigator.clipboard.writeText(t);}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}"
+            + "b.textContent='Скопійовано';setTimeout(function(){b.textContent='Копіювати';},1500);}</script>\n";
 
         public const string BaseCss = @"
 *{box-sizing:border-box}
@@ -141,6 +139,13 @@ ul.ok li:last-child{border-bottom:0}
 ul.ok li:before{content:'\2714';color:#2e7d32;font-weight:700;margin-right:10px}
 ul.plain{background:#fff;border-radius:10px;padding:10px 16px 10px 34px;margin:0}
 .comment{background:#fffbea;border:1px solid #f0d878;border-radius:10px;padding:14px 18px}
+.fix{background:#f3f8f3;border:1px solid #cfe3cf;border-radius:8px;padding:6px 12px;margin-top:10px}
+.fix summary{color:#1b5e20}
+.fix h4{margin:12px 0 4px;font-size:15px}
+.cmd{position:relative;margin:6px 0}
+.cmd pre{background:#1f2933;color:#e4e7eb;border-radius:6px;padding:10px 12px;padding-right:96px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px;border:1px solid #9aa5b1;border-radius:4px;background:#f5f7fa;cursor:pointer}
+.pro{background:#eef6ff;border:1px solid #b6d4fe;border-radius:10px;padding:12px 18px;margin-top:20px}
 footer{margin-top:32px;padding-top:14px;border-top:1px solid #d9dde2;color:#52606d;font-size:14px}
 footer .contacts span{margin-right:16px;display:inline-block}
 .note{font-style:italic}

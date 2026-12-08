@@ -19,6 +19,14 @@
   <ItemGroup>
     <Compile Include="..\WinAudit.Core\**\*.cs" Exclude="..\WinAudit.Core\obj\**;..\WinAudit.Core\bin\**" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\checks\*.ps1" LogicalName="Checks.%(Filename)%(Extension)" />
+    <!-- Encrypted "Як виправити" guides, produced in CI by: WinAudit.LicenseTool pack -->
+    <EmbeddedResource Include="..\..\artifacts\remediations.bin" LogicalName="Remediations.bin" Condition="Exists('..\..\artifacts\remediations.bin')" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildDate</_Parameter1>
+      <_Parameter2>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd'))</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />

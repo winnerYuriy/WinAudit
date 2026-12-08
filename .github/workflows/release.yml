@@ -32,6 +32,10 @@ jobs:
           if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Неправильний номер версії: '$v' (потрібно, наприклад, 0.1.0)" }
           "version=$v" >> $env:GITHUB_OUTPUT
           "tag=v$v" >> $env:GITHUB_OUTPUT
+      - name: Pack remediation guides
+        env:
+          WINAUDIT_CONTENT_KEY: ${{ secrets.WINAUDIT_CONTENT_KEY }}
+        run: dotnet run --project tools/WinAudit.LicenseTool -c Release -- pack --src remediations --out artifacts/remediations.bin
       - name: Build WinAudit.exe
         run: dotnet build src/WinAudit -c Release -p:Version=${{ steps.ver.outputs.version }}
       - name: Core unit tests
@@ -44,17 +48,25 @@ jobs:
           }
           Import-Module Pester -MinimumVersion 5.0
           Invoke-Pester -Path tests/checks -CI -Output Detailed
-      - name: Smoke test (full scan via command line)
+      - name: Smoke test (full scan via command line, Lite)
         shell: pwsh
         run: |
-          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
+          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:short','/out:smoke' -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "WinAudit exit code $($p.ExitCode)" }
-          $d = Get-ChildItem smoke -Recurse -Filter data.json | Select-Object -First 1
-          foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
-            if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
+          $r = Get-ChildItem smoke -Recurse -Filter 'Короткий-звіт.html' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $r) { throw 'missing Короткий-звіт.html' }
+          foreach ($f in 'Детальний-звіт.html', 'data.json') {
+            if (Test-Path -LiteralPath (Join-Path $r.DirectoryName $f)) { throw "$f must not be written in Lite" }
           }
           $info = (Get-Item src/WinAudit/bin/Release/net48/WinAudit.exe).VersionInfo
           if ($info.ProductVersion -notlike '${{ steps.ver.outputs.version }}*') { throw "exe version $($info.ProductVersion)" }
+      - name: Machine code (command line)
+        shell: pwsh
+        run: |
+          $code = (& src/WinAudit/bin/Release/net48/WinAudit.exe /machinecode | Out-String).Trim()
+          Write-Host "machine code: $code"
+          if ($LASTEXITCODE -ne 0) { throw "WinAudit /machinecode exit code $LASTEXITCODE" }
+          if ($code -cnotmatch '^WA1(-[0-9A-HJKMNP-TV-Z]{1,5})+$') { throw "bad machine code '$code'" }
       - name: Create GitHub release
         shell: pwsh
         env:

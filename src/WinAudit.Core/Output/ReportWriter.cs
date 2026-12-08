@@ -15,8 +15,8 @@ namespace WinAudit.Core
     public static class ReportWriter
     {
         public const string ReportsDirName = "Звіти";
-        public const string ClientFile = "Звіт-для-клієнта.html";
-        public const string TechFile = "Технічний-звіт.html";
+        public const string ClientFile = "Короткий-звіт.html";
+        public const string TechFile = "Детальний-звіт.html";
         public const string DataFile = "data.json";
         private const int MaxClientLength = 40;
         private static readonly char[] Illegal = { '<', '>', ':', '"', '/', '\\', '|', '?', '*' };
@@ -55,7 +55,7 @@ namespace WinAudit.Core
         public static string CopyClientToDesktop(string clientHtmlPath, string desktopDir, string folderName)
         {
             Directory.CreateDirectory(desktopDir);
-            var target = Path.Combine(desktopDir, "Звіт-для-клієнта_" + folderName + ".html");
+            var target = Path.Combine(desktopDir, "Короткий-звіт_" + folderName + ".html");
             File.Copy(clientHtmlPath, target, true);
             return target;
         }
