@@ -9,7 +9,7 @@
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <Version>0.1.0</Version>
     <Product>WinAudit</Product>
-    <Description>WinAudit — аудит безпеки ПК</Description>
+    <Description>WinAudit — утиліта перевірки безпеки ОС Windows 10/11</Description>
     <Copyright>winnerYuriy</Copyright>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>

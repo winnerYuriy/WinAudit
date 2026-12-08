@@ -43,7 +43,7 @@ namespace WinAudit
 
         public MainForm()
         {
-            Text = "WinAudit " + AppInfo.Version + " — аудит безпеки ПК";
+            Text = "WinAudit " + AppInfo.Version + " — утиліта перевірки безпеки ОС Windows 10/11";
             Font = new Font("Segoe UI", 9F);
             AutoScaleMode = AutoScaleMode.Dpi;
             StartPosition = FormStartPosition.CenterScreen;
