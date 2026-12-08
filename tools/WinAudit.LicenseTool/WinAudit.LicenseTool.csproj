@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>WinAudit.LicenseTool</AssemblyName>
+    <RootNamespace>WinAudit.LicenseTool</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WinAudit.Core\WinAudit.Core.csproj" />
+  </ItemGroup>
+</Project>
