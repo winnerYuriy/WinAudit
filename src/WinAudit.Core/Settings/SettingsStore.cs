@@ -24,13 +24,6 @@ namespace WinAudit.Core
                     if (d == null) return new AppSettings();
                     return new AppSettings
                     {
-                        ServiceName = Facts.Str(d, "serviceName") ?? "",
-                        TechnicianName = Facts.Str(d, "technicianName") ?? "",
-                        Phone = Facts.Str(d, "phone") ?? "",
-                        Email = Facts.Str(d, "email") ?? "",
-                        Website = Facts.Str(d, "website") ?? "",
-                        LogoBase64 = Facts.Str(d, "logoBase64") ?? "",
-                        LogoMime = Facts.Str(d, "logoMime") ?? "",
                         ReportsFolder = Facts.Str(d, "reportsFolder") ?? "",
                         AnonymizeMachineName = Facts.Bool(d, "anonymizeMachineName") == true,
                         Theme = ThemeChoice.Normalize(Facts.Str(d, "theme"))
@@ -49,13 +42,6 @@ namespace WinAudit.Core
         {
             var json = Json.Serialize(new Dictionary<string, object>
             {
-                { "serviceName", s.ServiceName ?? "" },
-                { "technicianName", s.TechnicianName ?? "" },
-                { "phone", s.Phone ?? "" },
-                { "email", s.Email ?? "" },
-                { "website", s.Website ?? "" },
-                { "logoBase64", s.LogoBase64 ?? "" },
-                { "logoMime", s.LogoMime ?? "" },
                 { "reportsFolder", s.ReportsFolder ?? "" },
                 { "anonymizeMachineName", s.AnonymizeMachineName },
                 { "theme", ThemeChoice.Normalize(s.Theme) },

@@ -14,20 +14,18 @@ public class ReportTests
         return s;
     }
 
-    static ReportContext Ctx(string client = "Іваненко", string comment = null, string service = "КомпСервіс", string phone = "+380 00 000 0000",
-                             bool anonymize = false, string logo = null) =>
+    static ReportContext Ctx(string client = "Іваненко", string comment = null, bool anonymize = false) =>
         new ReportContext
         {
             ClientName = client,
             TechComment = comment,
             AppVersion = "0.1.0",
             AnonymizeMachine = anonymize,
-            Settings = new AppSettings { ServiceName = service, TechnicianName = "Юрій", Phone = phone, Email = "a@b.c", Website = "example.com",
-                                         LogoBase64 = logo ?? "", LogoMime = logo != null ? "image/png" : "" }
+            Settings = new AppSettings()
         };
 
     [Fact]
-    public void ClientReport_OwnerPc_ShowsCriticalRatingAndContacts()
+    public void ClientReport_OwnerPc_ShowsCriticalRating()
     {
         var html = ClientReportBuilder.Build(OwnerScanEvaluated(), Ctx());
         Assert.StartsWith("<!DOCTYPE html>", html);
@@ -35,8 +33,6 @@ public class ReportTests
         Assert.Contains("<meta charset=\"utf-8\">", html);
         Assert.Contains("class=\"rating critical\"", html);
         Assert.Contains("Критично", html);
-        Assert.DoesNotContain("КомпСервіс", html);
-        Assert.DoesNotContain("+380 00 000 0000", html);
         Assert.Contains("Що потребує уваги", html);
         Assert.Contains("Що в порядку", html);
         Assert.Contains("Чим загрожує", html);
@@ -104,20 +100,12 @@ public class ReportTests
     public void Reports_HaveNoExternalResources()
     {
         var scan = OwnerScanEvaluated();
-        foreach (var h in new[] { ClientReportBuilder.Build(scan, Ctx(logo: "iVBORw0KGgo=")), TechReportBuilder.Build(scan, Ctx()) })
+        foreach (var h in new[] { ClientReportBuilder.Build(scan, Ctx()), TechReportBuilder.Build(scan, Ctx()) })
         {
             Assert.DoesNotContain("<script src", h);
             Assert.DoesNotContain("<link", h);
             Assert.DoesNotMatch(new Regex("url\\(\\s*['\"]?http"), h);
         }
-    }
-
-    [Fact]
-    public void Reports_IgnoreLegacyServiceBranding()
-    {
-        var html = ClientReportBuilder.Build(OwnerScanEvaluated(), Ctx(logo: "iVBORw0KGgo="));
-        Assert.DoesNotContain("<img", html);
-        Assert.DoesNotContain("Юрій", html);
     }
 
     [Fact]

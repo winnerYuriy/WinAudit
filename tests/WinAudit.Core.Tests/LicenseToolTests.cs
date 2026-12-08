@@ -76,6 +76,24 @@ public class LicenseToolTests : IDisposable
         Assert.Equal(2, LicenseJournal.Read(Path.Combine(Keys, "licenses.csv")).Count);
     }
 
+    [Theory]
+    [InlineData(">Yuri Marchenko")]
+    [InlineData("<Іван Петренко>")]
+    [InlineData("Іван \"Петренко")]
+    [InlineData("Іван|Петренко")]
+    public void Issue_NameWithMarkupCharacters_Exit2(string name)
+    {
+        Keygen();
+        var file = Path.Combine(_root, "x.key");
+        Assert.Equal(2, Run(out var o, null, "issue", "--keys", Keys, "--name", name, "--code", Code, "--out", file));
+        Assert.Contains("Ім'я", o);
+        Assert.False(File.Exists(file));
+        Assert.Empty(LicenseJournal.Read(Path.Combine(Keys, "licenses.csv")));
+    }
+
+    [Fact]
+    public void Issue_NameWithApostropheAndDot_Accepted() { Keygen(); Issue("О'Брайєн Дж. Петрович-Коваль"); }
+
     [Fact]
     public void Issue_BadCode_Exit2()
     {

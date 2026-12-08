@@ -8,14 +8,20 @@ namespace WinAudit.Core
     {
         public const string FileName = "license.key";
 
-        public static string Load(string appDataDir, string exeDir)
+        /// <summary>Path of the license file in use (%APPDATA% first, then next to the exe), or null.</summary>
+        public static string Find(string appDataDir, string exeDir)
         {
             foreach (var path in new[] { Path.Combine(appDataDir ?? "", SettingsStore.AppFolder, FileName), Path.Combine(exeDir ?? "", FileName) })
-            {
-                try { if (File.Exists(path)) return File.ReadAllText(path); }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-            }
+                if (File.Exists(path)) return path;
             return null;
+        }
+
+        public static string Load(string appDataDir, string exeDir)
+        {
+            var path = Find(appDataDir, exeDir);
+            if (path == null) return null;
+            try { return File.ReadAllText(path); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return null; }
         }
 
         /// <summary>A file that does not work on this PC never replaces one that does (a wrong attachment must not cost Pro).</summary>
