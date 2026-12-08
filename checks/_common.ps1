@@ -1,4 +1,4 @@
-# Shared helpers for AuditApp checks. READ-ONLY: nothing here changes the system.
+# Shared helpers for WinAudit checks. READ-ONLY: nothing here changes the system.
 # Each check script is executed after this file in the same runspace and must output
 # exactly one JSON line produced by New-Section.
 $ErrorActionPreference = 'SilentlyContinue'

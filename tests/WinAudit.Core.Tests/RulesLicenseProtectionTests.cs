@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using WinAudit.Core;
+using Xunit;
+
+public class RulesLicenseProtectionTests
+{
+    static readonly DateTime Now = new DateTime(2026, 12, 4);
+    static List<Finding> Eval(ScanResult s) => RulesEngine.Evaluate(s, Now);
+
+    const string WinRetail = "{\"name\":\"Windows(R), Professional edition\",\"channel\":\"RETAIL\",\"keyChannel\":\"Retail\",\"status\":\"Licensed\",\"graceDays\":0,\"kmsHost\":\"\",\"kmsClient\":false}";
+    static string License(string products, bool domain = false, string extra = "") =>
+        "{\"section\":\"license\",\"data\":{\"partOfDomain\":" + (domain ? "true" : "false") + ",\"products\":[" + products + "],\"kmsRegistry\":[],\"ifeoHooks\":[],\"activatorFiles\":[],\"activatorTasks\":[],\"activatorServices\":[],\"defenderExclusions\":[],\"hostsBlocked\":[],\"repacks\":[]" + extra + "}}";
+    static string Kms(string name, int grace = 178, string host = "") =>
+        "{\"name\":\"" + name + "\",\"channel\":\"VOLUME_KMSCLIENT\",\"keyChannel\":\"Volume:GVLK\",\"status\":\"Licensed\",\"graceDays\":" + grace + ",\"kmsHost\":\"" + host + "\",\"kmsClient\":true}";
+    static string Protection(string av, string defender = "null", string exclusions = "{\"paths\":[],\"processes\":[],\"extensions\":[]}", string threats = "[]") =>
+        "{\"section\":\"protection\",\"data\":{\"avProducts\":" + av + ",\"defender\":" + defender + ",\"exclusions\":" + exclusions + ",\"threats\":" + threats + ",\"smartScreen\":null}}";
+
+    [Fact]
+    public void PirateProneOldVersion_IsTechOnlyInfoInLicenseSection()
+    {
+        var f = Eval(TestScan.Load("owner-pc.json").With("license", "pirateProne",
+            "[{\"name\":\"Adobe Photoshop CS5\",\"publisher\":\"Adobe Systems Incorporated\",\"version\":\"12.0\"}]"));
+        var x = Assert.Single(f, y => y.Id == "lic.oldPirateProne");
+        Assert.Equal(Severity.Info, x.Severity);
+        Assert.Equal("license", x.Section);
+        Assert.Single(x.Tech.Evidence);
+        Assert.Contains("Adobe Photoshop CS5", x.Tech.Detail);
+    }
+
+    [Fact]
+    public void NoPirateProneFacts_NoFinding() =>   // data from v0.1.x has no "pirateProne" key
+        Assert.DoesNotContain(Eval(TestScan.Load("owner-pc.json")), y => y.Id == "lic.oldPirateProne");
+
+    [Fact]
+    public void OwnerPc_HasExpectedCriticals()
+    {
+        var f = Eval(TestScan.Load("owner-pc.json"));
+        Assert.Contains(f, x => x.Id == "lic.kms.home" && x.Severity == Severity.Critical);
+        Assert.Contains(f, x => x.Id == "lic.repack" && x.Severity == Severity.Warning);
+        Assert.Contains(f, x => x.Id == "lic.hosts.other" && x.Severity == Severity.Warning);
+        Assert.Contains(f, x => x.Id == "lic.ok");
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.none");
+        Assert.Contains(f, x => x.Id == "prot.ok" && x.Client.Title.Contains("ESET"));
+    }
+
+    [Fact]
+    public void Evaluate_StoresFindingsInSectionsAndSortsBySeverity()
+    {
+        var scan = TestScan.Load("owner-pc.json");
+        var f = Eval(scan);
+        Assert.Contains(scan.Get("license").Findings, x => x.Id == "lic.kms.home");
+        Assert.True(f.Select(x => (int)x.Severity).SequenceEqual(f.Select(x => (int)x.Severity).OrderByDescending(x => x)));
+        Assert.All(f, x => Assert.False(string.IsNullOrEmpty(x.Section)));
+    }
+
+    [Fact]
+    public void Evaluate_Twice_DoesNotDuplicateSectionFindings()
+    {
+        var scan = TestScan.Load("owner-pc.json");
+        Eval(scan);
+        var n = scan.Get("license").Findings.Count;
+        Eval(scan);
+        Assert.Equal(n, scan.Get("license").Findings.Count);
+    }
+
+    [Fact]
+    public void Protection_ThirdPartyAvEnabled_DefenderNull_NoCritical()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":false,\"upToDate\":true},{\"name\":\"ESET Security\",\"enabled\":true,\"upToDate\":true}]")));
+        Assert.DoesNotContain(f, x => x.Severity == Severity.Critical);
+        Assert.Contains(f, x => x.Id == "prot.ok");
+    }
+
+    [Fact]
+    public void Protection_NoEnabledAv_Critical()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":false,\"upToDate\":true}]")));
+        Assert.Contains(f, x => x.Id == "prot.av.none" && x.Severity == Severity.Critical);
+        Assert.DoesNotContain(f, x => x.Id == "prot.ok");
+    }
+
+    [Fact]
+    public void Protection_EnabledButNotUpToDate_Outdated()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Kaspersky\",\"enabled\":true,\"upToDate\":false}]")));
+        Assert.Contains(f, x => x.Id == "prot.av.outdated" && x.Severity == Severity.Critical);
+        Assert.DoesNotContain(f, x => x.Id == "prot.ok");
+    }
+
+    [Fact]
+    public void Protection_DefenderOnlyWithOldSignatures_Outdated()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":true,\"upToDate\":true}]",
+            "{\"mode\":\"Normal\",\"realTime\":true,\"signatureAgeDays\":8,\"tamperProtected\":true}")));
+        Assert.Contains(f, x => x.Id == "prot.av.outdated");
+    }
+
+    [Fact]
+    public void Protection_DefenderFreshSignatures_Ok()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":true,\"upToDate\":true}]",
+            "{\"mode\":\"Normal\",\"realTime\":true,\"signatureAgeDays\":1,\"tamperProtected\":true}")));
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.outdated");
+        Assert.Contains(f, x => x.Id == "prot.ok" && x.Client.Title.Contains("Windows Defender"));
+    }
+
+    [Fact]
+    public void Protection_ActiveThreat_Critical()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":true,\"upToDate\":true}]", "null",
+            threats: "[{\"name\":\"Trojan:Win32/X\",\"active\":true},{\"name\":\"Old\",\"active\":false}]")));
+        var t = Assert.Single(f, x => x.Id == "prot.threats.active");
+        Assert.Equal(Severity.Critical, t.Severity);
+    }
+
+    [Fact]
+    public void Protection_Exclusions_Warning()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":true,\"upToDate\":true}]", "null",
+            "{\"paths\":[\"C:\\\\Tools\"],\"processes\":[],\"extensions\":[]}")));
+        Assert.Contains(f, x => x.Id == "prot.exclusions" && x.Severity == Severity.Warning);
+    }
+
+    [Fact]
+    public void Protection_ExclusionsNA_Ignored()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":true,\"upToDate\":true}]", "null",
+            "{\"paths\":[\"N/A: Must be an administrator to view exclusions\"],\"processes\":[],\"extensions\":[]}")));
+        Assert.DoesNotContain(f, x => x.Id == "prot.exclusions");
+    }
+
+    [Fact]
+    public void License_KmsHome_OneFindingPerProduct()
+    {
+        var f = Eval(TestScan.Of(License(WinRetail + "," + Kms("Office 16") + "," + Kms("Office 15"))));
+        Assert.Equal(2, f.Count(x => x.Id == "lic.kms.home"));
+    }
+
+    [Fact]
+    public void License_Kms38_Critical()
+    {
+        var f = Eval(TestScan.Of(License(Kms("Windows(R), Professional edition", 4400))));
+        Assert.Contains(f, x => x.Id == "lic.kms38" && x.Severity == Severity.Critical);
+        Assert.DoesNotContain(f, x => x.Id == "lic.ok");
+    }
+
+    [Fact]
+    public void License_KmsLocalHost_Critical()
+    {
+        var f = Eval(TestScan.Of(License(Kms("Office 16", 180, "127.0.0.2"))));
+        Assert.Contains(f, x => x.Id == "lic.kms.local");
+    }
+
+    [Fact]
+    public void License_KmsOnDomain_InfoOnly()
+    {
+        var f = Eval(TestScan.Of(License(Kms("Windows(R), Enterprise edition"), domain: true)));
+        Assert.Contains(f, x => x.Id == "lic.kms.domain" && x.Severity == Severity.Info);
+        Assert.DoesNotContain(f, x => x.Severity == Severity.Critical);
+    }
+
+    [Fact]
+    public void License_ActivatorTraces_OneCritical()
+    {
+        var f = Eval(TestScan.Of(License(WinRetail).Replace("\"activatorFiles\":[]", "\"activatorFiles\":[\"C:\\\\Windows\\\\AAct.exe\"]")
+            .Replace("\"ifeoHooks\":[]", "\"ifeoHooks\":[{\"exe\":\"SppExtComObj.exe\",\"debugger\":\"x\",\"verifierDlls\":\"\"}]")));
+        var a = Assert.Single(f, x => x.Id == "lic.activator");
+        Assert.Equal(Severity.Critical, a.Severity);
+        Assert.Equal(2, a.Tech.Evidence.Count);
+    }
+
+    [Fact]
+    public void License_IfeoOnOtherExe_NotActivator()
+    {
+        var f = Eval(TestScan.Of(License(WinRetail).Replace("\"ifeoHooks\":[]", "\"ifeoHooks\":[{\"exe\":\"notepad.exe\",\"debugger\":\"x\",\"verifierDlls\":\"\"}]")));
+        Assert.DoesNotContain(f, x => x.Id == "lic.activator");
+    }
+
+    [Fact]
+    public void License_HostsBlocksMicrosoft_Critical()
+    {
+        var f = Eval(TestScan.Of(License(WinRetail).Replace("\"hostsBlocked\":[]", "\"hostsBlocked\":[\"activation.sls.microsoft.com\"]")));
+        Assert.Contains(f, x => x.Id == "lic.hosts.ms" && x.Severity == Severity.Critical);
+        Assert.DoesNotContain(f, x => x.Id == "lic.hosts.other");
+    }
+
+    [Fact]
+    public void License_NotActivated_Warning()
+    {
+        var f = Eval(TestScan.Of(License(WinRetail.Replace("\"status\":\"Licensed\"", "\"status\":\"Notification\""))));
+        Assert.Contains(f, x => x.Id == "lic.notActivated" && x.Severity == Severity.Warning);
+        Assert.DoesNotContain(f, x => x.Id == "lic.ok");
+    }
+
+    [Fact]
+    public void Rules_SkipFailedSection()
+    {
+        var scan = TestScan.Of();
+        scan.Sections.Add(SectionResult.Failed("license", "Ліцензія та активатори", "x", 1));
+        Assert.DoesNotContain(Eval(scan), x => x.Id.StartsWith("lic."));
+    }
+
+    [Theory]
+    [InlineData("critical,warning", "Критично")]
+    [InlineData("warning,ok", "Є ризики")]
+    [InlineData("ok,info", "Добре")]
+    [InlineData("", "Добре")]
+    public void OverallRating_FollowsSpec(string sevs, string expected)
+    {
+        var list = sevs.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => new Finding { Severity = (Severity)Enum.Parse(typeof(Severity), s, true) });
+        Assert.Equal(expected, RulesEngine.OverallRating(list));
+    }
+
+    [Fact]
+    public void Client_Texts_HaveNoTechnicalTokens()
+    {
+        foreach (var x in Eval(TestScan.Load("owner-pc.json")))
+            foreach (var t in new[] { x.Client.Title, x.Client.Risk, x.Client.Action })
+            {
+                if (t == null) continue;
+                foreach (var bad in new[] { "\\", ".exe", "0.0.0.0", "HKLM", "KMS_Client", "GVLK" })
+                    Assert.False(t.Contains(bad), x.Id + ": '" + t + "' contains " + bad);
+            }
+    }
+
+    [Fact]
+    public void NonOkFindings_HaveRiskAndAction()
+    {
+        foreach (var x in Eval(TestScan.Load("owner-pc.json")).Where(x => x.Severity >= Severity.Warning))
+        {
+            Assert.False(string.IsNullOrWhiteSpace(x.Client.Title), x.Id);
+            Assert.False(string.IsNullOrWhiteSpace(x.Client.Risk), x.Id);
+            Assert.False(string.IsNullOrWhiteSpace(x.Client.Action), x.Id);
+            Assert.False(string.IsNullOrWhiteSpace(x.Tech.Detail), x.Id);
+        }
+    }
+}
