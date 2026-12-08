@@ -47,6 +47,40 @@ public class RemediationFilesTests
         return ids;
     }
 
+    /// <summary>Finding ids that can be reported as Critical, read from the rule sources.</summary>
+    internal static HashSet<string> CriticalIds()
+    {
+        var src = Path.Combine(RepoRoot(), "src", "WinAudit.Core");
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var f in Directory.GetFiles(Path.Combine(src, "Rules"), "*.cs"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), "R\\.F\\(\"([^\"]+)\",[^,\\n]*Severity\\.Critical"))
+                ids.Add(m.Groups[1].Value);
+        foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(src, "Policies", "PolicyCatalog.cs")), "Id = \"([^\"]+)\", Severity = Severity\\.Critical"))
+            ids.Add(m.Groups[1].Value);
+        return ids;
+    }
+
+    public static readonly string[] PlannedCriticalIds =
+    {
+        "acc.plaintextPassword", "acc.uac.off", "auto.disguisedTask", "lic.activator", "lic.hosts.ms", "lic.kms.home",
+        "lic.kms.local", "lic.kms38", "net.rdp.noNla", "net.smb1", "prot.av.none", "prot.av.outdated",
+        "prot.threats.active", "sw.office.unsupported", "upd.disabled", "pol.tools.blocked", "pol.installer.elevated",
+        "net.db.exposed",
+    };
+
+    [Fact]
+    public void CriticalIdsAreReadFromRuleSources()
+    {
+        Assert.Equal(PlannedCriticalIds.OrderBy(x => x), CriticalIds().OrderBy(x => x));
+    }
+
+    [Fact]
+    public void AllCriticalFindingsHaveGuides()
+    {
+        var missing = CriticalIds().Where(id => !File.Exists(Path.Combine(GuidesDir(), id + ".md"))).OrderBy(x => x).ToList();
+        Assert.True(missing.Count == 0, "no guide for: " + string.Join(", ", missing));
+    }
+
     [Fact]
     public void GuidesFolderHasAtLeastOneGuide()
     {
