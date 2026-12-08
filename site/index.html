@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinAudit — перевірка безпеки Windows 10 і 11</title>
+<meta name="description" content="WinAudit перевіряє брандмауер, антивірус, оновлення, RDP, відкриті бази даних, активатори й автозапуск у Windows 10/11 і показує, що виправити першим. Нічого не змінює і не надсилає в інтернет.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WinAudit — перевірка безпеки Windows 10 і 11">
+<meta property="og:description" content="11 розділів перевірки, зрозумілий звіт і покрокові інструкції «Як виправити». Один файл, без встановлення, працює офлайн.">
+<meta property="og:locale" content="uk_UA">
+<meta name="theme-color" content="#0A0E0B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WinAudit","operatingSystem":"Windows 10, Windows 11","applicationCategory":"SecurityApplication","inLanguage":"uk","description":"Перевірка безпеки Windows 10/11: брандмауер, антивірус, оновлення, мережа, ліцензії, автозапуск.","offers":{"@type":"Offer","name":"WinAudit Lite","price":"0","priceCurrency":"UAH"}}
+</script>
+<style>
+:root {
+  --bg: #0A0E0B; --panel: #111814; --panel-2: #0F1A13; --line: #1F2A22; --line-2: #2E3D33;
+  --text: #E6EDE8; --text-2: #B4C2B9; --muted: #9FB0A5;
+  --green: #4ADE80; --green-hi: #86EFAC; --on-green: #052E16;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --sans: 'IBM Plex Sans', system-ui, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--green); }
+a:hover { color: var(--green-hi); }
+h1, h2, h3 { font-family: var(--mono); line-height: 1.2; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.mono { font-family: var(--mono); }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--green); color: var(--on-green); padding: 10px 16px; z-index: 10; }
+.skip:focus { left: 16px; top: 16px; }
+
+.btn { display: inline-block; font-family: var(--mono); font-weight: 600; text-decoration: none; border-radius: 6px; padding: 15px 24px; font-size: 16px; border: 1px solid transparent; cursor: pointer; }
+.btn-primary { background: var(--green); color: var(--on-green); }
+.btn-primary:hover { background: var(--green-hi); color: var(--on-green); }
+.btn-ghost { border-color: var(--line-2); color: var(--text); background: transparent; }
+.btn-ghost:hover { border-color: var(--green); color: var(--text); }
+.btn-outline { border-color: var(--green); color: var(--green); padding: 10px 18px; font-size: 14px; }
+
+header.top { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(10, 14, 11, 0.92); backdrop-filter: blur(8px); z-index: 5; }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
+.logo { font-family: var(--mono); font-weight: 800; font-size: 19px; color: var(--green); text-decoration: none; }
+nav.menu { display: flex; flex-wrap: wrap; gap: 24px; font-family: var(--mono); font-size: 14px; }
+nav.menu a { color: var(--muted); text-decoration: none; }
+nav.menu a:hover { color: var(--text); }
+
+section { border-top: 1px solid var(--line); }
+section.hero { border-top: 0; }
+.section-pad { padding-top: 80px; padding-bottom: 80px; }
+.kicker { font-family: var(--mono); color: var(--green); font-size: 14px; margin: 0 0 20px; }
+h2 { font-size: 34px; margin: 0 0 12px; }
+.lead { font-size: 17px; color: var(--text-2); margin: 0 0 40px; max-width: 680px; }
+
+.hero .wrap { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-top: 88px; padding-bottom: 72px; }
+.hero-copy { flex: 1 1 460px; min-width: 0; }
+.hero h1 { font-size: 50px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 24px; line-height: 1.12; }
+.hero p { font-size: 18px; color: var(--text-2); margin: 0 0 32px; max-width: 540px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.tags { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 28px; }
+
+.term { margin: 0; flex: 1 1 520px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.term-bar { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
+.term-bar span { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 8px; }
+.term-body { padding: 22px; font-family: var(--mono); font-size: 14px; display: flex; flex-direction: column; gap: 12px; margin: 0; list-style: none; }
+.term-body li { display: flex; gap: 12px; align-items: baseline; }
+.sev { flex: 0 0 auto; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.sev-crit { background: #3F1414; color: #FCA5A5; }
+.sev-warn { background: #3A2A08; color: #FCD34D; }
+.score { color: var(--muted); }
+.score b { color: #F87171; font-weight: 800; }
+.term-next { color: var(--green); margin-top: 6px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.grid li { padding: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.grid .n { font-family: var(--mono); color: var(--green); font-size: 13px; }
+.grid h3 { margin: 6px 0 8px; font-size: 17px; }
+.grid p { margin: 0; font-size: 15px; color: var(--muted); }
+
+.split { display: flex; flex-wrap: wrap; gap: 48px; }
+.split > * { flex: 1 1 420px; min-width: 0; }
+.split p { font-size: 17px; color: var(--text-2); margin: 0 0 20px; }
+.parts { margin: 0 0 20px; padding-left: 0; list-style: none; counter-reset: p; display: grid; gap: 6px; }
+.parts li { counter-increment: p; font-size: 16px; color: var(--text-2); }
+.parts li::before { content: counter(p) ". "; font-family: var(--mono); color: var(--green); }
+.code { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; font-family: var(--mono); font-size: 13px; }
+.code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; color: var(--muted); }
+.copy { font-family: var(--mono); font-size: 13px; background: transparent; color: var(--text); border: 1px solid var(--line-2); border-radius: 4px; padding: 6px 12px; cursor: pointer; min-height: 32px; }
+.copy:hover { border-color: var(--green); }
+.code pre { margin: 0; color: var(--text); white-space: pre-wrap; font-family: inherit; }
+.code .h { color: var(--muted); margin-top: 18px; }
+.code .t { color: var(--text-2); font-family: var(--sans); font-size: 14px; margin-top: 6px; }
+
+.plans { display: flex; flex-wrap: wrap; gap: 24px; }
+.plan { flex: 1 1 380px; border: 1px solid var(--line); border-radius: 10px; padding: 32px; background: #0D120F; display: flex; flex-direction: column; }
+.plan.pro { border-color: var(--green); background: var(--panel-2); }
+.plan .name { font-family: var(--mono); color: var(--muted); font-size: 13px; }
+.plan.pro .name { color: var(--green); }
+.plan .price { font-family: var(--mono); font-size: 34px; font-weight: 800; margin: 8px 0 4px; }
+.plan .terms { color: var(--muted); font-size: 14px; margin: 0 0 20px; min-height: 22px; }
+.plan ul { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 10px; font-size: 16px; color: var(--text-2); }
+.plan.pro ul { color: var(--text); }
+.plan ul li::before { content: "+ "; font-family: var(--mono); color: var(--green); }
+.plan .btn { margin-top: auto; align-self: flex-start; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; counter-reset: s; }
+.steps li { counter-increment: s; border: 1px solid var(--line); border-radius: 10px; padding: 24px; background: #0D120F; }
+.steps li::before { content: "0" counter(s); display: block; font-family: var(--mono); color: var(--green); font-size: 13px; margin-bottom: 8px; }
+.steps h3 { margin: 0 0 8px; font-size: 16px; }
+.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+.contact { margin-top: 32px; font-family: var(--mono); font-size: 15px; color: var(--text); background: var(--panel); border: 1px dashed var(--line-2); border-radius: 10px; padding: 20px 24px; }
+
+.faq { max-width: 860px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq summary { font-family: var(--mono); font-weight: 600; font-size: 16px; color: var(--green); cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "> "; }
+.faq details[open] summary::before { content: "v "; }
+.faq details p { margin: 10px 0 0; color: var(--text-2); }
+
+.cta { background: var(--panel-2); }
+.cta .wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between; padding-top: 72px; padding-bottom: 72px; }
+.cta p { margin: 0; color: var(--text-2); font-family: var(--mono); font-size: 14px; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; font-family: var(--mono); }
+footer .wrap { padding-top: 20px; padding-bottom: 32px; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 20px; }
+  .hero .wrap { padding-top: 48px; gap: 40px; }
+  .hero h1 { font-size: 34px; }
+  h2 { font-size: 26px; }
+  nav.menu { display: none; }
+  .section-pad { padding-top: 56px; padding-bottom: 56px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти до вмісту</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top">&gt;_ winaudit</a>
+    <nav class="menu" aria-label="Розділи сторінки">
+      <a href="#checks">./перевірки</a>
+      <a href="#guides">./інструкції</a>
+      <a href="#pro">./pro</a>
+      <a href="#faq">./faq</a>
+    </nav>
+    <a class="btn btn-outline" href="#download">завантажити</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="kicker">// аудит безпеки Windows 10/11</p>
+      <h1>Знайдіть діри в Windows раніше, ніж їх знайдуть інші</h1>
+      <p>Брандмауер, RDP, відкриті бази даних, піратські активатори, підозрілі завдання — WinAudit перевіряє 11 розділів і показує, що виправити першим.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#download">./WinAudit.exe</a>
+        <a class="btn btn-ghost" href="#pro">що в pro</a>
+      </div>
+      <div class="tags">read-only · offline · один .exe · без встановлення</div>
+    </div>
+    <figure class="term" aria-label="Приклад короткого звіту WinAudit">
+      <div class="term-bar"><i></i><i></i><i></i><span>приклад звіту</span></div>
+      <ul class="term-body">
+        <li class="score">$ оцінка:&nbsp;<b>КРИТИЧНО</b></li>
+        <li><span class="sev sev-crit">КРИТ</span><span>Віддалений робочий стіл увімкнений без додаткового захисту</span></li>
+        <li><span class="sev sev-crit">КРИТ</span><span>Автоматичні оновлення Windows вимкнені</span></li>
+        <li><span class="sev sev-warn">УВАГА</span><span>Брандмауер вимкнений</span></li>
+        <li><span class="sev sev-warn">УВАГА</span><span>Заблоковано сервери перевірки ліцензій програм</span></li>
+        <li><span class="sev sev-warn">УВАГА</span><span>Підозрілі завдання в Планувальнику</span></li>
+        <li class="term-next">→ відкрити «Як виправити» (Pro)</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<section id="checks">
+  <div class="wrap section-pad">
+    <h2>11 розділів перевірки</h2>
+    <p class="lead">«Швидка перевірка» бере 8 основних розділів, «Вибрати все» — усі 11. Кожна знахідка позначена: критично, попередження або інформація, а підсумок — «Добре», «Є ризики» чи «Критично».</p>
+    <ul class="grid">
+      <li><div class="n">01</div><h3>Ліцензія та активатори</h3><p>Активація Windows і Office, KMS, активатори, RePack-збірки, блокування серверів Microsoft.</p></li>
+      <li><div class="n">02</div><h3>Захист і антивірус</h3><p>Антивірус, свіжість баз, захист у реальному часі, винятки, знайдені загрози, SmartScreen.</p></li>
+      <li><div class="n">03</div><h3>Оновлення Windows</h3><p>Підтримка версії, останнє оновлення безпеки, служба Windows Update.</p></li>
+      <li><div class="n">04</div><h3>Брандмауер</h3><p>Усі типи мереж, сторонні брандмауери, правила вхідних підключень.</p></li>
+      <li><div class="n">05</div><h3>Мережа та віддалений доступ</h3><p>RDP, SMB1, спільні папки, бази даних у мережі, DNS, проксі, програми віддаленого доступу.</p></li>
+      <li><div class="n">06</div><h3>Облікові записи</h3><p>Адміністратори, UAC, автоматичний вхід, мінімальна довжина пароля.</p></li>
+      <li><div class="n">07</div><h3>Захист системи</h3><p>Secure Boot, TPM, BitLocker, VBS/HVCI, захист LSA, автозапуск з флешок.</p></li>
+      <li><div class="n">08</div><h3>Автозапуск</h3><p>Непідписані програми й служби, підозрілі завдання Планувальника.</p></li>
+      <li><div class="n">09</div><h3>Програми</h3><p>Встановлені програми, Microsoft Office без оновлень безпеки.</p></li>
+      <li><div class="n">10</div><h3>Браузери</h3><p>Розширення Chrome, Edge, Firefox, їхні дозволи, примусово встановлені розширення.</p></li>
+      <li><div class="n">11</div><h3>Політики реєстру</h3><p>Вимкнений політикою захист і оновлення, заблоковані системні інструменти, «оптимізатори».</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="guides">
+  <div class="wrap section-pad split">
+    <div>
+      <h2>Інструкції, а не лише список проблем</h2>
+      <p>Детальний звіт Pro до кожної критичної знахідки й попередження дає інструкцію з шести частин:</p>
+      <ol class="parts">
+        <li>що це означає;</li>
+        <li>що зробити перед початком;</li>
+        <li>кроки у вікнах Windows;</li>
+        <li>команди PowerShell;</li>
+        <li>як перевірити результат;</li>
+        <li>що робити, якщо щось пішло не так.</li>
+      </ol>
+      <p>Команди копіюються однією кнопкою. Жодна з них не завантажує нічого з інтернету.</p>
+    </div>
+    <div class="code">
+      <div class="code-head"><span>Команди PowerShell</span><button class="copy" type="button" data-copy="fw-cmd">Копіювати</button></div>
+      <pre id="fw-cmd">Get-NetFirewallProfile -PolicyStore ActiveStore |
+  Select-Object Name, Enabled</pre>
+      <div class="h">## Як перевірити</div>
+      <div class="t">Для всіх мереж має бути True. Запустіть WinAudit ще раз: знахідки «Брандмауер вимкнений» не буде.</div>
+    </div>
+  </div>
+</section>
+
+<section id="pro">
+  <div class="wrap section-pad">
+    <h2>Lite / Pro</h2>
+    <p class="lead">Усі перевірки є в обох версіях. Pro потрібен, коли проблеми треба не лише знайти, а й виправити.</p>
+    <div class="plans">
+      <div class="plan">
+        <div class="name">lite</div>
+        <div class="price">0 грн</div>
+        <p class="terms">безкоштовно, без реєстрації</p>
+        <ul>
+          <li>усі 11 розділів і оцінка</li>
+          <li>короткий звіт простими словами</li>
+          <li>поради до кожної проблеми</li>
+        </ul>
+        <a class="btn btn-ghost" href="#download">завантажити</a>
+      </div>
+      <div class="plan pro">
+        <div class="name">pro</div>
+        <div class="price">[ЦІНА]</div>
+        <p class="terms">безстроково · 12 місяців оновлень · 1 комп'ютер</p>
+        <ul>
+          <li>усе з Lite</li>
+          <li>детальний звіт з технічними деталями</li>
+          <li>45 інструкцій «Як виправити»</li>
+          <li>data.json з усіма зібраними даними</li>
+          <li>ліцензія перевіряється офлайн</li>
+        </ul>
+        <a class="btn btn-primary" href="#buy">як отримати pro</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap section-pad">
+    <h2>Як отримати Pro</h2>
+    <p class="lead">Ліцензія — це файл, прив'язаний до вашого комп'ютера. Інтернет для її перевірки не потрібен.</p>
+    <ol class="steps">
+      <li><h3>Завантажте WinAudit</h3><p>Запустіть WinAudit.exe — він відкриється як безкоштовна версія Lite.</p></li>
+      <li><h3>Скопіюйте код комп'ютера</h3><p>«⚙ Налаштування» → «Ліцензія» → кнопка «Копіювати» біля коду WA1-…</p></li>
+      <li><h3>Надішліть код продавцю</h3><p>Разом з ім'ям, яке буде вказано в ліцензії.</p></li>
+      <li><h3>Завантажте файл ліцензії</h3><p>Отриманий license.key відкрийте кнопкою «Завантажити файл ліцензії…». Збережіть його копію.</p></li>
+    </ol>
+    <div class="contact">Контакти продавця: [КОНТАКТИ ПРОДАВЦЯ]</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap section-pad faq">
+    <h2>FAQ</h2>
+    <details><summary>Програма щось змінює в системі?</summary><p>Ні. WinAudit лише читає налаштування й записує файли звітів. Виправлення ви робите самі, за інструкціями з детального звіту.</p></details>
+    <details><summary>Чи надсилає вона дані в інтернет?</summary><p>Ні. Перевірка й перевірка ліцензії працюють повністю офлайн. Звіти зберігаються лише на вашому комп'ютері, а ім'я ПК у них можна приховати.</p></details>
+    <details><summary>Це антивірус?</summary><p>Ні. WinAudit не шукає віруси сам, а перевіряє налаштування: чи працює ваш антивірус, чи свіжі бази, чи немає ознак шкідливих програм. Звіт не гарантує, що їх немає.</p></details>
+    <details><summary>Що потрібно для роботи?</summary><p>Windows 10 або 11 і права адміністратора. Встановлювати нічого не треба: це один файл, його можна запускати з флешки.</p></details>
+    <details><summary>Windows пише «Невідомий видавець»</summary><p>Файл не підписаний сертифікатом розробника, тому SmartScreen попереджає під час першого запуску. Натисніть «Докладніше → Виконати однаково».</p></details>
+    <details><summary>Як прив'язана ліцензія Pro?</summary><p>До одного комп'ютера, безстроково, з 12 місяцями оновлень. Версії, що вийшли за цей час, працюють з Pro назавжди. Після заміни заліза ліцензію перевидають безкоштовно раз на 6 місяців.</p></details>
+    <details><summary>Файл ліцензії зник</summary><p>Завантажте збережену копію в налаштуваннях програми. Якщо копії немає, надішліть продавцю код комп'ютера — ліцензію надішлють повторно.</p></details>
+  </div>
+</section>
+
+<section class="cta" id="download">
+  <div class="wrap">
+    <div>
+      <h2>Запустіть першу перевірку</h2>
+      <p>Windows 10/11 · права адміністратора · безкоштовно</p>
+    </div>
+    <a class="btn btn-primary" href="[ПОСИЛАННЯ НА ЗАВАНТАЖЕННЯ]">завантажити WinAudit.exe</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">© WinAudit · програма надається «як є» · звіт не гарантує відсутності шкідливих програм</div>
+</footer>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var text = document.getElementById(b.getAttribute('data-copy')).textContent;
+    var done = function () { b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = 'Копіювати'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+});
+</script>
+</body>
+</html>

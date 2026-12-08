@@ -175,6 +175,7 @@
 | `tests/WinAudit.Core.Tests/` | Тести логіки (xUnit). |
 | `tests/checks/` | Тести перевірок (Pester, лише на Windows). |
 | `remediations/` | Інструкції «Як виправити», по файлу на знахідку. CI шифрує їх і вбудовує в `WinAudit.exe`; правила оформлення — у [remediations/README.md](remediations/README.md). |
+| `site/` | Рекламна сторінка програми (статичний HTML). Що підставити й як викласти — у [site/README.md](site/README.md). |
 | `tools/WinAudit.LicenseTool/` | Інструмент власника для видачі ліцензій (не для клієнтів). Див. [docs/licensing.md](docs/licensing.md). |
 | `scripts/` | Окремий скрипт `WinAudit.ps1` (див. вище). |
 | `.github/workflows/` | Збирання й тести (`build.yml`), випуск релізу (`release.yml`). |
