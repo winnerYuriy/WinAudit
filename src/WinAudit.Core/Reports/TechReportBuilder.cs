@@ -50,6 +50,7 @@ namespace WinAudit.Core
                     if (f.Tech.Evidence != null && f.Tech.Evidence.Count > 0) Table(sb, f.Tech.Evidence);
                     sb.Append("</article>\n");
                 }
+                if (sec.Section == "policies") OtherPolicies(sb, sec);
                 RawData(sb, sec);
             }
 
@@ -73,10 +74,32 @@ namespace WinAudit.Core
             return info != null ? info.Title : id;
         }
 
+        /// <summary>Policies that need no attention: known ones at harmless values, ones assessed in other
+        /// sections and ones the catalog does not know. Problems and tweaks are already shown as findings.</summary>
+        private static void OtherPolicies(StringBuilder sb, SectionResult sec)
+        {
+            var rows = PolicyCatalog.Classify(Facts.List(sec.Data, "entries"))
+                .Where(i => i.Kind == PolicyKind.Covered || i.Kind == PolicyKind.Default || i.Kind == PolicyKind.Unknown)
+                .Select(i => (object)new Dictionary<string, object>
+                {
+                    { "параметр", i.Name },
+                    { "значення", i.Value },
+                    { "примітка", i.Kind == PolicyKind.Unknown ? "невідома програмі політика" : i.Meaning },
+                    { "розділ реєстру", i.Key },
+                }).ToList();
+            if (rows.Count == 0) return;
+            sb.Append("<details>\n<summary>Інші політики (").Append(rows.Count).Append(")</summary>\n")
+              .Append("<p class=\"muted\">Політики, що не потребують уваги: відомі програмі зі звичайним значенням, ті, що оцінюються в інших розділах, ")
+              .Append("і невідомі програмі — зазвичай це налаштування окремих програм або функцій Windows, які на безпеку не впливають.</p>\n");
+            Table(sb, rows);
+            sb.Append("</details>\n");
+        }
+
         private static void RawData(StringBuilder sb, SectionResult sec)
         {
             if (sec.Data == null || sec.Data.Count == 0) return;
-            sb.Append("<details>\n<summary>Всі дані розділу</summary>\n");
+            sb.Append("<details>\n<summary>Всі дані розділу</summary>\n")
+              .Append("<p class=\"muted\">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>\n");
             var scalars = new List<KeyValuePair<string, object>>();
             foreach (var kv in sec.Data)
             {

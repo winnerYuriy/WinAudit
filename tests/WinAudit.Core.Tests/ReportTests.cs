@@ -193,4 +193,41 @@ public class ReportTests
         File.WriteAllText(Path.Combine(dir, "client.html"), ClientReportBuilder.Build(scan, Ctx(comment: "Рекомендую замінити Office.\nПовторна перевірка через місяць.")));
         File.WriteAllText(Path.Combine(dir, "tech.html"), TechReportBuilder.Build(scan, Ctx()));
     }
+
+    static string TechWithPolicies(string entries)
+    {
+        var s = TestScan.Load("owner-pc.json").With("policies", "entries", entries);
+        RulesEngine.Evaluate(s, new DateTime(2026, 12, 4));
+        return TechReportBuilder.Build(s, Ctx());
+    }
+
+    [Fact]
+    public void TechReport_Policies_OtherPoliciesBlockExplainsKnownAndUnknown()
+    {
+        var tech = TechWithPolicies("[" +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\TPM\",\"name\":\"OSManagedAuthLevel\",\"value\":\"5\"}," +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Policies\\\\System\",\"name\":\"EnableLUA\",\"value\":\"0\"}," +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Policies\\\\System\",\"name\":\"EnableCursorSuppression\",\"value\":\"1\"}," +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\MSDeploy\\\\3\",\"name\":\"\",\"value\":\"\"}]");
+        var start = tech.IndexOf("<summary>Інші політики (2)</summary>", StringComparison.Ordinal);
+        Assert.True(start > 0, "other-policies block with 2 rows");
+        var block = tech.Substring(start, tech.IndexOf("</details>", start, StringComparison.Ordinal) - start);
+        Assert.Contains("OSManagedAuthLevel", block);
+        Assert.Contains("невідома програмі політика", block);
+        Assert.Contains("UAC вимкнено — див. розділ «Облікові записи»", block);
+        Assert.DoesNotContain("EnableCursorSuppression", block);
+        Assert.DoesNotContain("MSDeploy", block);
+    }
+
+    [Fact]
+    public void TechReport_Policies_NoOtherBlockWhenAllExplainedByFindings()
+    {
+        var tech = TechWithPolicies("[{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\GameDVR\",\"name\":\"AllowGameDVR\",\"value\":\"0\"}]");
+        Assert.Contains("Запис ігор (Game DVR) вимкнено", tech);
+        Assert.DoesNotContain("Інші політики", tech);
+    }
+
+    [Fact]
+    public void TechReport_RawData_HasExplanation() =>
+        Assert.Contains("Усе, що зібрала перевірка, без обробки", TechReportBuilder.Build(OwnerScanEvaluated(), Ctx()));
 }

@@ -18,6 +18,7 @@ namespace WinAudit.Core
             new SystemRules(),
             new AutostartRules(),
             new SoftwareRules(),
+            new PoliciesRules(),
         };
 
         /// <summary>Runs every rule, stores findings in their sections and returns them sorted
