@@ -43,7 +43,7 @@ namespace WinAudit.Core
             new SectionInfo("browsers", "Браузери", false,
                 "Розширення Chrome, Edge, Firefox та інших браузерів, їхні дозволи, примусово встановлені розширення."),
             new SectionInfo("policies", "Політики реєстру", false,
-                "Нестандартні політики Windows у реєстрі, які можуть вимикати захист або обмежувати налаштування."),
+                "Політики Windows у реєстрі: чи не вимкнено ними антивірус, оновлення, брандмауер, чи не заблоковано Диспетчер завдань і редактор реєстру (ознака вірусу), які функції вимкнув «оптимізатор»."),
         }.AsReadOnly();
 
         public static IEnumerable<string> QuickIds { get { return All.Where(s => s.Quick).Select(s => s.Id); } }
