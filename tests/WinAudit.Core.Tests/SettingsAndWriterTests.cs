@@ -41,20 +41,20 @@ public class SettingsAndWriterTests : IDisposable
     {
         var dir = ReportWriter.Write(Bundle(), "PC1_2026-12-04_1530", _root, Path.Combine(_root, "desk"));
         Assert.Equal(Path.Combine(_root, "Звіти", "PC1_2026-12-04_1530"), dir);
-        foreach (var f in new[] { "Звіт-для-клієнта.html", "Технічний-звіт.html", "data.json" })
+        foreach (var f in new[] { "Короткий-звіт.html", "Детальний-звіт.html", "data.json" })
         {
             var bytes = File.ReadAllBytes(Path.Combine(dir, f));
             Assert.True(bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF, f);
         }
-        Assert.Equal("<p>клієнт</p>", File.ReadAllText(Path.Combine(dir, "Звіт-для-клієнта.html")));
+        Assert.Equal("<p>клієнт</p>", File.ReadAllText(Path.Combine(dir, "Короткий-звіт.html")));
     }
 
     [Fact]
     public void Write_SkipsNullParts()
     {
         var dir = ReportWriter.Write(new ReportBundle { ClientHtml = "x", TechHtml = null, DataJson = "{}" }, "F", _root, _root);
-        Assert.True(File.Exists(Path.Combine(dir, "Звіт-для-клієнта.html")));
-        Assert.False(File.Exists(Path.Combine(dir, "Технічний-звіт.html")));
+        Assert.True(File.Exists(Path.Combine(dir, "Короткий-звіт.html")));
+        Assert.False(File.Exists(Path.Combine(dir, "Детальний-звіт.html")));
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class SettingsAndWriterTests : IDisposable
         var baseDir = Path.Combine(_root, "Тест папка", "з пробілами");
         var dir = ReportWriter.Write(Bundle(), "ПК_2026", baseDir, _root);
         Assert.StartsWith(baseDir, dir);
-        Assert.True(File.Exists(Path.Combine(dir, "Технічний-звіт.html")));
+        Assert.True(File.Exists(Path.Combine(dir, "Детальний-звіт.html")));
     }
 
     [Fact]
@@ -91,8 +91,8 @@ public class SettingsAndWriterTests : IDisposable
     {
         var dir = ReportWriter.Write(Bundle(), "PC1_2026-12-04_1530", _root, _root);
         var desk = Path.Combine(_root, "Робочий стіл");
-        var copy = ReportWriter.CopyClientToDesktop(Path.Combine(dir, "Звіт-для-клієнта.html"), desk, "PC1_2026-12-04_1530");
-        Assert.Equal(Path.Combine(desk, "Звіт-для-клієнта_PC1_2026-12-04_1530.html"), copy);
+        var copy = ReportWriter.CopyClientToDesktop(Path.Combine(dir, "Короткий-звіт.html"), desk, "PC1_2026-12-04_1530");
+        Assert.Equal(Path.Combine(desk, "Короткий-звіт_PC1_2026-12-04_1530.html"), copy);
         Assert.Equal("<p>клієнт</p>", File.ReadAllText(copy));
     }
 

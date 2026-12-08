@@ -35,8 +35,8 @@ public class ReportTests
         Assert.Contains("<meta charset=\"utf-8\">", html);
         Assert.Contains("class=\"rating critical\"", html);
         Assert.Contains("Критично", html);
-        Assert.Contains("КомпСервіс", html);
-        Assert.Contains("+380 00 000 0000", html);
+        Assert.DoesNotContain("КомпСервіс", html);
+        Assert.DoesNotContain("+380 00 000 0000", html);
         Assert.Contains("Що потребує уваги", html);
         Assert.Contains("Що в порядку", html);
         Assert.Contains("Чим загрожує", html);
@@ -56,18 +56,15 @@ public class ReportTests
     }
 
     [Fact]
-    public void ClientReport_EscapesClientNameAndComment()
+    public void Reports_IgnoreLegacyClientNameAndComment()
     {
-        var html = ClientReportBuilder.Build(OwnerScanEvaluated(), Ctx(client: "<script>alert(1)</script>", comment: "a & b\nрядок 2"));
-        Assert.DoesNotContain("<script>alert", html);
-        Assert.Contains("&lt;script&gt;", html);
-        Assert.Contains("a &amp; b<br>рядок 2", html);
-        Assert.Contains("Коментар майстра", html);
+        var c = Ctx(client: "<script>alert(1)</script>", comment: "коментар");
+        foreach (var html in new[] { ClientReportBuilder.Build(OwnerScanEvaluated(), c), TechReportBuilder.Build(OwnerScanEvaluated(), c) })
+        {
+            Assert.DoesNotContain("alert(1)", html);
+            Assert.DoesNotContain("коментар", html);
+        }
     }
-
-    [Fact]
-    public void ClientReport_NoCommentSection_WhenEmpty() =>
-        Assert.DoesNotContain("Коментар майстра", ClientReportBuilder.Build(OwnerScanEvaluated(), Ctx(comment: "  ")));
 
     [Fact]
     public void ClientReport_ExcludesInfoAndTechnicalDetail()
@@ -116,11 +113,11 @@ public class ReportTests
     }
 
     [Fact]
-    public void ClientReport_LogoOnlyWhenSet()
+    public void Reports_IgnoreLegacyServiceBranding()
     {
-        var scan = OwnerScanEvaluated();
-        Assert.Contains("<img src=\"data:image/png;base64,iVBORw0KGgo=\"", ClientReportBuilder.Build(scan, Ctx(logo: "iVBORw0KGgo=")));
-        Assert.DoesNotContain("<img", ClientReportBuilder.Build(scan, Ctx()));
+        var html = ClientReportBuilder.Build(OwnerScanEvaluated(), Ctx(logo: "iVBORw0KGgo="));
+        Assert.DoesNotContain("<img", html);
+        Assert.DoesNotContain("Юрій", html);
     }
 
     [Fact]
@@ -230,4 +227,87 @@ public class ReportTests
     [Fact]
     public void TechReport_RawData_HasExplanation() =>
         Assert.Contains("Усе, що зібрала перевірка, без обробки", TechReportBuilder.Build(OwnerScanEvaluated(), Ctx()));
+
+    static RemediationPack Pack(params string[] idAndGuide)
+    {
+        var key = SecretBox.NewKey();
+        var d = new System.Collections.Generic.Dictionary<string, string>();
+        for (int i = 0; i < idAndGuide.Length; i += 2) d[idAndGuide[i]] = idAndGuide[i + 1];
+        return RemediationPack.Open(RemediationPack.Build(d, key), key);
+    }
+
+    static ReportContext Pro(RemediationPack guides = null) =>
+        new ReportContext { AppVersion = "0.2.0", IsPro = true, LicensedTo = "Іваненко Юрій", Guides = guides ?? RemediationPack.Empty };
+
+    static ReportContext Lite() => new ReportContext { AppVersion = "0.2.0" };
+
+    [Fact]
+    public void Short_Title() =>
+        Assert.Contains("<h1>Короткий звіт про безпеку комп&#39;ютера</h1>", ClientReportBuilder.Build(OwnerScanEvaluated(), Lite()));
+
+    [Fact]
+    public void Short_Lite_HasTeaserWithContacts()
+    {
+        var html = ClientReportBuilder.Build(OwnerScanEvaluated(), Lite());
+        Assert.Contains("Як виправити ці проблеми?", html);
+        Assert.Contains("У WinAudit Pro — детальний звіт з покроковими інструкціями до кожної проблеми.", html);
+        Assert.Contains(ProductInfo.PurchaseContacts, html);
+        Assert.DoesNotContain("Покрокові інструкції «Як виправити» — у детальному звіті.", html);
+    }
+
+    [Fact]
+    public void Short_Lite_NoProblems_NoTeaser()
+    {
+        var scan = TestScan.Of("{\"section\":\"firewall\",\"data\":{\"profiles\":[],\"thirdPartyFirewalls\":[],\"inboundAllowRules\":[]}}");
+        RulesEngine.Evaluate(scan, new DateTime(2026, 12, 4));
+        Assert.DoesNotContain(scan.Sections.SelectMany(x => x.Findings), f => f.Severity == Severity.Critical || f.Severity == Severity.Warning);
+        Assert.DoesNotContain("Як виправити ці проблеми?", ClientReportBuilder.Build(scan, Lite()));
+    }
+
+    [Fact]
+    public void Short_Pro_HasNoteNotTeaser()
+    {
+        var html = ClientReportBuilder.Build(OwnerScanEvaluated(), Pro());
+        Assert.Contains("Покрокові інструкції «Як виправити» — у детальному звіті.", html);
+        Assert.DoesNotContain("Як виправити ці проблеми?", html);
+    }
+
+    [Fact]
+    public void Detailed_Title() =>
+        Assert.Contains("<h1>Детальний звіт про безпеку комп&#39;ютера</h1>", TechReportBuilder.Build(OwnerScanEvaluated(), Pro()));
+
+    [Fact]
+    public void Detailed_GuideRenderedUnderFinding()
+    {
+        var scan = OwnerScanEvaluated();
+        var id = scan.Sections.SelectMany(s => s.Findings).First(f => f.Severity == Severity.Critical).Id;
+        var html = TechReportBuilder.Build(scan, Pro(Pack(id, "## Перед початком\n1. Створіть точку відновлення.")));
+        var card = html.IndexOf("<code class=\"muted\">" + id + "</code>", StringComparison.Ordinal);
+        Assert.True(card > 0);
+        var fix = html.IndexOf("<details class=\"fix\" open><summary>Як виправити</summary>", card, StringComparison.Ordinal);
+        var next = html.IndexOf("<article", card, StringComparison.Ordinal);
+        Assert.True(fix > card && (next < 0 || fix < next), "fix block inside the finding card");
+        Assert.Contains("<h4>Перед початком</h4>", html);
+        Assert.Contains("function copyCmd", html);
+    }
+
+    [Fact]
+    public void Detailed_NoGuide_ShowsMissingNote() =>
+        Assert.Contains("Інструкцій для цієї знахідки ще немає.", TechReportBuilder.Build(OwnerScanEvaluated(), Pro()));
+
+    [Fact]
+    public void Detailed_Footer_Licensee() =>
+        Assert.Contains("Ліцензія: Іваненко Юрій", TechReportBuilder.Build(OwnerScanEvaluated(), Pro()));
+
+    [Fact]
+    public void Reports_NoClientOrMasterWording()
+    {
+        var scan = OwnerScanEvaluated();
+        foreach (var html in new[] { ClientReportBuilder.Build(scan, Ctx()), TechReportBuilder.Build(scan, Ctx()) })
+        {
+            Assert.DoesNotContain("майстр", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Клієнт:", html);
+            Assert.DoesNotContain("для клієнта", html, StringComparison.OrdinalIgnoreCase);
+        }
+    }
 }
