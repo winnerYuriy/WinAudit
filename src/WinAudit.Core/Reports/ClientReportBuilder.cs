@@ -6,13 +6,15 @@ namespace WinAudit.Core
     /// <summary>Plain-language report for the PC owner.</summary>
     public static class ClientReportBuilder
     {
+        public const string Title = "Короткий звіт про безпеку комп'ютера";
+
         public static string Build(ScanResult scan, ReportContext ctx)
         {
             var findings = scan.Sections.SelectMany(s => s.Findings).ToList();
             var ordered = findings.OrderByDescending(f => (int)f.Severity).ThenBy(f => SectionCatalog.IndexOf(f.Section)).ToList();
             var sb = new StringBuilder(32 * 1024);
-            Html.Head(sb, "Звіт про безпеку комп'ютера");
-            Html.Header(sb, scan, ctx, "Звіт про безпеку комп'ютера");
+            Html.Head(sb, Title);
+            Html.Header(sb, scan, ctx, Title);
             Html.Rating(sb, findings);
 
             var problems = ordered.Where(f => f.Severity == Severity.Critical || f.Severity == Severity.Warning).ToList();
@@ -30,6 +32,12 @@ namespace WinAudit.Core
                         sb.Append("<p><span class=\"label\">Що робити:</span> ").Append(Html.Encode(f.Client.Action)).Append("</p>\n");
                     sb.Append("</article>\n");
                 }
+                if (ctx.IsPro)
+                    sb.Append("<p class=\"muted\">Покрокові інструкції «Як виправити» — у детальному звіті.</p>\n");
+                else
+                    sb.Append("<section class=\"pro\">\n<h3>Як виправити ці проблеми?</h3>\n<p>У ").Append(ProductInfo.ProName)
+                      .Append(" — детальний звіт з покроковими інструкціями до кожної проблеми.</p>\n<p>")
+                      .Append(Html.Encode(ProductInfo.PurchaseContacts)).Append("</p>\n</section>\n");
             }
 
             var ok = ordered.Where(f => f.Severity == Severity.Ok).ToList();
@@ -48,23 +56,18 @@ namespace WinAudit.Core
                 sb.Append("</ul>\n<p class=\"muted\">Ці частини комп'ютера не вдалося перевірити, тому про них нічого не можна сказати.</p>\n");
             }
 
-            if (!string.IsNullOrWhiteSpace(ctx.TechComment))
-                sb.Append("<h2>Коментар майстра</h2>\n<div class=\"comment\">").Append(Html.EncodeMultiline(ctx.TechComment)).Append("</div>\n");
 
             Footer(sb, ctx);
             Html.Tail(sb);
             return sb.ToString();
         }
 
-        internal static void Footer(StringBuilder sb, ReportContext ctx)
+        internal static void Footer(StringBuilder sb, ReportContext ctx, bool showLicense = false)
         {
-            var st = ctx.Settings ?? new AppSettings();
-            sb.Append("<footer>\n<div class=\"contacts\">");
-            if (!string.IsNullOrWhiteSpace(st.TechnicianName)) sb.Append("<span>Майстер: ").Append(Html.Encode(st.TechnicianName)).Append("</span>");
-            if (!string.IsNullOrWhiteSpace(st.Phone)) sb.Append("<span>Телефон: ").Append(Html.Encode(st.Phone)).Append("</span>");
-            if (!string.IsNullOrWhiteSpace(st.Email)) sb.Append("<span>Пошта: ").Append(Html.Encode(st.Email)).Append("</span>");
-            if (!string.IsNullOrWhiteSpace(st.Website)) sb.Append("<span>Сайт: ").Append(Html.Encode(st.Website)).Append("</span>");
-            sb.Append("</div>\n<p class=\"note\">Створено WinAudit ").Append(Html.Encode(ctx.AppVersion ?? "")).Append(". Звіт не гарантує відсутності шкідливих програм.</p>\n</footer>\n");
+            sb.Append("<footer>\n");
+            if (showLicense && !string.IsNullOrWhiteSpace(ctx.LicensedTo))
+                sb.Append("<div class=\"contacts\"><span>Ліцензія: ").Append(Html.Encode(ctx.LicensedTo)).Append("</span></div>\n");
+            sb.Append("<p class=\"note\">Створено WinAudit ").Append(Html.Encode(ctx.AppVersion ?? "")).Append(". Звіт не гарантує відсутності шкідливих програм.</p>\n</footer>\n");
         }
     }
 }

@@ -5,3 +5,8 @@ artifacts/
 smoke/
 *.user
 .vs/
+# License keys and journal: never commit
+*.key
+signing.json
+licenses.csv
+WinAudit-keys/

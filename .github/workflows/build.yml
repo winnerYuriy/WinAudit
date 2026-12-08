@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Pack remediation guides
+        env:
+          WINAUDIT_CONTENT_KEY: ${{ secrets.WINAUDIT_CONTENT_KEY }}
+        run: dotnet run --project tools/WinAudit.LicenseTool -c Release -- pack --src remediations --out artifacts/remediations.bin
       - name: Build WinAudit.exe
         run: dotnet build src/WinAudit -c Release
       - name: Core unit tests
@@ -36,19 +40,23 @@ jobs:
           }
           Import-Module Pester -MinimumVersion 5.0
           Invoke-Pester -Path tests/checks -CI -Output Detailed
-      - name: Smoke test (full scan via command line)
+      - name: Smoke test (full scan via command line, Lite)
         shell: pwsh
         run: |
-          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
-          $d = Get-ChildItem smoke -Recurse -Filter data.json -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($d) {
-            (Get-Content $d.FullName -Raw | ConvertFrom-Json).sections |
-              Format-Table section, ok, durationMs, error -AutoSize | Out-String -Width 300 | Write-Host
-          }
+          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:short','/out:smoke' -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "WinAudit exit code $($p.ExitCode)" }
-          foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
-            if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
+          $r = Get-ChildItem smoke -Recurse -Filter 'Короткий-звіт.html' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $r) { throw 'missing Короткий-звіт.html' }
+          foreach ($f in 'Детальний-звіт.html', 'data.json') {
+            if (Test-Path -LiteralPath (Join-Path $r.DirectoryName $f)) { throw "$f must not be written in Lite" }
           }
+      - name: Machine code (command line)
+        shell: pwsh
+        run: |
+          $code = (& src/WinAudit/bin/Release/net48/WinAudit.exe /machinecode | Out-String).Trim()
+          Write-Host "machine code: $code"
+          if ($LASTEXITCODE -ne 0) { throw "WinAudit /machinecode exit code $LASTEXITCODE" }
+          if ($code -cnotmatch '^WA1(-[0-9A-HJKMNP-TV-Z]{1,5})+$') { throw "bad machine code '$code'" }
       - name: Window screenshots, light and dark (printed to the log as base64)
         if: always()
         continue-on-error: true
@@ -132,3 +140,10 @@ jobs:
         with:
           name: WinAudit
           path: src/WinAudit/bin/Release/net48/WinAudit.exe
+      - name: Publish license tool (single file, owner only)
+        run: dotnet publish tools/WinAudit.LicenseTool -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o licensetool
+      - name: Upload license tool
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinAudit.LicenseTool
+          path: licensetool/WinAudit.LicenseTool.exe

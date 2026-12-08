@@ -5,8 +5,7 @@ using WinAudit.Core;
 
 namespace WinAudit
 {
-    /// <summary>Report folder, window theme, anonymisation. Contacts and logo are not edited here for now:
-    /// values already in settings.json are kept as they are.</summary>
+    /// <summary>Report folder, window theme, anonymisation and the license (status, machine code, loading the file).</summary>
     internal sealed class SettingsForm : Form
     {
         private readonly TextBox _folder = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
@@ -14,6 +13,8 @@ namespace WinAudit
         private readonly ComboBox _theme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
         private static readonly string[] ThemeValues = { ThemeChoice.System, ThemeChoice.Light, ThemeChoice.Dark };
         private readonly AppSettings _loaded;
+        private readonly Label _licenseStatus = new Label { AutoSize = true, MaximumSize = new Size(420, 0), Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 0, 6) };
+        private readonly TextBox _machineCode = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
 
         /// <summary>Theme saved by the last successful "Зберегти".</summary>
         public string SavedTheme { get; private set; }
@@ -60,6 +61,37 @@ namespace WinAudit
             t.Controls.Add(_anonymize);
             t.SetColumnSpan(_anonymize, 2);
 
+            // License: status, this PC's code for the seller, loading the license file.
+            var licHeading = new Label { Text = "Ліцензія", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 14, 0, 4) };
+            t.Controls.Add(licHeading);
+            t.SetColumnSpan(licHeading, 3);
+            t.Controls.Add(Lbl("Стан:"));
+            t.Controls.Add(_licenseStatus);
+            t.SetColumnSpan(_licenseStatus, 2);
+            var copy = new Button { Text = "Копіювати", AutoSize = true };
+            copy.Click += (s, e) =>
+            {
+                if (!LicenseService.MachineCodeAvailable) return;
+                try { Clipboard.SetText(_machineCode.Text); copy.Text = "Скопійовано"; }
+                catch (System.Runtime.InteropServices.ExternalException) { }
+            };
+            t.Controls.Add(Lbl("Код комп'ютера:"));
+            t.Controls.Add(_machineCode);
+            t.Controls.Add(copy);
+            var load = new Button { Text = "Завантажити файл ліцензії…", AutoSize = true };
+            load.Click += (s, e) => LoadLicense();
+            t.Controls.Add(new Label { AutoSize = true });
+            t.Controls.Add(load);
+            t.Controls.Add(new Label { AutoSize = true });
+            var hint = new Label
+            {
+                Text = "Щоб отримати WinAudit Pro, надішліть код комп'ютера продавцю. " + ProductInfo.PurchaseContacts,
+                AutoSize = true, MaximumSize = new Size(420, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 4)
+            };
+            t.Controls.Add(new Label { AutoSize = true });
+            t.Controls.Add(hint);
+            t.SetColumnSpan(hint, 2);
+
             var ok = new Button { Text = "Зберегти", AutoSize = true, DialogResult = DialogResult.None };
             var cancel = new Button { Text = "Скасувати", AutoSize = true, DialogResult = DialogResult.Cancel };
             ok.Click += (s, e) => SaveAndClose();
@@ -75,6 +107,39 @@ namespace WinAudit
             _folder.Text = _loaded.ReportsFolder;
             _anonymize.Checked = _loaded.AnonymizeMachineName;
             _theme.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeValues, ThemeChoice.Normalize(_loaded.Theme)));
+            _machineCode.Text = LicenseService.MachineCodeText;
+            ShowLicense();
+        }
+
+        private void ShowLicense()
+        {
+            _licenseStatus.Text = LicenseService.Current.Message;
+        }
+
+        private void LoadLicense()
+        {
+            using (var d = new OpenFileDialog { Title = "Файл ліцензії WinAudit", Filter = "Ліцензія WinAudit (*.key)|*.key|Усі файли (*.*)|*.*" })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    var candidate = LicenseService.Check(System.IO.File.ReadAllText(d.FileName));
+                    if (!LicenseStore.ShouldInstall(LicenseService.Current, candidate))
+                    {
+                        MessageBox.Show(this, candidate.Message + "\n\nПоточну ліцензію залишено без змін.", "Ліцензія", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    LicenseStore.Install(d.FileName, AppInfo.AppDataDir);
+                    LicenseService.Reload();
+                    ShowLicense();
+                    var c = LicenseService.Current;
+                    MessageBox.Show(this, c.Message, "Ліцензія", MessageBoxButtons.OK, c.IsPro ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                }
+                catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+                {
+                    MessageBox.Show(this, ex.Message, "Не вдалося завантажити ліцензію", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void SaveAndClose()
