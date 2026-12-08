@@ -80,3 +80,15 @@ function New-Section([string]$Id, $Data) {
     $o = [ordered]@{ section = $Id; data = $Data }
     return (ConvertTo-Json -InputObject $o -Depth 10 -Compress)
 }
+
+# Unofficial (cracked) builds: "RePack" in the name or publisher, known repack authors, crack/activator
+# names. Whole words only, so "Repackager" or "Crackle" do not match.
+function Test-RepackEntry([string]$Name, [string]$Publisher) {
+    return ("$Name $Publisher" -match '(?i)\bRe-?Packs?\b|\b(Andreyonohov|KpoJIuK|Dodakaedr|elchupacabra|Diakov|xetrin|Xabib|conservator|TryRooM|ivandubskoj|BELOFF|SanLex|LRepacks|ZVSRus|Lsuper)\b|\bCrack(ed)?\b|\bActivator\b|\bKMSAuto\b|\bKMSpico\b')
+}
+
+# Old versions that are rarely bought today and are mostly installed cracked (Adobe CS2-CS6,
+# Acrobat X/XI, CorelDRAW X3-X8, Sony Vegas Pro). Only a hint for the technician, not proof.
+function Test-PirateProneEntry([string]$Name) {
+    return ($Name -match '(?i)^Adobe\b.*\bCS[2-6](\.\d)?\b|^Adobe Creative Suite [2-6]\b|^Adobe Acrobat (X|XI)\b|^CorelDRAW\b.*\bX[3-8]\b|^Sony Vegas Pro\b')
+}

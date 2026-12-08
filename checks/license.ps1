@@ -87,13 +87,16 @@ try {
 } catch {}
 
 $repacks = @()
+$pirateProne = @()
 try {
-    $repackRx = 'RePack|\bby (Andreyonohov|KpoJIuK|Dodakaedr|elchupacabra|Diakov|xetrin|Xabib|conservator|TryRooM|ivandubskoj)\b|Lsuper|Crack|Activator|KMSAuto|KMSpico'
     $uninst = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
               'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
               'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-    $repacks = @(Get-ItemProperty $uninst | Where-Object { $_.DisplayName -and "$($_.DisplayName) $($_.Publisher)" -match $repackRx } |
-        Sort-Object DisplayName -Unique | ForEach-Object { [ordered]@{ name = "$($_.DisplayName)"; publisher = "$($_.Publisher)" } })
+    $entries = @(Get-ItemProperty $uninst | Where-Object { $_.DisplayName } | Sort-Object DisplayName -Unique)
+    $repacks = @($entries | Where-Object { Test-RepackEntry $_.DisplayName $_.Publisher } |
+        ForEach-Object { [ordered]@{ name = "$($_.DisplayName)"; publisher = "$($_.Publisher)" } })
+    $pirateProne = @($entries | Where-Object { -not (Test-RepackEntry $_.DisplayName $_.Publisher) -and (Test-PirateProneEntry $_.DisplayName) } |
+        ForEach-Object { [ordered]@{ name = "$($_.DisplayName)"; publisher = "$($_.Publisher)"; version = "$($_.DisplayVersion)" } })
 } catch {}
 
 New-Section 'license' ([ordered]@{
@@ -107,4 +110,5 @@ New-Section 'license' ([ordered]@{
     defenderExclusions = $defenderExclusions
     hostsBlocked       = $hostsBlocked
     repacks            = $repacks
+    pirateProne        = $pirateProne
 })
