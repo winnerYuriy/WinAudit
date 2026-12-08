@@ -32,10 +32,10 @@ jobs:
           if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Неправильний номер версії: '$v' (потрібно, наприклад, 0.1.0)" }
           "version=$v" >> $env:GITHUB_OUTPUT
           "tag=v$v" >> $env:GITHUB_OUTPUT
-      - name: Build AuditApp.exe
-        run: dotnet build src/AuditApp -c Release -p:Version=${{ steps.ver.outputs.version }}
+      - name: Build WinAudit.exe
+        run: dotnet build src/WinAudit -c Release -p:Version=${{ steps.ver.outputs.version }}
       - name: Core unit tests
-        run: dotnet test tests/AuditCore.Tests -c Release
+        run: dotnet test tests/WinAudit.Core.Tests -c Release
       - name: Pester tests for PowerShell checks
         shell: pwsh
         run: |
@@ -47,13 +47,13 @@ jobs:
       - name: Smoke test (full scan via command line)
         shell: pwsh
         run: |
-          $p = Start-Process src/AuditApp/bin/Release/net48/AuditApp.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
-          if ($p.ExitCode -ne 0) { throw "AuditApp exit code $($p.ExitCode)" }
+          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "WinAudit exit code $($p.ExitCode)" }
           $d = Get-ChildItem smoke -Recurse -Filter data.json | Select-Object -First 1
           foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
             if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
           }
-          $info = (Get-Item src/AuditApp/bin/Release/net48/AuditApp.exe).VersionInfo
+          $info = (Get-Item src/WinAudit/bin/Release/net48/WinAudit.exe).VersionInfo
           if ($info.ProductVersion -notlike '${{ steps.ver.outputs.version }}*') { throw "exe version $($info.ProductVersion)" }
       - name: Create GitHub release
         shell: pwsh
@@ -63,5 +63,5 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           # On a manual run the tag does not exist yet: gh creates it on the commit that was built.
-          gh release create $env:TAG src/AuditApp/bin/Release/net48/AuditApp.exe `
-            --target $env:GITHUB_SHA --title "AuditApp $env:VERSION" --notes-file .github/release-notes.md
+          gh release create $env:TAG src/WinAudit/bin/Release/net48/WinAudit.exe `
+            --target $env:GITHUB_SHA --title "WinAudit $env:VERSION" --notes-file .github/release-notes.md

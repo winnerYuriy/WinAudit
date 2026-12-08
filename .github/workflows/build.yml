@@ -15,7 +15,7 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Core unit tests
-        run: dotnet test tests/AuditCore.Tests -c Release
+        run: dotnet test tests/WinAudit.Core.Tests -c Release
 
   windows:
     runs-on: windows-latest
@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Build AuditApp.exe
-        run: dotnet build src/AuditApp -c Release
+      - name: Build WinAudit.exe
+        run: dotnet build src/WinAudit -c Release
       - name: Core unit tests
-        run: dotnet test tests/AuditCore.Tests -c Release
+        run: dotnet test tests/WinAudit.Core.Tests -c Release
       - name: Pester tests for PowerShell checks
         shell: pwsh
         run: |
@@ -39,13 +39,13 @@ jobs:
       - name: Smoke test (full scan via command line)
         shell: pwsh
         run: |
-          $p = Start-Process src/AuditApp/bin/Release/net48/AuditApp.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
+          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:client,tech','/out:smoke' -Wait -PassThru -NoNewWindow
           $d = Get-ChildItem smoke -Recurse -Filter data.json -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($d) {
             (Get-Content $d.FullName -Raw | ConvertFrom-Json).sections |
               Format-Table section, ok, durationMs, error -AutoSize | Out-String -Width 300 | Write-Host
           }
-          if ($p.ExitCode -ne 0) { throw "AuditApp exit code $($p.ExitCode)" }
+          if ($p.ExitCode -ne 0) { throw "WinAudit exit code $($p.ExitCode)" }
           foreach ($f in 'Звіт-для-клієнта.html', 'Технічний-звіт.html', 'data.json') {
             if (-not (Test-Path -LiteralPath (Join-Path $d.DirectoryName $f))) { throw "missing $f" }
           }
@@ -63,7 +63,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
           }
           "@
-          $exe = (Resolve-Path src/AuditApp/bin/Release/net48/AuditApp.exe).Path
+          $exe = (Resolve-Path src/WinAudit/bin/Release/net48/WinAudit.exe).Path
           $settings = Join-Path (Split-Path $exe) 'settings.json'
           function Shot([string]$name) {
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -127,8 +127,8 @@ jobs:
           name: smoke-reports
           path: smoke/
           if-no-files-found: ignore
-      - name: Upload AuditApp.exe
+      - name: Upload WinAudit.exe
         uses: actions/upload-artifact@v4
         with:
-          name: AuditApp
-          path: src/AuditApp/bin/Release/net48/AuditApp.exe
+          name: WinAudit
+          path: src/WinAudit/bin/Release/net48/WinAudit.exe

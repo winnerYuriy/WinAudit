@@ -1,5 +1,5 @@
 # Pester 5 tests for checks/*.ps1. Each check runs in a separate Windows PowerShell 5.1 process
-# (the same engine AuditApp.exe hosts) and must print one JSON line that follows the facts contract.
+# (the same engine WinAudit.exe hosts) and must print one JSON line that follows the facts contract.
 BeforeDiscovery {
     $script:Ids = 'license', 'protection', 'updates', 'firewall', 'network', 'accounts', 'system', 'autostart', 'software', 'browsers', 'policies'
 }
