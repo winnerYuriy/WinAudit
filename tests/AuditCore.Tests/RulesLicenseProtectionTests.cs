@@ -18,6 +18,22 @@ public class RulesLicenseProtectionTests
         "{\"section\":\"protection\",\"data\":{\"avProducts\":" + av + ",\"defender\":" + defender + ",\"exclusions\":" + exclusions + ",\"threats\":" + threats + ",\"smartScreen\":null}}";
 
     [Fact]
+    public void PirateProneOldVersion_IsTechOnlyInfoInLicenseSection()
+    {
+        var f = Eval(TestScan.Load("owner-pc.json").With("license", "pirateProne",
+            "[{\"name\":\"Adobe Photoshop CS5\",\"publisher\":\"Adobe Systems Incorporated\",\"version\":\"12.0\"}]"));
+        var x = Assert.Single(f, y => y.Id == "lic.oldPirateProne");
+        Assert.Equal(Severity.Info, x.Severity);
+        Assert.Equal("license", x.Section);
+        Assert.Single(x.Tech.Evidence);
+        Assert.Contains("Adobe Photoshop CS5", x.Tech.Detail);
+    }
+
+    [Fact]
+    public void NoPirateProneFacts_NoFinding() =>   // data from v0.1.x has no "pirateProne" key
+        Assert.DoesNotContain(Eval(TestScan.Load("owner-pc.json")), y => y.Id == "lic.oldPirateProne");
+
+    [Fact]
     public void OwnerPc_HasExpectedCriticals()
     {
         var f = Eval(TestScan.Load("owner-pc.json"));

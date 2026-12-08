@@ -95,6 +95,15 @@ namespace AuditCore.Rules
                     "Зламані збірки завантажують з неперевірених сайтів; вони часто містять віруси або майнери.",
                     "Видалити або замінити офіційними версіями: " + R.Join(repacks.Select(r => Facts.Str(r, "name"))) + ".",
                     "Uninstall entries with RePack/crack publishers: " + string.Join("; ", repacks.Select(r => Facts.Str(r, "name") + " [" + Facts.Str(r, "publisher") + "]")), repacks);
+
+            // Old versions that are mostly installed cracked: a hint for the technician only (Info is not in the client report).
+            var old = Facts.List(d, "pirateProne");
+            if (old.Count > 0)
+                yield return R.F("lic.oldPirateProne", Severity.Info,
+                    "Старі версії програм, які зараз зазвичай встановлюють зламаними: " + old.Count,
+                    "Ці версії давно не продаються; найчастіше їх ставлять зламаними. Це лише підказка, а не доказ.",
+                    "Перевірити, чи є на ці програми ліцензія; якщо ні — замінити офіційними або безкоштовними аналогами.",
+                    "Old versions often installed cracked (verify the license): " + string.Join("; ", old.Select(r => Facts.Str(r, "name") + " " + Facts.Str(r, "version"))), old);
         }
     }
 }

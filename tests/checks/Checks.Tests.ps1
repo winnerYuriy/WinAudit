@@ -7,7 +7,7 @@ BeforeDiscovery {
 BeforeAll {
     $script:ChecksDir = Join-Path $PSScriptRoot '..\..\checks' | Resolve-Path
     $script:Contract = @{
-        license    = 'partOfDomain', 'products', 'kmsRegistry', 'ifeoHooks', 'activatorFiles', 'activatorTasks', 'activatorServices', 'defenderExclusions', 'hostsBlocked', 'repacks'
+        license    = 'partOfDomain', 'products', 'kmsRegistry', 'ifeoHooks', 'activatorFiles', 'activatorTasks', 'activatorServices', 'defenderExclusions', 'hostsBlocked', 'repacks', 'pirateProne'
         protection = 'avProducts', 'defender', 'exclusions', 'threats', 'smartScreen'
         updates    = 'osCaption', 'displayVersion', 'build', 'isWindows10', 'hotfixes', 'lastSecurityUpdate', 'pending', 'auOptions', 'wuService'
         firewall   = 'profiles', 'thirdPartyFirewalls', 'inboundAllowRules'
@@ -99,4 +99,38 @@ Describe 'Specific facts' {
             [IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 } | Should -BeNullOrEmpty -Because $f.Name
         }
     }
+}
+
+Describe 'Repack and old-version detection' {
+    BeforeAll { . (Join-Path $script:ChecksDir '_common.ps1') }
+
+    It 'flags "<N>" [<P>] as a repack' -ForEach @(
+        @{ N = 'AIDA64 Business v7.50'; P = 'RePack by Andreyonohov' }
+        @{ N = 'Hetman Partition Recovery'; P = 'Hetman Software (RePack by Dodakaedr)' }
+        @{ N = 'Total Commander 11.03'; P = 'BELOFF' }
+        @{ N = 'Adobe Acrobat Pro'; P = 'SanLex' }
+        @{ N = 'WinRAR 7.01'; P = 'Lrepacks' }
+        @{ N = 'Revo Uninstaller Pro'; P = 'by ZVSRus' }
+        @{ N = 'Embarcadero RAD Studio 10.4'; P = 'Lsuper' }
+        @{ N = 'KMSAuto Net'; P = '' }
+        @{ N = 'Office Activator'; P = '' }
+        @{ N = 'Some Tool Cracked'; P = '' }
+    ) { Test-RepackEntry $N $P | Should -BeTrue }
+
+    It 'does not flag "<N>" [<P>]' -ForEach @(
+        @{ N = 'Crackle'; P = 'Crackle Inc' }
+        @{ N = 'Google Chrome'; P = 'Google LLC' }
+        @{ N = 'Reactivator'; P = 'Example Ltd' }
+        @{ N = 'Repackager Tool'; P = 'Example Ltd' }
+    ) { Test-RepackEntry $N $P | Should -BeFalse }
+
+    It 'flags old version "<_>"' -ForEach @(
+        'Adobe Photoshop CS5', 'Adobe Illustrator CS6', 'Adobe Creative Suite 6 Master Collection', 'Adobe Acrobat XI Pro',
+        'Adobe Acrobat X Standard', 'CorelDRAW Graphics Suite X7', 'Sony Vegas Pro 13.0'
+    ) { Test-PirateProneEntry $_ | Should -BeTrue }
+
+    It 'does not flag current version "<_>"' -ForEach @(
+        'Adobe Photoshop 2024', 'Adobe Acrobat (64-bit)', 'Adobe Acrobat DC', 'CorelDRAW Graphics Suite 2023',
+        'VEGAS Pro 21.0', 'Adobe Genuine Service'
+    ) { Test-PirateProneEntry $_ | Should -BeFalse }
 }
