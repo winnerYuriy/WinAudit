@@ -19,6 +19,7 @@ try {
     # Bulk-load filters once: per-rule filter queries take minutes on PCs with many rules.
     $apps = @{}; foreach ($a in @(Get-NetFirewallApplicationFilter -All -ErrorAction Stop)) { $apps[$a.InstanceID] = $a.Program }
     $ports = @{}; foreach ($p in @(Get-NetFirewallPortFilter -All -ErrorAction Stop)) { $ports[$p.InstanceID] = $p }
+    $addrs = @{}; foreach ($a in @(Get-NetFirewallAddressFilter -All -ErrorAction Stop)) { $addrs[$a.InstanceID] = (@($a.RemoteAddress) -join ',') }
     $rules = @(Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True -ErrorAction Stop | Where-Object { -not $_.DisplayGroup } | ForEach-Object {
         $pf = $ports[$_.Name]
         [ordered]@{
@@ -27,6 +28,7 @@ try {
             protocol = "$($pf.Protocol)"
             port     = (@($pf.LocalPort) -join ',')
             program  = "$($apps[$_.Name])"
+            remote   = "$($addrs[$_.Name])"
         }
     } | Sort-Object { $_.name })
 } catch {}

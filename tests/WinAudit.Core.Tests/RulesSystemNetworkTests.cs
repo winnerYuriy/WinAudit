@@ -120,6 +120,45 @@ public class RulesSystemNetworkTests
         Assert.Contains(f, x => x.Id == "net.db.exposed" && x.Client.Title.Contains("Firebird") && x.Severity == Severity.Critical);
     }
 
+    static Finding Postgres(string rulesJson) =>
+        Eval(Owner().With("firewall", "inboundAllowRules", rulesJson)).Single(x => x.Id == "net.db.exposed" && x.Client.Title.Contains("PostgreSQL"));
+
+    static string PgRule(string remote) =>
+        "{\"name\":\"SALARIS PostgreSQL 5432\",\"profile\":\"Domain, Private\",\"protocol\":\"TCP\",\"port\":\"5432\",\"program\":\"\",\"remote\":\"" + remote + "\"}";
+
+    [Fact]
+    public void Network_DbExposed_RuleLimitedToLocalSubnet_Warning()
+    {
+        var f = Postgres("[" + PgRule("LocalSubnet") + "]");
+        Assert.Equal(Severity.Warning, f.Severity);
+        Assert.Contains("local network", f.Tech.Detail);
+        Assert.Contains("лише комп'ютери локальної мережі", f.Client.Risk);
+    }
+
+    [Fact]
+    public void Network_DbExposed_RuleLimitedToPrivateAddresses_Warning()
+    {
+        Assert.Equal(Severity.Warning, Postgres("[" + PgRule("192.168.1.0/255.255.255.0,10.0.0.5,172.16.0.0/12") + "]").Severity);
+        Assert.Equal(Severity.Warning, Postgres("[" + PgRule("192.168.1.10-192.168.1.20") + "]").Severity);
+    }
+
+    [Fact]
+    public void Network_DbExposed_OneRuleOpenToAnyone_Critical()
+    {
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("LocalSubnet") + "," + PgRule("Any") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("203.0.113.5") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("172.32.0.1") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("LocalSubnet,Internet") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("192.168.0.0/8") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("10.0.0.0/255.0.0.0,192.168.0.0/255.0.0.0") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("192.168.1.10-203.0.113.5") + "]").Severity);
+        Assert.Equal(Severity.Critical, Postgres("[" + PgRule("10.0.0.1-192.168.0.1") + "]").Severity);
+    }
+
+    [Fact]
+    public void Network_DbExposed_RuleWithoutRemoteData_Critical() =>
+        Assert.Equal(Severity.Critical, Postgres("[{\"name\":\"pg\",\"profile\":\"Any\",\"protocol\":\"TCP\",\"port\":\"5432\",\"program\":\"\"}]").Severity);
+
     [Fact]
     public void Network_RdpWithNla_Warning_WithoutNla_Critical()
     {

@@ -29,19 +29,21 @@
 
 ## Команди PowerShell
 
-Запустіть PowerShell від імені адміністратора. Подивіться, які правила брандмауера відкривають порт бази (замініть 5432 на свій порт):
+Запустіть PowerShell від імені адміністратора. Подивіться, які правила брандмауера пускають до бази: за номером порту або за самою програмою сервера на будь-який порт (замініть 5432 на свій порт: Firebird — 3050, MySQL — 3306, SQL Server — 1433). У колонці `Remote` видно, звідки дозволено підключення: `Any` — звідусіль, `LocalSubnet` — лише з локальної мережі.
 
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Where-Object { ($_ | Get-NetFirewallPortFilter).LocalPort -contains '5432' } | Format-Table DisplayName, Profile
+$port = '5432'; $prog = 'postgres|fbserver|firebird|mysqld|sqlservr'
+Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Where-Object { ($_ | Get-NetFirewallPortFilter).LocalPort -contains $port -or ($_ | Get-NetFirewallApplicationFilter).Program -match $prog } | ForEach-Object { [pscustomobject]@{ Name = $_.DisplayName; Profile = $_.Profile; Remote = (($_ | Get-NetFirewallAddressFilter).RemoteAddress -join ', ') } }
 ```
 
-Варіант Б: обмежте ці правила локальною мережею:
+Варіант Б: обмежте всі ці правила локальною мережею. Перезапускати службу не потрібно — підключені користувачі нічого не помітять:
 
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Where-Object { ($_ | Get-NetFirewallPortFilter).LocalPort -contains '5432' } | Set-NetFirewallRule -RemoteAddress LocalSubnet
+$port = '5432'; $prog = 'postgres|fbserver|firebird|mysqld|sqlservr'
+Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Where-Object { ($_ | Get-NetFirewallPortFilter).LocalPort -contains $port -or ($_ | Get-NetFirewallApplicationFilter).Program -match $prog } | Set-NetFirewallRule -RemoteAddress LocalSubnet
 ```
 
-Після зміни файлів налаштувань (варіант А) перезапустіть службу (замініть назву на свою — її видно в `services.msc`):
+**Лише для варіанта А**, після зміни файлу налаштувань, перезапустіть службу бази. Це обірве підключення всіх, хто зараз працює з базою, тож робіть це, коли нею ніхто не користується (назву служби видно в `services.msc`):
 
 ```powershell
 Get-Service *postgres*, *firebird*, *mysql*, MSSQLSERVER -ErrorAction SilentlyContinue | Restart-Service
@@ -49,21 +51,15 @@ Get-Service *postgres*, *firebird*, *mysql*, MSSQLSERVER -ErrorAction SilentlyCo
 
 ## Як перевірити
 
-Виконайте в PowerShell (замініть 5432 на свій порт):
+Для варіанта А виконайте (замініть 5432 на свій порт):
 
 ```powershell
 Get-NetTCPConnection -State Listen -LocalPort 5432 | Format-Table LocalAddress, LocalPort
 ```
 
-Для варіанта А в колонці `LocalAddress` має бути `127.0.0.1` або `::1`, а не `0.0.0.0` чи `::`. Запустіть WinAudit ще раз: знахідки «База даних … доступна з мережі» не буде.
+У колонці `LocalAddress` має бути `127.0.0.1` або `::1`, а не `0.0.0.0` чи `::`. Запустіть WinAudit ще раз: знахідки «База даних … доступна з мережі» не буде.
 
-Для варіанта Б перевірте, що правила брандмауера дозволяють лише локальну мережу — у колонці `RemoteAddress` має бути `LocalSubnet`:
-
-```powershell
-Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Where-Object { ($_ | Get-NetFirewallPortFilter).LocalPort -contains '5432' } | Get-NetFirewallAddressFilter | Format-Table RemoteAddress
-```
-
-Знахідка у звіті для варіанта Б залишиться: сервер і далі приймає підключення з мережі, просто тепер лише з вашої. Це очікувано.
+Для варіанта Б повторіть першу команду з розділу «Команди PowerShell»: у колонці `Remote` усіх правил має бути `LocalSubnet`. Сервер і далі слухає `0.0.0.0` — це нормально, підключення фільтрує брандмауер. Запустіть WinAudit ще раз: знахідка залишиться, але як попередження, а не критична, — база доступна лише з вашої мережі.
 
 ## Якщо щось пішло не так
 

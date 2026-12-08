@@ -89,6 +89,14 @@ Describe 'Specific facts' {
         @($j.data.profiles).Count | Should -Be 3
     }
 
+    It 'firewall rules carry their remote address scope' {
+        $j = (Invoke-Check 'firewall').Raw | ConvertFrom-Json
+        foreach ($r in @($j.data.inboundAllowRules)) {
+            $r.PSObject.Properties.Name | Should -Contain 'remote' -Because $r.name
+            "$($r.remote)" | Should -Not -BeNullOrEmpty -Because $r.name
+        }
+    }
+
     It 'accounts marks at least one administrator' {
         $j = (Invoke-Check 'accounts').Raw | ConvertFrom-Json
         @($j.data.users | Where-Object { $_.isAdmin }).Count | Should -BeGreaterThan 0
