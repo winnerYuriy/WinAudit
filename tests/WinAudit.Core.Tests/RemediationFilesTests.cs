@@ -176,6 +176,9 @@ public class RemediationFilesTests
         { "lic.repack", "збереж" },
         { "auto.suspiciousTasks", "вимкніть" },
         { "br.forcedExtensions", "адміністратор" },
+        { "pol.firewall.off", "інші комп'ютери" },
+        { "pol.remote.weak", "резервного копіювання" },
+        { "pol.updates.wsus", "домен" },
     };
 
     internal static string Section(string guideText, string heading)
@@ -212,6 +215,14 @@ public class RemediationFilesTests
     [InlineData("auto.suspiciousTasks")]
     [InlineData("auto.unsigned")]
     [InlineData("br.forcedExtensions")]
+    [InlineData("pol.defender.off")]
+    [InlineData("pol.firewall.off")]
+    [InlineData("pol.remote.weak")]
+    [InlineData("pol.restore.off")]
+    [InlineData("pol.smartscreen.off")]
+    [InlineData("pol.updates.off")]
+    [InlineData("pol.updates.wsus")]
+    [InlineData("pol.user.restricted")]
     public void GuideExists(string id) =>
         Assert.True(File.Exists(Path.Combine(GuidesDir(), id + ".md")), "no guide for " + id);
 
