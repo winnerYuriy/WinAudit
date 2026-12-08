@@ -169,6 +169,9 @@ public class RemediationFilesTests
         { "net.remoteTool", "віддалено" },
         { "net.share.everyone", "інші комп'ютери" },
         { "prot.exclusions", "бази даних" },
+        { "upd.notifyOnly", "адміністратор" },
+        { "upd.pending", "перезавантаж" },
+        { "upd.win10", "резервн" },
     };
 
     internal static string Section(string guideText, string heading)
@@ -195,6 +198,10 @@ public class RemediationFilesTests
     [InlineData("net.remoteTool")]
     [InlineData("net.share.everyone")]
     [InlineData("prot.exclusions")]
+    [InlineData("upd.notifyOnly")]
+    [InlineData("upd.pending")]
+    [InlineData("upd.stale")]
+    [InlineData("upd.win10")]
     public void GuideExists(string id) =>
         Assert.True(File.Exists(Path.Combine(GuidesDir(), id + ".md")), "no guide for " + id);
 
