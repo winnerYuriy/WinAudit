@@ -132,4 +132,15 @@ public class LicenseTests
         foreach (var h in Hw) Assert.DoesNotContain(Convert.ToBase64String(h), json);
         Assert.Contains("\"updatesUntil\":\"2027-12-08\"", json);
     }
+
+    [Fact]
+    public void EmbeddedPublicKey_IsTheOwnersKey()
+    {
+        Assert.Equal("6eS6b9VI4aPyMC4/rjMBe4KIrsTOrT3eZaNj6/bUCywNp22AnvAsCWtkd13L2QMPStspfbi8xCXIiK84b2s00w==", LicenseKeys.PublicKey);
+        Assert.Equal(64, Convert.FromBase64String(LicenseKeys.PublicKey).Length);
+    }
+
+    [Fact]
+    public void EmbeddedPublicKey_RejectsLicenseSignedWithAnotherKey() =>
+        Assert.Equal(LicenseStatus.BadSignature, Check(Issue(), pub: LicenseKeys.PublicKey).Status);
 }

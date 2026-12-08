@@ -31,7 +31,7 @@ namespace WinAudit.Core
     public static class LicenseKeys
     {
         /// <summary>base64(X ‖ Y) of the P-256 public key; empty = licensing not configured in this build.</summary>
-        public const string PublicKey = "";
+        public const string PublicKey = "6eS6b9VI4aPyMC4/rjMBe4KIrsTOrT3eZaNj6/bUCywNp22AnvAsCWtkd13L2QMPStspfbi8xCXIiK84b2s00w==";
         public static readonly string[] Revoked = new string[0];
     }
 
