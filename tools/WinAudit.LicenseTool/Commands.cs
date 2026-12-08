@@ -15,7 +15,7 @@ public static class Commands
 
     private const string Usage =
         "WinAudit.LicenseTool keygen [--keys <папка>]\n" +
-        "WinAudit.LicenseTool issue --name \"<ім'я>\" --code <WA1-…> [--updates-until yyyy-MM-dd] [--out <файл>] [--force] [--keys <папка>]\n" +
+        "WinAudit.LicenseTool issue --name \"Ім'я Прізвище\" --code <WA1-…> [--updates-until yyyy-MM-dd] [--out <файл>] [--force] [--keys <папка>]\n" +
         "WinAudit.LicenseTool verify <файл> [--code <WA1-…>] [--keys <папка>]\n" +
         "WinAudit.LicenseTool pack --src <папка> --out <файл> [--keys <папка>]   (ключ вмісту: --keys або змінна " + ContentKeyEnv + ")\n" +
         "Папка ключів за замовчуванням: %USERPROFILE%\\WinAudit-keys";
