@@ -62,7 +62,7 @@ namespace WinAudit
             try
             {
                 var progress = new ConsoleProgress();
-                var outcome = ScanService.Run(cli.Options, cli.ClientReport, cli.TechReport, null, null, cli.OutDir, false, progress, CancellationToken.None);
+                var outcome = ScanService.Run(cli.Options, cli.ShortReport, cli.DetailedReport, null, null, cli.OutDir, false, progress, CancellationToken.None);
                 Console.WriteLine("Оцінка: " + outcome.Rating);
                 Console.WriteLine("Звіти: " + outcome.ReportFolder);
                 var failed = outcome.Scan.Sections.Where(s => !s.Ok).ToList();
