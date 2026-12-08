@@ -131,4 +131,102 @@ public class RemediationFilesTests
             Assert.Contains("class=\"cmd\"", html);
         }
     }
+
+    // ----- Warning findings (stage 4) and guide safety guards -----
+
+    /// <summary>Finding ids that can be reported as Warning and are not Critical elsewhere, read from the rule sources.</summary>
+    internal static HashSet<string> WarningIds()
+    {
+        var src = Path.Combine(RepoRoot(), "src", "WinAudit.Core");
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var f in Directory.GetFiles(Path.Combine(src, "Rules"), "*.cs"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), "R\\.F\\(\"([^\"]+)\",[^,\\n]*Severity\\.Warning"))
+                ids.Add(m.Groups[1].Value);
+        foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(src, "Policies", "PolicyCatalog.cs")), "Id = \"([^\"]+)\", Severity = Severity\\.Warning"))
+            ids.Add(m.Groups[1].Value);
+        ids.ExceptWith(CriticalIds());
+        return ids;
+    }
+
+    public static readonly string[] PlannedWarningIds =
+    {
+        "acc.autologon", "acc.uac.silent", "sys.bitlocker.off", "sys.secureBoot.off",
+        "fw.off", "net.rdp.enabled", "net.remoteTool", "net.share.everyone", "prot.exclusions",
+        "upd.notifyOnly", "upd.pending", "upd.stale", "upd.win10",
+        "lic.hosts.other", "lic.notActivated", "lic.repack", "auto.suspiciousTasks", "auto.unsigned", "br.forcedExtensions",
+        "pol.defender.off", "pol.firewall.off", "pol.remote.weak", "pol.restore.off", "pol.smartscreen.off",
+        "pol.updates.off", "pol.updates.wsus", "pol.user.restricted",
+    };
+
+    /// <summary>id → phrase that must appear (any case) in the guide's "Перед початком" section.</summary>
+    public static readonly Dictionary<string, string> RequiredBeforeStarting = new Dictionary<string, string>
+    {
+    };
+
+    internal static string Section(string guideText, string heading)
+    {
+        var lines = guideText.Replace("\r\n", "\n").Split('\n');
+        var start = Array.FindIndex(lines, l => l.TrimEnd() == heading);
+        if (start < 0) return "";
+        var end = Array.FindIndex(lines, start + 1, l => l.StartsWith("## "));
+        return string.Join("\n", lines.Skip(start + 1).Take((end < 0 ? lines.Length : end) - start - 1));
+    }
+
+    [Fact]
+    public void WarningIdsAreReadFromRuleSources() =>
+        Assert.Equal(PlannedWarningIds.OrderBy(x => x), WarningIds().OrderBy(x => x));
+
+    [Theory]
+    [InlineData("net.db.exposed")]
+    public void GuideExists(string id) =>
+        Assert.True(File.Exists(Path.Combine(GuidesDir(), id + ".md")), "no guide for " + id);
+
+    [Fact]
+    public void NoGuideUsesNestedLists()
+    {
+        var nested = new Regex(@"^[ \t]+(-|\d+\.)\s", RegexOptions.Multiline);
+        foreach (var f in GuideFiles()) Assert.False(nested.IsMatch(File.ReadAllText(f)), Path.GetFileName(f) + ": nested list");
+    }
+
+    [Fact]
+    public void NoGuideDownloadsOrRunsRemoteCode()
+    {
+        var bad = new Regex(@"(?i)\b(Invoke-WebRequest|iwr|Invoke-RestMethod|irm|Invoke-Expression|iex|curl|wget|Start-BitsTransfer|DownloadString|DownloadFile|Install-Module|PSWindowsUpdate)\b");
+        foreach (var f in GuideFiles())
+        {
+            var m = bad.Match(File.ReadAllText(f));
+            Assert.False(m.Success, Path.GetFileName(f) + ": " + m.Value);
+        }
+    }
+
+    [Fact]
+    public void GuideCrossReferencesNameRealFindings()
+    {
+        var src = Path.Combine(RepoRoot(), "src", "WinAudit.Core");
+        var text = string.Concat(Directory.GetFiles(Path.Combine(src, "Rules"), "*.cs").Select(File.ReadAllText))
+                   + File.ReadAllText(Path.Combine(src, "Policies", "PolicyCatalog.cs"));
+        foreach (var f in GuideFiles())
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), "знахід\\w*\\s+«([^»]+)»"))
+                foreach (var part in m.Groups[1].Value.Split('…').Select(p => p.Trim(' ', '.')).Where(p => p.Length > 0))
+                    Assert.True(text.Contains(part), Path.GetFileName(f) + ": no finding titled «" + m.Groups[1].Value + "»");
+    }
+
+    [Fact]
+    public void PolicyGuidesSendOrganisationsToTheirAdmin()
+    {
+        foreach (var f in GuideFiles().Where(f => Path.GetFileName(f).StartsWith("pol.", StringComparison.Ordinal)))
+            Assert.Contains("адміністратор", Section(File.ReadAllText(f), "## Перед початком"), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void RiskyGuidesWarnBeforeStarting()
+    {
+        foreach (var kv in RequiredBeforeStarting)
+        {
+            var path = Path.Combine(GuidesDir(), kv.Key + ".md");
+            Assert.True(File.Exists(path), "no guide for " + kv.Key);
+            Assert.True(Section(File.ReadAllText(path), "## Перед початком").IndexOf(kv.Value, StringComparison.OrdinalIgnoreCase) >= 0,
+                kv.Key + ": «Перед початком» must mention «" + kv.Value + "»");
+        }
+    }
 }
