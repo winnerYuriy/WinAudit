@@ -49,8 +49,14 @@ namespace WinAudit
                 _current = new LicenseCheck { Status = LicenseStatus.None, Message = LiteMessage };
                 return;
             }
+            _current = Check(text);
+        }
+
+        /// <summary>Checks a license file from disk against this PC without installing it.</summary>
+        public static LicenseCheck Check(string text)
+        {
             Probe();
-            _current = LicenseValidator.Validate(text, _hashes, AppInfo.BuildDate, LicenseKeys.PublicKey, LicenseKeys.Revoked);
+            return LicenseValidator.Validate(text, _hashes, AppInfo.BuildDate, LicenseKeys.PublicKey, LicenseKeys.Revoked);
         }
 
         /// <summary>Guides decrypted with this license; Empty in Lite or when the build has no guide pack.</summary>

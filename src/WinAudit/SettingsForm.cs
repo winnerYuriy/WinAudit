@@ -123,6 +123,12 @@ namespace WinAudit
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
+                    var candidate = LicenseService.Check(System.IO.File.ReadAllText(d.FileName));
+                    if (!LicenseStore.ShouldInstall(LicenseService.Current, candidate))
+                    {
+                        MessageBox.Show(this, candidate.Message + "\n\nПоточну ліцензію залишено без змін.", "Ліцензія", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
                     LicenseStore.Install(d.FileName, AppInfo.AppDataDir);
                     LicenseService.Reload();
                     ShowLicense();

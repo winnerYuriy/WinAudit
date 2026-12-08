@@ -85,4 +85,32 @@ public class LicenseStoreTests : IDisposable
         var hit = LicenseJournal.RecentIssue(new[] { E("WA-000001", "Ivan", new DateTime(2026, 9, 1)), E("WA-000005", "IVAN", new DateTime(2026, 11, 1)) }, "ivan", new DateTime(2026, 12, 8));
         Assert.Equal("WA-000005", hit.Id);
     }
+
+    private static LicenseCheck Check(LicenseStatus s) => new LicenseCheck { Status = s };
+
+    [Fact]
+    public void ShouldInstall_InvalidFileNeverReplacesAWorkingLicense()
+    {
+        Assert.False(LicenseStore.ShouldInstall(Check(LicenseStatus.Valid), Check(LicenseStatus.OtherMachine)));
+        Assert.False(LicenseStore.ShouldInstall(Check(LicenseStatus.Valid), Check(LicenseStatus.Malformed)));
+        Assert.False(LicenseStore.ShouldInstall(Check(LicenseStatus.Valid), Check(LicenseStatus.UpdatesExpired)));
+    }
+
+    [Fact]
+    public void ShouldInstall_ValidFileOrNoWorkingLicense()
+    {
+        Assert.True(LicenseStore.ShouldInstall(Check(LicenseStatus.Valid), Check(LicenseStatus.Valid)));
+        Assert.True(LicenseStore.ShouldInstall(Check(LicenseStatus.None), Check(LicenseStatus.OtherMachine)));
+        Assert.True(LicenseStore.ShouldInstall(Check(LicenseStatus.UpdatesExpired), Check(LicenseStatus.Valid)));
+    }
+
+    [Fact]
+    public void Install_SameFileAsTarget_DoesNotThrow()
+    {
+        var src = Path.Combine(_root, "src.key");
+        File.WriteAllText(src, "LICENSE");
+        var target = LicenseStore.Install(src, AppData);
+        Assert.Equal(target, LicenseStore.Install(target, AppData));
+        Assert.Equal("LICENSE", File.ReadAllText(target));
+    }
 }

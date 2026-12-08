@@ -18,12 +18,19 @@ namespace WinAudit.Core
             return null;
         }
 
+        /// <summary>A file that does not work on this PC never replaces one that does (a wrong attachment must not cost Pro).</summary>
+        public static bool ShouldInstall(LicenseCheck current, LicenseCheck candidate)
+        {
+            return (candidate != null && candidate.IsPro) || current == null || !current.IsPro;
+        }
+
         public static string Install(string sourcePath, string appDataDir)
         {
             var dir = Path.Combine(appDataDir, SettingsStore.AppFolder);
             Directory.CreateDirectory(dir);
             var target = Path.Combine(dir, FileName);
-            File.Copy(sourcePath, target, true);
+            if (!string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
+                File.Copy(sourcePath, target, true);
             return target;
         }
     }
