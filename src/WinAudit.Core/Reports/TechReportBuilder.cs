@@ -158,24 +158,36 @@ namespace WinAudit.Core
             var cols = new List<string>();
             foreach (var r in rows.OfType<Dictionary<string, object>>())
                 foreach (var k in r.Keys) if (!cols.Contains(k)) cols.Add(k);
-            sb.Append("<table>\n<tr>");
-            foreach (var c in cols) sb.Append("<th>").Append(Html.Encode(c)).Append("</th>");
-            sb.Append("</tr>\n");
-            foreach (var r in rows)
+            // Cells as text; columns of short single-word values (dates, versions, numbers) must not wrap.
+            var cells = rows.Select(r =>
             {
                 var d = r as Dictionary<string, object>;
-                sb.Append("<tr>");
-                foreach (var c in cols)
+                return cols.Select(c =>
                 {
                     object v = null;
                     if (d != null) d.TryGetValue(c, out v);
                     else if (c == cols[0]) v = r;
-                    sb.Append("<td>").Append(Html.Encode(Cell(v))).Append("</td>");
-                }
+                    return Cell(v);
+                }).ToArray();
+            }).ToList();
+            var noWrap = cols.Select((c, i) => cells.Any(row => row[i].Length > 0)
+                && cells.All(row => row[i].Length <= ShortCell && !row[i].Any(char.IsWhiteSpace))).ToArray();
+
+            sb.Append("<table>\n<tr>");
+            for (int i = 0; i < cols.Count; i++)
+                sb.Append(noWrap[i] ? "<th class=\"nw\">" : "<th>").Append(Html.Encode(cols[i])).Append("</th>");
+            sb.Append("</tr>\n");
+            foreach (var row in cells)
+            {
+                sb.Append("<tr>");
+                for (int i = 0; i < cols.Count; i++)
+                    sb.Append(noWrap[i] ? "<td class=\"nw\">" : "<td>").Append(Html.Encode(row[i])).Append("</td>");
                 sb.Append("</tr>\n");
             }
             sb.Append("</table>\n");
         }
+
+        private const int ShortCell = 20;
 
         private static string Cell(object v)
         {

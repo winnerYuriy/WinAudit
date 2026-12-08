@@ -152,6 +152,7 @@ footer .contacts span{margin-right:16px;display:inline-block}
 table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin:6px 0 12px}
 th,td{border:1px solid #d9dde2;padding:4px 7px;text-align:left;vertical-align:top;word-break:break-word}
 th{background:#eef0f2}
+.nw{white-space:nowrap;word-break:normal}
 details{background:#fff;border-radius:10px;padding:8px 14px;margin:8px 0}
 summary{cursor:pointer;font-weight:600}
 .detail{font-family:Consolas,'Courier New',monospace;font-size:13px;background:#f4f5f7;border-radius:6px;padding:6px 9px;white-space:pre-wrap;word-break:break-word}
