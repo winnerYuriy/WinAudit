@@ -100,7 +100,7 @@ public class SettingsAndWriterTests : IDisposable
     public void Settings_MissingFile_Defaults()
     {
         var s = SettingsStore.Load(Path.Combine(_root, "exe"), Path.Combine(_root, "appdata"));
-        Assert.Equal("", s.ServiceName);
+        Assert.Equal("", s.ReportsFolder);
         Assert.False(s.AnonymizeMachineName);
     }
 
@@ -108,15 +108,29 @@ public class SettingsAndWriterTests : IDisposable
     public void Settings_RoundTrip()
     {
         var exe = Path.Combine(_root, "exe"); Directory.CreateDirectory(exe);
-        var path = SettingsStore.Save(new AppSettings { ServiceName = "Сервіс \"Плюс\"", Phone = "+380", LogoBase64 = "AAA", LogoMime = "image/png", AnonymizeMachineName = true, ReportsFolder = "D:\\Звіти" },
+        var path = SettingsStore.Save(new AppSettings { AnonymizeMachineName = true, ReportsFolder = "D:\\Звіти \"нові\"", Theme = ThemeChoice.Light },
                                       exe, Path.Combine(_root, "appdata"));
         Assert.Equal(Path.Combine(exe, "settings.json"), path);
         var s = SettingsStore.Load(exe, Path.Combine(_root, "appdata"));
-        Assert.Equal("Сервіс \"Плюс\"", s.ServiceName);
-        Assert.Equal("+380", s.Phone);
-        Assert.Equal("AAA", s.LogoBase64);
         Assert.True(s.AnonymizeMachineName);
-        Assert.Equal("D:\\Звіти", s.ReportsFolder);
+        Assert.Equal("D:\\Звіти \"нові\"", s.ReportsFolder);
+        Assert.Equal(ThemeChoice.Light, s.Theme);
+    }
+
+    [Fact]
+    public void Settings_SaveDropsLegacyContactFields()
+    {
+        var exe = Path.Combine(_root, "exe"); Directory.CreateDirectory(exe);
+        var file = Path.Combine(exe, "settings.json");
+        File.WriteAllText(file, "{\"serviceName\":\"S\",\"technicianName\":\"T\",\"phone\":\"+380\",\"email\":\"a@b.c\",\"website\":\"w\",\"logoBase64\":\"AAA\",\"logoMime\":\"image/png\",\"theme\":\"dark\",\"reportsFolder\":\"D:\\\\R\"}");
+        var appData = Path.Combine(_root, "appdata");
+        SettingsStore.Save(SettingsStore.Load(exe, appData), exe, appData);
+        var text = File.ReadAllText(file);
+        foreach (var key in new[] { "serviceName", "technicianName", "phone", "email", "website", "logoBase64", "logoMime" })
+            Assert.DoesNotContain("\"" + key + "\"", text);
+        var s = SettingsStore.Load(exe, appData);
+        Assert.Equal(ThemeChoice.Dark, s.Theme);
+        Assert.Equal("D:\\R", s.ReportsFolder);
     }
 
     [Fact]
@@ -124,7 +138,7 @@ public class SettingsAndWriterTests : IDisposable
     {
         var exe = Path.Combine(_root, "exe"); Directory.CreateDirectory(exe);
         File.WriteAllText(Path.Combine(exe, "settings.json"), "{ broken");
-        Assert.Equal("", SettingsStore.Load(exe, _root).ServiceName);
+        Assert.Equal("", SettingsStore.Load(exe, _root).ReportsFolder);
     }
 
     [Fact]
@@ -133,9 +147,9 @@ public class SettingsAndWriterTests : IDisposable
         var blocker = Path.Combine(_root, "exe-file");
         File.WriteAllText(blocker, "x");
         var appData = Path.Combine(_root, "appdata");
-        var path = SettingsStore.Save(new AppSettings { ServiceName = "S" }, blocker, appData);
+        var path = SettingsStore.Save(new AppSettings { ReportsFolder = "S" }, blocker, appData);
         Assert.Equal(Path.Combine(appData, "WinAudit", "settings.json"), path);
-        Assert.Equal("S", SettingsStore.Load(blocker, appData).ServiceName);
+        Assert.Equal("S", SettingsStore.Load(blocker, appData).ReportsFolder);
     }
 
     [Fact]

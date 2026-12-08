@@ -39,7 +39,7 @@ public class LicenseTests
 
     [Fact]
     public void Message_Valid_NamesUserAndDate() =>
-        Assert.Equal("WinAudit Pro — Іваненко Юрій, оновлення до 08.12.2027", Check(Issue()).Message);
+        Assert.Equal("WinAudit Pro, ліцензія безстрокова\nВласник: Іваненко Юрій\nБезкоштовні оновлення до 08.12.2027", Check(Issue()).Message);
 
     [Fact]
     public void TamperedName_BadSignature()

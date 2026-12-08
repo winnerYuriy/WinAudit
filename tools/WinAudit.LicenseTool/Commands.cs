@@ -67,11 +67,20 @@ public static class Commands
         return 0;
     }
 
+    /// <summary>Shown to the client in the app and in reports: no shell or markup characters (a stray "&gt;" from a command line).</summary>
+    private static readonly System.Text.RegularExpressions.Regex ValidName =
+        new System.Text.RegularExpressions.Regex(@"^[\p{L}\p{N}][\p{L}\p{N} .,'’ʼ()\-]*$");
+
     private static int Issue(string keys, Dictionary<string, string> o, TextWriter output, DateTime today)
     {
         if (!o.TryGetValue("name", out var name) || string.IsNullOrWhiteSpace(name) || !o.TryGetValue("code", out var code))
         {
             output.WriteLine(Usage);
+            return 2;
+        }
+        if (!ValidName.IsMatch(name.Trim()))
+        {
+            output.WriteLine("Ім'я «" + name.Trim() + "» не підходить: можна лише літери, цифри, пробіли та знаки . , ' - ( ), і починатися воно має з літери чи цифри.");
             return 2;
         }
         if (!MachineCode.TryParse(code, out var hashes, out var error)) { output.WriteLine(error); return 2; }

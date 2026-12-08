@@ -52,7 +52,7 @@ namespace WinAudit.Core
                     + "). Продовжіть оновлення або використовуйте версію, випущену до цієї дати.", data);
 
             return new LicenseCheck { Status = LicenseStatus.Valid, Data = data, ContentKey = contentKey,
-                                      Message = "WinAudit Pro — " + data.Name + ", оновлення до " + until };
+                                      Message = ProductInfo.ProName + ", ліцензія безстрокова\nВласник: " + data.Name + "\nБезкоштовні оновлення до " + until };
         }
 
         private static LicenseCheck Fail(LicenseStatus s, string message, LicenseData data = null)

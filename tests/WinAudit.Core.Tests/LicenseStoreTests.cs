@@ -30,6 +30,39 @@ public class LicenseStoreTests : IDisposable
     }
 
     [Fact]
+    public void Find_ReturnsPathOfTheFileLoadUses()
+    {
+        File.WriteAllText(Path.Combine(ExeDir, "license.key"), "B");
+        Assert.Equal(Path.Combine(ExeDir, "license.key"), LicenseStore.Find(AppData, ExeDir));
+        Directory.CreateDirectory(Path.Combine(AppData, "WinAudit"));
+        File.WriteAllText(Path.Combine(AppData, "WinAudit", "license.key"), "A");
+        Assert.Equal(Path.Combine(AppData, "WinAudit", "license.key"), LicenseStore.Find(AppData, ExeDir));
+    }
+
+    [Fact]
+    public void Find_NoneReturnsNull() => Assert.Null(LicenseStore.Find(AppData, ExeDir));
+
+    [Fact]
+    public void Hint_Pro_SaysWhereTheFileIsAndHowToRestoreIt()
+    {
+        var h = LicenseHelp.SettingsHint(true, @"C:\Users\u\AppData\Roaming\WinAudit\license.key");
+        Assert.Contains(@"C:\Users\u\AppData\Roaming\WinAudit\license.key", h);
+        Assert.Contains("копію", h);
+        Assert.Contains("«Завантажити файл ліцензії…»", h);
+        Assert.Contains("код комп'ютера", h);
+        Assert.DoesNotContain("Щоб отримати WinAudit Pro", h);
+    }
+
+    [Fact]
+    public void Hint_Lite_ExplainsBuyingAndALostFile()
+    {
+        var h = LicenseHelp.SettingsHint(false, null);
+        Assert.Contains("Щоб отримати WinAudit Pro, надішліть код комп'ютера продавцю.", h);
+        Assert.Contains("повторно", h);
+        Assert.Contains(ProductInfo.PurchaseContacts, h);
+    }
+
+    [Fact]
     public void Load_NoneReturnsNull() => Assert.Null(LicenseStore.Load(AppData, ExeDir));
 
     [Fact]

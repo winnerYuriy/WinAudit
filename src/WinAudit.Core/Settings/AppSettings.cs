@@ -1,15 +1,9 @@
 namespace WinAudit.Core
 {
-    /// <summary>Technician settings shown in reports (contacts, logo) and where reports go.</summary>
+    /// <summary>Where reports go and how the window looks. Contacts and logo of v0.1.x are no longer read
+    /// and disappear from settings.json at the next save.</summary>
     public sealed class AppSettings
     {
-        public string ServiceName = "";
-        public string TechnicianName = "";
-        public string Phone = "";
-        public string Email = "";
-        public string Website = "";
-        public string LogoBase64 = "";
-        public string LogoMime = "";
         public string ReportsFolder = "";
         public bool AnonymizeMachineName;
         /// <summary>Window theme: ThemeChoice.System, Light or Dark.</summary>
