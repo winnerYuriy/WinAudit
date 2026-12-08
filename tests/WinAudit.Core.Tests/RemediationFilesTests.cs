@@ -164,6 +164,11 @@ public class RemediationFilesTests
         { "acc.autologon", "пароль" },
         { "sys.bitlocker.off", "ключ відновлення" },
         { "sys.secureBoot.off", "MBR" },
+        { "fw.off", "інші комп'ютери" },
+        { "net.rdp.enabled", "віддалено" },
+        { "net.remoteTool", "віддалено" },
+        { "net.share.everyone", "інші комп'ютери" },
+        { "prot.exclusions", "бази даних" },
     };
 
     internal static string Section(string guideText, string heading)
@@ -185,6 +190,11 @@ public class RemediationFilesTests
     [InlineData("acc.uac.silent")]
     [InlineData("sys.bitlocker.off")]
     [InlineData("sys.secureBoot.off")]
+    [InlineData("fw.off")]
+    [InlineData("net.rdp.enabled")]
+    [InlineData("net.remoteTool")]
+    [InlineData("net.share.everyone")]
+    [InlineData("prot.exclusions")]
     public void GuideExists(string id) =>
         Assert.True(File.Exists(Path.Combine(GuidesDir(), id + ".md")), "no guide for " + id);
 
