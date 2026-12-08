@@ -78,15 +78,22 @@ namespace WinAudit.Core.Rules
                 var hits = listeners.Where(l => Facts.Int(l, "port") == db.Port ||
                                                 db.Processes.Any(p => string.Equals(p, Facts.Str(l, "process"), StringComparison.OrdinalIgnoreCase))).ToList();
                 if (hits.Count == 0) continue;
-                bool allowed = fw == null || hits.Any(l => rules.Any(r => RuleAllows(r, l)));
+                var matching = fw == null ? new List<object>() : rules.Where(r => hits.Any(l => RuleAllows(r, l))).ToList();
+                bool reachable = fw == null || matching.Any(r => !LocalOnly(Facts.Str(r, "remote")));
+                bool localOnly = !reachable && matching.Count > 0;
                 var ports = string.Join(", ", hits.Select(l => Facts.Int(l, "port")).Distinct());
-                yield return R.F("net.db.exposed", allowed ? Severity.Critical : Severity.Warning,
+                yield return R.F("net.db.exposed", reachable ? Severity.Critical : Severity.Warning,
                     "База даних " + db.Name + " доступна з мережі",
-                    allowed
+                    reachable
                         ? "Брандмауер пропускає підключення до бази даних ззовні; її можуть зламати й викрасти або зашифрувати дані."
-                        : "Зараз брандмауер, ймовірно, блокує підключення, але одне змінене правило відкриє базу даних для всієї мережі.",
-                    "Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп'ютера, або обмежити доступ правилом брандмауера.",
-                    db.Name + " listens on all interfaces (port " + ports + ")" + (fw == null ? "; firewall section not available" : allowed ? "; an inbound allow rule matches" : "; no matching inbound allow rule"),
+                        : localOnly
+                            ? "Брандмауер пускає до бази лише комп'ютери локальної мережі. Якщо базою користуються інші ПК офісу, це прийнятно, але заражений комп'ютер у мережі все одно зможе до неї звернутися."
+                            : "Зараз брандмауер, ймовірно, блокує підключення, але одне змінене правило відкриє базу даних для всієї мережі.",
+                    localOnly
+                        ? "Якщо базою користується лише цей комп'ютер, налаштувати її приймати підключення тільки з нього; інакше — надійний пароль бази й оновлення на всіх ПК мережі."
+                        : "Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп'ютера, або обмежити доступ правилом брандмауера.",
+                    db.Name + " listens on all interfaces (port " + ports + ")" + (fw == null ? "; firewall section not available"
+                        : reachable ? "; an inbound allow rule matches" : localOnly ? "; inbound allow rules match, limited to the local network" : "; no matching inbound allow rule"),
                     hits);
             }
 
@@ -150,6 +157,54 @@ namespace WinAudit.Core.Rules
             if (program.Length > 0 && path.Length > 0 && string.Equals(program, path, StringComparison.OrdinalIgnoreCase)) return true;
             if (port.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).Any(p => p == lport || PortInRange(p, lport))) return true;
             return string.Equals(program, "Any", StringComparison.OrdinalIgnoreCase) && string.Equals(port, "Any", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True when a rule's remote addresses are all on the local network: LocalSubnet or private IPv4/IPv6 ranges.
+        /// Missing data, "Any", keywords such as "Internet" and public addresses count as open.</summary>
+        private static bool LocalOnly(string remote)
+        {
+            if (string.IsNullOrWhiteSpace(remote)) return false;
+            var tokens = remote.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return tokens.Length > 0 && tokens.All(t => string.Equals(t, "LocalSubnet", StringComparison.OrdinalIgnoreCase) || PrivateRange(t));
+        }
+
+        private static bool PrivateRange(string token)
+        {
+            var bounds = token.Split('-');
+            if (bounds.Length == 2) return PrivateBlock(bounds[0]) != 0 && BlockKey(bounds[0]) == BlockKey(bounds[1]);
+            if (bounds.Length != 1) return false;
+            var parts = token.Split('/');
+            int block = PrivateBlock(parts[0]);
+            if (block == 0 || parts.Length > 2) return false;
+            if (parts.Length == 1) return true;
+            int prefix;
+            System.Net.IPAddress mask;
+            if (!int.TryParse(parts[1], out prefix))
+            {
+                if (!System.Net.IPAddress.TryParse(parts[1], out mask)) return false;
+                prefix = mask.GetAddressBytes().Sum(x => Convert.ToString(x, 2).Count(c => c == '1'));
+            }
+            return prefix >= block;   // the subnet must not reach outside its private block
+        }
+
+        /// <summary>The private block an address belongs to, e.g. "10" or "192.168"; null when not private.</summary>
+        private static string BlockKey(string text)
+        {
+            int block = PrivateBlock(text);
+            if (block == 0) return null;
+            var b = System.Net.IPAddress.Parse(text.Trim()).GetAddressBytes();
+            return block + ":" + b[0] + "." + (block >= 12 ? (block == 12 ? b[1] & 0xF0 : b[1]) : 0);
+        }
+
+        /// <summary>Prefix length of the private block that holds the address (10/8, 172.16/12, 192.168/16, fc00::/7, fe80::/10), or 0.</summary>
+        private static int PrivateBlock(string text)
+        {
+            System.Net.IPAddress ip;
+            if (!System.Net.IPAddress.TryParse(text.Trim(), out ip)) return 0;
+            var b = ip.GetAddressBytes();
+            if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                return b[0] == 10 ? 8 : b[0] == 172 && b[1] >= 16 && b[1] <= 31 ? 12 : b[0] == 192 && b[1] == 168 ? 16 : 0;
+            return ip.IsIPv6LinkLocal ? 10 : (b[0] & 0xFE) == 0xFC ? 7 : 0;
         }
 
         private static bool PortInRange(string spec, string port)
