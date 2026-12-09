@@ -12,10 +12,10 @@ export const config = {
   PROMO_UNTIL: '2026-12-31T22:00:00Z', PRICE_UAH: '1050', PRICE_USD: '25',
 };
 
-export function makeBot({ now = PROMO, cfg = config } = {}) {
+export function makeBot({ now = PROMO, cfg = config, fail = [] } = {}) {
   const db = makeD1();
   const store = createStore(db);
-  const tg = makeTg();
+  const tg = makeTg({ fail });
   let updateId = 1;
   const deps = { store, tg, now, config: cfg };
   const user = (id) => ({ id, is_bot: false, first_name: 'Іван', username: id === ADMIN ? 'owner' : 'ivan' });

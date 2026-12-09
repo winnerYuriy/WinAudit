@@ -135,3 +135,13 @@ test('the owner can still run the customer flow to try the bot', async () => {
   await order(b, ADMIN, REF_CODE);
   assert.equal((await b.store.getOrder(1)).chat_id, ADMIN);
 });
+
+test('when Telegram cannot deliver the license, the order stays new and the owner is told', async () => {
+  const b = makeBot({ fail: ['sendDocument'] });
+  await order(b, CLIENT, REF_CODE);
+  await b.click(ADMIN, 'send:1');
+  await b.sendRaw(ADMIN, licenseDoc());
+  assert.equal((await b.store.getOrder(1)).status, 'new');
+  assert.match(b.tg.textsTo(ADMIN).at(-1), /Не вдалося надіслати/);
+  assert.doesNotMatch(b.tg.textsTo(ADMIN).at(-1), /Надіслано клієнту/);
+});

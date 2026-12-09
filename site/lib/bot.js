@@ -124,7 +124,11 @@ async function onOwnerMessage(m, chat, command, deps) {
     await tg.send(admin, t.alreadyDone(chat.order_id));
     return true;
   }
-  await tg.sendDocument(order.chat_id, m.document.file_id, t.licenseCaption);
+  const delivered = await tg.sendDocument(order.chat_id, m.document.file_id, t.licenseCaption);
+  if (!delivered?.ok) {
+    await tg.send(admin, t.notDelivered(order.id));
+    return true;
+  }
   await store.setOrderStatus(order.id, 'sent', deps.now.toISOString());
   if (chat.card_msg != null) await tg.editButtons(admin, chat.card_msg, null);
   await tg.send(admin, t.sentToClient(order.id));

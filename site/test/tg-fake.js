@@ -1,7 +1,10 @@
 // Records every Telegram call the bot makes, in the shape of lib/telegram.js.
-export function makeTg() {
+export function makeTg({ fail = [] } = {}) {
   const calls = [];
-  const rec = (method) => async (...args) => { calls.push({ method, args }); return { ok: true, result: { message_id: calls.length } }; };
+  const rec = (method) => async (...args) => {
+    calls.push({ method, args });
+    return fail.includes(method) ? { ok: false, description: 'Forbidden: bot was blocked by the user' } : { ok: true, result: { message_id: calls.length } };
+  };
   return {
     calls,
     send: rec('send'), copy: rec('copy'), sendDocument: rec('sendDocument'), answerCallback: rec('answerCallback'), editButtons: rec('editButtons'),
