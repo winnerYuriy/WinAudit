@@ -231,7 +231,7 @@ public class ReportTests
     {
         var key = SecretBox.NewKey();
         var d = new System.Collections.Generic.Dictionary<string, string>();
-        for (int i = 0; i < idAndGuide.Length; i += 2) d[idAndGuide[i]] = idAndGuide[i + 1];
+        for (int i = 0; i < idAndGuide.Length; i += 2) d[idAndGuide[i].Contains("/") ? idAndGuide[i] : "uk/" + idAndGuide[i]] = idAndGuide[i + 1];
         return RemediationPack.Open(RemediationPack.Build(d, key), key);
     }
 
@@ -288,6 +288,18 @@ public class ReportTests
         Assert.True(fix > card && (next < 0 || fix < next), "fix block inside the finding card");
         Assert.Contains("<h4>Перед початком</h4>", html);
         Assert.Contains("function copyCmd", html);
+    }
+
+    [Fact]
+    public void Detailed_InEnglish_UsesTheEnglishGuide()
+    {
+        var scan = OwnerScanEvaluated();
+        var id = scan.Sections.SelectMany(s => s.Findings).First(f => f.Severity == Severity.Critical).Id;
+        var ctx = Pro(Pack("uk/" + id, "## Перед початком\n1. Створіть точку відновлення.", "en/" + id, "## Before you start\n1. Create a restore point."));
+        ctx.Lang = "en";
+        var html = TechReportBuilder.Build(scan, ctx);
+        Assert.Contains("<h4>Before you start</h4>", html);
+        Assert.DoesNotContain("Перед початком", html);
     }
 
     [Fact]

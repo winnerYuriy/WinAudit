@@ -74,7 +74,7 @@ namespace WinAudit.Core
 
         private static void Fix(StringBuilder sb, Finding f, ReportContext ctx)
         {
-            var guide = (ctx.Guides ?? RemediationPack.Empty).Get(f.Id);
+            var guide = (ctx.Guides ?? RemediationPack.Empty).Get(ctx.Lang, f.Id);
             if (guide == null)
             {
                 sb.Append("<p class=\"muted\">").Append(Texts.Get(ctx.Lang, "report.tech.noguide")).Append("</p>\n");
