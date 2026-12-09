@@ -30,7 +30,7 @@ public class GoldenReportTests
     }
 
     // One indirection, so that later tasks pass the language here and the files stay the same for "uk".
-    static void Rules(ScanResult s, string lang) => RulesEngine.Evaluate(s, new DateTime(2026, 12, 4));
+    static void Rules(ScanResult s, string lang) => RulesEngine.Evaluate(s, new DateTime(2026, 12, 4), lang);
 
     static RemediationPack Guides(ScanResult s)
     {

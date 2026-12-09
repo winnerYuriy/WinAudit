@@ -30,20 +30,20 @@ namespace WinAudit.Core.Rules
             var orphans = tasks.Except(disguised).Where(t => Facts.List(t, "flags").OfType<string>().All(f => f.StartsWith(OrphanFlag, StringComparison.OrdinalIgnoreCase))).ToList();
             var other = tasks.Except(disguised).Except(orphans).Where(t => !IsSignedUserFolderOnly(t)).ToList();
             if (disguised.Count > 0)
-                yield return R.F("auto.disguisedTask", Severity.Critical,
+                yield return R.FText("auto.disguisedTask", Severity.Critical,
                     "Знайдено завдання, замасковане під системне",
                     "Так часто ховаються віруси й активатори: вони запускаються за розкладом з правами системи.",
                     "Перевірити ці завдання в Планувальнику, видалити невідомі й перевірити комп'ютер антивірусом.",
                     "Tasks in \\Microsoft\\ running non-Microsoft files: " + string.Join("; ", disguised.Select(t => Facts.Str(t, "task"))), disguised);
             if (other.Count > 0)
-                yield return R.F("auto.suspiciousTasks", Severity.Warning,
+                yield return R.FText("auto.suspiciousTasks", Severity.Warning,
                     "Підозрілі завдання в Планувальнику: " + other.Count,
                     "Завдання, що запускають скрипти в обхід захисту або непідписані програми, можуть належати шкідливому ПЗ.",
                     "Переглянути ці завдання й видалити ті, що не належать відомим вам програмам.",
                     "Heuristically flagged tasks: " + string.Join("; ", other.Select(t => Facts.Str(t, "task") + " [" + string.Join(", ", Facts.List(t, "flags").OfType<string>()) + "]")), other);
 
             if (orphans.Count > 0)
-                yield return R.F("auto.orphanTasks", Severity.Info,
+                yield return R.FText("auto.orphanTasks", Severity.Info,
                     "Завдання в Планувальнику без програми: " + orphans.Count,
                     "Такі завдання нічого не запускають; це залишки видалених програм.",
                     "Можна видалити ці завдання в Планувальнику, якщо вони не належать Windows.",
@@ -55,7 +55,7 @@ namespace WinAudit.Core.Rules
             foreach (var key in new[] { "startup", "services" })
                 unsigned.AddRange(Facts.List(d, key).Where(x => (Facts.Str(x, "signer") ?? "").StartsWith("UNSIGNED", StringComparison.OrdinalIgnoreCase)));
             if (unsigned.Count > 0)
-                yield return R.F("auto.unsigned", Severity.Warning,
+                yield return R.FText("auto.unsigned", Severity.Warning,
                     "Непідписані програми запускаються автоматично: " + unsigned.Count,
                     "Справжність таких програм неможливо перевірити; під них часто маскуються віруси.",
                     "Перевірити ці програми (наприклад, на virustotal.com) і прибрати з автозапуску непотрібні.",
@@ -63,7 +63,7 @@ namespace WinAudit.Core.Rules
 
             var unsignedProcs = Facts.List(d, "processes").Where(x => (Facts.Str(x, "signer") ?? "").StartsWith("UNSIGNED", StringComparison.OrdinalIgnoreCase)).ToList();
             if (unsignedProcs.Count > 0)
-                yield return R.F("auto.unsignedProcesses", Severity.Info,
+                yield return R.FText("auto.unsignedProcesses", Severity.Info,
                     "Запущені непідписані програми: " + unsignedProcs.Count,
                     "Справжність таких програм неможливо перевірити.",
                     "Переглянути список у технічному звіті.",
@@ -71,7 +71,7 @@ namespace WinAudit.Core.Rules
 
             var unq = Facts.List(d, "unquotedServices");
             if (unq.Count > 0)
-                yield return R.F("auto.unquoted", Severity.Info,
+                yield return R.FText("auto.unquoted", Severity.Info,
                     "Служби з неправильно записаним шляхом: " + unq.Count,
                     "Теоретично дозволяє шкідливій програмі отримати права системи.",
                     "Оновити програми, яким належать ці служби.",

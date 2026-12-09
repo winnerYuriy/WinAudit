@@ -19,12 +19,12 @@ namespace WinAudit.Core.Rules
                 var hits = items.Where(i => i.Kind == PolicyKind.Problem && i.Group == g.Id).ToList();
                 if (hits.Count == 0) continue;
                 var detail = string.Join("; ", hits.Select(i => i.Key + " " + i.Name + "=" + i.Value));
-                yield return R.F(g.Id, g.Severity, g.Title, g.Risk, g.Action, detail, hits.Select(PolicyCatalog.Row));
+                yield return R.FText(g.Id, g.Severity, g.Title, g.Risk, g.Action, detail, hits.Select(PolicyCatalog.Row));
             }
 
             var tweaks = items.Where(i => i.Kind == PolicyKind.Tweak).ToList();
             if (tweaks.Count > 0)
-                yield return R.F("pol.tweaks", Severity.Info,
+                yield return R.FText("pol.tweaks", Severity.Info,
                     "Функції Windows, змінені через політики: " + tweaks.Count,
                     "Зазвичай це вимкнення телеметрії, реклами чи функцій ШІ — вручну або програмою-«оптимізатором». На безпеку не впливає, але пояснює, чому частина функцій Windows недоступна.",
                     null,

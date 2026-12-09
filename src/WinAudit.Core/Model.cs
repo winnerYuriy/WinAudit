@@ -44,6 +44,9 @@ namespace WinAudit.Core
         public Severity Severity;
         public ClientText Client = new ClientText();
         public TechInfo Tech = new TechInfo();
+        /// <summary>Catalog key of the texts: &lt;key&gt;.title, .risk, .action (not written to data.json).</summary>
+        public string TextKey;
+        public object[] TextArgs;
 
         public void Write(JsonWriter w)
         {

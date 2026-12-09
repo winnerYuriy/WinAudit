@@ -27,7 +27,7 @@ namespace WinAudit.Core
             {
                 var cls = f.Severity.ToString().ToLowerInvariant();
                 sb.Append("<tr><td><span class=\"badge ").Append(cls).Append("\">").Append(Html.SeverityLabel(f.Severity, lang)).Append("</span></td><td>")
-                  .Append(Html.Encode(SectionTitle(scan, f.Section))).Append("</td><td><code>").Append(Html.Encode(f.Id)).Append("</code></td><td>")
+                  .Append(Html.Encode(Html.SectionTitle(f.Section, scan.Get(f.Section) != null ? scan.Get(f.Section).Title : null, lang))).Append("</td><td><code>").Append(Html.Encode(f.Id)).Append("</code></td><td>")
                   .Append(Html.Encode(f.Client.Title)).Append("</td></tr>\n");
             }
             sb.Append("</table>\n");
@@ -35,7 +35,7 @@ namespace WinAudit.Core
 
             foreach (var sec in scan.Sections.OrderBy(s => SectionCatalog.IndexOf(s.Section)))
             {
-                sb.Append("<h2>").Append(Html.Encode(sec.Title ?? sec.Section)).Append("</h2>\n");
+                sb.Append("<h2>").Append(Html.Encode(Html.SectionTitle(sec.Section, sec.Title, lang))).Append("</h2>\n");
                 if (!sec.Ok)
                 {
                     sb.Append("<article class=\"card critical\"><p><span class=\"label\">").Append(Texts.Get(lang, "report.failed")).Append(":</span> ")
@@ -62,7 +62,7 @@ namespace WinAudit.Core
               .Append("</th><th>").Append(Texts.Get(lang, "report.tech.col.state")).Append("</th><th>").Append(Texts.Get(lang, "report.tech.col.duration"))
               .Append("</th><th>").Append(Texts.Get(lang, "report.tech.col.error")).Append("</th></tr>\n");
             foreach (var sec in scan.Sections.OrderBy(s => SectionCatalog.IndexOf(s.Section)))
-                sb.Append("<tr><td>").Append(Html.Encode(sec.Title ?? sec.Section)).Append("</td><td>").Append(Texts.Get(lang, sec.Ok ? "report.tech.done" : "report.tech.error"))
+                sb.Append("<tr><td>").Append(Html.Encode(Html.SectionTitle(sec.Section, sec.Title, lang))).Append("</td><td>").Append(Texts.Get(lang, sec.Ok ? "report.tech.done" : "report.tech.error"))
                   .Append("</td><td>").Append((sec.DurationMs / 1000.0).ToString("0.0", CultureInfo.InvariantCulture))
                   .Append("</td><td>").Append(Html.Encode(sec.Error)).Append("</td></tr>\n");
             sb.Append("</table>\n<p class=\"muted\">").Append(Texts.Get(lang, "report.tech.version")).Append(": ").Append(Html.Encode(ctx.AppVersion ?? scan.AppVersion)).Append("</p>\n");
@@ -82,14 +82,6 @@ namespace WinAudit.Core
             }
             sb.Append("<details class=\"fix\" open><summary>").Append(Texts.Get(ctx.Lang, "report.tech.fix")).Append("</summary>\n")
               .Append(GuideMarkdown.ToHtml(guide, ctx.Lang)).Append("</details>\n");
-        }
-
-        private static string SectionTitle(ScanResult scan, string id)
-        {
-            var s = scan.Get(id);
-            if (s != null && s.Title != null) return s.Title;
-            var info = SectionCatalog.Find(id);
-            return info != null ? info.Title : id;
         }
 
         /// <summary>Policies that need no attention: known ones at harmless values, ones assessed in other

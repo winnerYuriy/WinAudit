@@ -19,7 +19,33 @@ namespace WinAudit.Core.Rules
             return s != null && s.Ok ? s.Data : null;
         }
 
-        public static Finding F(string id, Severity sev, string title, string risk, string action, string detail, IEnumerable<object> evidence = null)
+        /// <summary>A finding whose texts are the catalog keys &lt;id&gt;.title, .risk, .action with args for {0}, {1}…</summary>
+        public static Finding F(string id, Severity sev, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            return FK(id, id, sev, detail, evidence, args);
+        }
+
+        /// <summary>Like F, for an id with several texts depending on the facts: textKey names the variant.</summary>
+        public static Finding FK(string id, string textKey, Severity sev, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            var f = FText(id, sev, null, null, null, detail, evidence);
+            f.TextKey = textKey;
+            f.TextArgs = args ?? new object[0];
+            return f;
+        }
+
+        public static Finding Ok(string id, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            return FK(id, id, Severity.Ok, detail, evidence, args);
+        }
+
+        public static Finding OkK(string id, string textKey, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            return FK(id, textKey, Severity.Ok, detail, evidence, args);
+        }
+
+        /// <summary>Old style, Ukrainian texts written in the rule; goes away once every rule uses keys.</summary>
+        public static Finding FText(string id, Severity sev, string title, string risk, string action, string detail, IEnumerable<object> evidence = null)
         {
             var section = id.Split('.')[0];
             return new Finding
@@ -32,9 +58,9 @@ namespace WinAudit.Core.Rules
             };
         }
 
-        public static Finding Ok(string id, string title, string detail, IEnumerable<object> evidence = null)
+        public static Finding OkText(string id, string title, string detail, IEnumerable<object> evidence = null)
         {
-            return F(id, Severity.Ok, title, null, null, detail, evidence);
+            return FText(id, Severity.Ok, title, null, null, detail, evidence);
         }
 
         /// <summary>Maps the id prefix to the catalog section id.</summary>
@@ -62,8 +88,14 @@ namespace WinAudit.Core.Rules
             return s != null && s.IndexOf(sub, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        /// <summary>"Office 16, Office16ProPlusVL_KMS_Client edition" → "Office 16".</summary>
-        public static string FriendlyProduct(string name)
+        /// <summary>"Office 16, Office16ProPlusVL_KMS_Client edition" → "Office 16"; no name → "Microsoft product" in the report language.</summary>
+        public static object FriendlyProduct(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return new TextRef("common.msProduct");
+            return FriendlyProductText(name);
+        }
+
+        public static string FriendlyProductText(string name)
         {
             if (string.IsNullOrEmpty(name)) return "Продукт Microsoft";
             var n = name;
@@ -72,7 +104,15 @@ namespace WinAudit.Core.Rules
             return n.Replace("(R)", "").Trim();
         }
 
-        public static string Join(IEnumerable<string> items, int max = 5)
+        /// <summary>"a, b, c" or, past max items, "a, b, c, d, e and 2 more" in the report language.</summary>
+        public static object Join(IEnumerable<string> items, int max = 5)
+        {
+            var list = new List<string>(items);
+            if (list.Count <= max) return string.Join(", ", list);
+            return new TextRef("common.list", string.Join(", ", list.GetRange(0, max)), list.Count - max);
+        }
+
+        public static string JoinText(IEnumerable<string> items, int max = 5)
         {
             var list = new List<string>(items);
             var shown = list.Count > max ? list.GetRange(0, max) : list;

@@ -58,6 +58,13 @@ namespace WinAudit.Core
             return Texts.Get(lang, "report.rating." + RatingClass(rating));
         }
 
+        /// <summary>Section name in the report language; a section the catalog does not know keeps the title it was scanned with.</summary>
+        public static string SectionTitle(string id, string scannedTitle, string lang = "uk")
+        {
+            var info = SectionCatalog.Find(id);
+            return info != null ? info.TitleIn(lang) : (scannedTitle ?? id);
+        }
+
         public static string SeverityLabel(Severity s, string lang = "uk")
         {
             switch (s)

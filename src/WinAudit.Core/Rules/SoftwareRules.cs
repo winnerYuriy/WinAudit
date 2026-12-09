@@ -17,7 +17,7 @@ namespace WinAudit.Core.Rules
             {
                 var old = Facts.List(sw, "programs").Where(p => IsUnsupportedOffice(Facts.Str(p, "name"))).ToList();
                 if (old.Count > 0)
-                    yield return R.F("sw.office.unsupported", Severity.Critical,
+                    yield return R.FText("sw.office.unsupported", Severity.Critical,
                         "Microsoft Office більше не отримує оновлень безпеки",
                         "Через документи Word і Excel часто поширюються віруси; без оновлень діри в Office не виправляються.",
                         "Перейти на Microsoft 365 або на безкоштовний офісний пакет (OnlyOffice, LibreOffice).",
@@ -29,7 +29,7 @@ namespace WinAudit.Core.Rules
             {
                 var forced = Facts.List(pol, "entries").Where(e => (Facts.Str(e, "key") ?? "").EndsWith("ExtensionInstallForcelist", StringComparison.OrdinalIgnoreCase)).ToList();
                 if (forced.Count > 0)
-                    yield return R.F("br.forcedExtensions", Severity.Warning,
+                    yield return R.FText("br.forcedExtensions", Severity.Warning,
                         "У браузер примусово встановлено розширення",
                         "Користувач не може видалити таке розширення; так часто роблять рекламні й шпигунські програми.",
                         "Перевірити, хто встановив політику, і прибрати її, якщо це не адміністратор організації.",
@@ -42,7 +42,7 @@ namespace WinAudit.Core.Rules
                 var risky = Facts.List(br, "chromium").Where(x => Facts.List(x, "permissions").OfType<string>()
                     .Any(p => RiskyPermissions.Any(r => string.Equals(r, p, StringComparison.OrdinalIgnoreCase)))).ToList();
                 if (risky.Count > 0)
-                    yield return R.F("br.riskyExtensions", Severity.Info,
+                    yield return R.FText("br.riskyExtensions", Severity.Info,
                         "Розширення браузера з широким доступом до сайтів: " + risky.Count,
                         "Такі розширення бачать усе, що ви відкриваєте в браузері, включно з паролями й банківськими сторінками.",
                         "Залишити лише потрібні розширення від відомих розробників.",
