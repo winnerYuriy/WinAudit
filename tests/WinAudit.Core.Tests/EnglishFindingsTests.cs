@@ -97,6 +97,29 @@ public class EnglishFindingsTests
         AssertEnglish("detailed report", TechReportBuilder.Build(s, Ctx(true)));
     }
 
+    /// <summary>The real guide pack, both languages, as CI packs remediations/.</summary>
+    static RemediationPack RealGuides()
+    {
+        var key = SecretBox.NewKey();
+        var d = new Dictionary<string, string>();
+        foreach (var lang in new[] { "uk", "en" })
+            foreach (var f in WinAudit.Core.Tests.RemediationFilesTests.GuideFiles(lang))
+                d[RemediationPack.Key(lang, Path.GetFileNameWithoutExtension(f))] = File.ReadAllText(f);
+        return RemediationPack.Open(RemediationPack.Build(d, key), key);
+    }
+
+    [Fact]
+    public void DetailedReport_WithTheRealGuides_IsEnglishAndHasAGuideForEveryProblem()
+    {
+        var s = Owner("en");
+        var ctx = Ctx(true);
+        ctx.Guides = RealGuides();
+        var html = TechReportBuilder.Build(s, ctx);
+        AssertEnglish("detailed report with guides", html);
+        Assert.DoesNotContain(Html.Encode(Texts.Get("en", "report.tech.noguide")), html);
+        Assert.Contains("<h4>Before you start</h4>", html);
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("{\"section\":\"system\"}")]
