@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Texts\*.json" LogicalName="Texts.%(Filename).json" />
+    <InternalsVisibleTo Include="WinAudit.Core.Tests" />
   </ItemGroup>
 </Project>

@@ -54,7 +54,7 @@ namespace WinAudit.Core
             if (failed.Count > 0)
             {
                 sb.Append("<h2>").Append(Texts.Get(lang, "report.failed")).Append("</h2>\n<ul class=\"plain\">\n");
-                foreach (var s in failed) sb.Append("<li>").Append(Html.Encode(s.Title ?? s.Section)).Append("</li>\n");
+                foreach (var s in failed) sb.Append("<li>").Append(Html.Encode(Html.SectionTitle(s.Section, s.Title, lang))).Append("</li>\n");
                 sb.Append("</ul>\n<p class=\"muted\">").Append(Texts.Get(lang, "report.failed.note")).Append("</p>\n");
             }
 

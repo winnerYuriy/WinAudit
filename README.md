@@ -174,7 +174,7 @@
 | `checks/` | PowerShell-перевірки, по файлу на розділ. Вбудовуються в `WinAudit.exe` і виконуються всередині програми; кожна повертає один рядок JSON із зібраними даними. |
 | `tests/WinAudit.Core.Tests/` | Тести логіки (xUnit). |
 | `tests/checks/` | Тести перевірок (Pester, лише на Windows). |
-| `remediations/` | Інструкції «Як виправити», по файлу на знахідку. CI шифрує їх і вбудовує в `WinAudit.exe`; правила оформлення — у [remediations/README.md](remediations/README.md). |
+| `remediations/` | Інструкції «Як виправити», по файлу на знахідку: `uk/` українською, `en/` англійською. CI шифрує їх і вбудовує в `WinAudit.exe`; правила оформлення — у [remediations/README.md](remediations/README.md). |
 | `site/` | Рекламна сторінка програми (статичний HTML). Що підставити й як викласти — у [site/README.md](site/README.md). |
 | `tools/WinAudit.LicenseTool/` | Інструмент власника для видачі ліцензій (не для клієнтів). Див. [docs/licensing.md](docs/licensing.md). |
 | `scripts/` | Окремий скрипт `WinAudit.ps1` (див. вище). |

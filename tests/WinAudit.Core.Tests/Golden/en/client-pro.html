@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer security summary</title>
+<style>
+
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#1f2933;font:15px/1.55 'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:24px;margin:2px 0 6px}
+h2{font-size:19px;margin:30px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+.top{display:flex;gap:18px;align-items:center;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.logo{max-height:64px;max-width:160px}
+.service{font-weight:600;color:#52606d}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:#52606d;font-size:14px}
+.rating{margin:18px 0;border-radius:12px;padding:18px 22px;color:#fff}
+.rating p{margin:6px 0 0;font-size:16px}
+.rating-label{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.rating-value{font-size:32px;font-weight:700;line-height:1.2}
+.rating.critical{background:#c62828}
+.rating.risk{background:#e67e00}
+.rating.good{background:#2e7d32}
+.card{background:#fff;border-radius:10px;padding:14px 18px;margin:0 0 12px;border-left:6px solid #9aa5b1;box-shadow:0 1px 3px rgba(0,0,0,.08);break-inside:avoid;page-break-inside:avoid}
+.card.critical{border-left-color:#c62828}
+.card.warning{border-left-color:#e67e00}
+.card.info{border-left-color:#4c7bd9}
+.card.ok{border-left-color:#2e7d32}
+.card h3{margin:0 0 6px}
+.card p{margin:4px 0}
+.badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;border-radius:10px;padding:1px 9px;margin-right:8px;color:#fff;background:#9aa5b1;vertical-align:middle}
+.badge.critical{background:#c62828}.badge.warning{background:#e67e00}.badge.info{background:#4c7bd9}.badge.ok{background:#2e7d32}
+.label{font-weight:600}
+ul.ok{list-style:none;padding:0;margin:0;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+ul.ok li{padding:9px 16px;border-bottom:1px solid #eef0f2}
+ul.ok li:last-child{border-bottom:0}
+ul.ok li:before{content:'\2714';color:#2e7d32;font-weight:700;margin-right:10px}
+ul.plain{background:#fff;border-radius:10px;padding:10px 16px 10px 34px;margin:0}
+.comment{background:#fffbea;border:1px solid #f0d878;border-radius:10px;padding:14px 18px}
+.fix{background:#f3f8f3;border:1px solid #cfe3cf;border-radius:8px;padding:6px 12px;margin-top:10px}
+.fix summary{color:#1b5e20}
+.fix h4{margin:12px 0 4px;font-size:15px}
+.cmd{position:relative;margin:6px 0}
+.cmd pre{background:#1f2933;color:#e4e7eb;border-radius:6px;padding:10px 12px;padding-right:96px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px;border:1px solid #9aa5b1;border-radius:4px;background:#f5f7fa;cursor:pointer}
+.pro{background:#eef6ff;border:1px solid #b6d4fe;border-radius:10px;padding:12px 18px;margin-top:20px}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #d9dde2;color:#52606d;font-size:14px}
+footer .contacts span{margin-right:16px;display:inline-block}
+.note{font-style:italic}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin:6px 0 12px}
+th,td{border:1px solid #d9dde2;padding:4px 7px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:#eef0f2}
+.nw{white-space:nowrap;word-break:normal}
+details{background:#fff;border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.detail{font-family:Consolas,'Courier New',monospace;font-size:13px;background:#f4f5f7;border-radius:6px;padding:6px 9px;white-space:pre-wrap;word-break:break-word}
+.muted{color:#7b8794}
+@media (max-width:600px){main{padding:12px 8px}.top{flex-direction:column;align-items:flex-start}.rating-value{font-size:26px}table{font-size:12px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:12pt}
+ main{max-width:none;padding:0}
+ .top,.card,ul.ok,details,table,ul.plain{box-shadow:none}
+ .top{border:1px solid #d9dde2}
+ .card{border:1px solid #d9dde2;border-left-width:6px}
+ .rating{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ details{border:1px solid #d9dde2}
+ h2{break-after:avoid;page-break-after:avoid}
+}
+</style>
+<script>function copyCmd(b){var t=b.parentNode.querySelector('pre').innerText;if(navigator.clipboard){navigator.clipboard.writeText(t);}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1500);}</script>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="head-text">
+<h1>Computer security summary</h1>
+<div class="meta"><span>Date: 4 Dec 2026 14:27</span><span>Computer: DESKTOP-OWNER</span></div>
+</div>
+</header>
+<section class="rating critical">
+<div class="rating-label">Overall rating</div>
+<div class="rating-value">Critical</div>
+<p>Found 4 critical problems and 11 warnings.</p>
+</section>
+<h2>Needs attention</h2>
+<article class="card critical">
+<h3><span class="badge critical">Critical</span>Office 16 is activated illegally (pirated)</h3>
+<p><span class="label">What can happen:</span> Programs for “free” activation run with full system rights and often contain viruses or spyware, or give attackers access to the computer.</p>
+<p><span class="label">What to do:</span> Buy a license or switch to a free alternative, remove the traces of the activator and scan the computer with an antivirus.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Critical</span>Redis database is reachable from the network</h3>
+<p><span class="label">What can happen:</span> The firewall lets outside connections reach the database; it can be hacked and its data stolen or encrypted.</p>
+<p><span class="label">What to do:</span> Set up the database to accept connections only from this computer, or limit access with a firewall rule.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Critical</span>PostgreSQL database is reachable from the network</h3>
+<p><span class="label">What can happen:</span> The firewall lets outside connections reach the database; it can be hacked and its data stolen or encrypted.</p>
+<p><span class="label">What to do:</span> Set up the database to accept connections only from this computer, or limit access with a firewall rule.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Critical</span>Microsoft Office no longer gets security updates</h3>
+<p><span class="label">What can happen:</span> Viruses often spread through Word and Excel documents; without updates, holes in Office are not fixed.</p>
+<p><span class="label">What to do:</span> Move to Microsoft 365 or to a free office suite (OnlyOffice, LibreOffice).</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>License check servers of programs are blocked</h3>
+<p><span class="label">What can happen:</span> This is a typical sign of a cracked program, and cracked software is a common source of viruses.</p>
+<p><span class="label">What to do:</span> Remove these entries from the hosts file, uninstall the cracked program or buy a license.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Unofficial (cracked) builds of programs installed: 6</h3>
+<p><span class="label">What can happen:</span> Cracked builds come from unverified sites and often contain viruses or miners.</p>
+<p><span class="label">What to do:</span> Uninstall them or replace them with official versions: AIDA64 Business v7.50, Embarcadero RAD Studio 10.4, Hetman Partition Recovery v4.1, STDUtility, TechPowerUp GPU-Z, and 1 more.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Windows updates do not install by themselves</h3>
+<p><span class="label">What can happen:</span> The system only reports updates; they are easy to forget, and protection falls behind.</p>
+<p><span class="label">What to do:</span> Remove the restriction so that updates install automatically.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Windows updates waiting to be installed: 1</h3>
+<p><span class="label">What can happen:</span> Until the updates are installed, the system is vulnerable.</p>
+<p><span class="label">What to do:</span> Install the updates in “Windows Update” and restart the computer.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Remote Desktop is turned on</h3>
+<p><span class="label">What can happen:</span> An attacker may try to guess the password and take control of the computer.</p>
+<p><span class="label">What to do:</span> Turn it off if you do not use remote access; otherwise use a strong password and allow access only through a VPN.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Firebird database is reachable from the network</h3>
+<p><span class="label">What can happen:</span> The firewall probably blocks connections now, but one changed rule would open the database to the whole network.</p>
+<p><span class="label">What to do:</span> Set up the database to accept connections only from this computer, or limit access with a firewall rule.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Remote access program AnyDesk runs all the time</h3>
+<p><span class="label">What can happen:</span> If the access password is weak or scammers learn it, they can take control of the computer.</p>
+<p><span class="label">What to do:</span> Turn off its automatic start or uninstall it if permanent access is not needed; set a strong password.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Secure Boot is turned off</h3>
+<p><span class="label">What can happen:</span> Malware can start even before Windows and the antivirus.</p>
+<p><span class="label">What to do:</span> Turn on Secure Boot in the UEFI (BIOS) settings.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>The system drive is not encrypted</h3>
+<p><span class="label">What can happen:</span> If the laptop or drive is stolen, all files can be read.</p>
+<p><span class="label">What to do:</span> Turn on drive encryption (BitLocker or “Device encryption”) and save the recovery key.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Suspicious tasks in Task Scheduler: 2</h3>
+<p><span class="label">What can happen:</span> Tasks that run scripts bypassing protection, or unsigned programs, may belong to malware.</p>
+<p><span class="label">What to do:</span> Review these tasks and delete the ones that do not belong to programs you know.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Warning</span>Unsigned programs start automatically: 1</h3>
+<p><span class="label">What can happen:</span> The authenticity of such programs cannot be checked; viruses often pose as them.</p>
+<p><span class="label">What to do:</span> Check these programs (for example, on virustotal.com) and remove the ones you do not need from startup.</p>
+</article>
+<p class="muted">Step-by-step “How to fix” instructions are in the detailed report.</p>
+<h2>Looks fine</h2>
+<ul class="ok">
+<li>Windows is activated legally</li>
+<li>Antivirus ESET Security is working, signatures are up to date</li>
+<li>Firewall ESET Брандмауер is working</li>
+<li>The outdated SMB1 protocol is off</li>
+<li>Memory protection (Memory integrity) is on</li>
+</ul>
+<footer>
+<p class="note">Made with WinAudit 0.1.0. The report does not guarantee the absence of malware.</p>
+</footer>
+</main>
+</body>
+</html>
