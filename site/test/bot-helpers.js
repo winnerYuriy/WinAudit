@@ -18,12 +18,12 @@ export function makeBot({ now = PROMO, cfg = config, fail = [] } = {}) {
   const tg = makeTg({ fail });
   let updateId = 1;
   const deps = { store, tg, now, config: cfg };
-  const user = (id) => ({ id, is_bot: false, first_name: 'Іван', username: id === ADMIN ? 'owner' : 'ivan' });
-  const message = (from, extra) => ({ update_id: updateId++, message: { message_id: updateId, from: user(from), chat: { id: from, type: 'private' }, date: 0, ...extra } });
+  const user = (id, opts = {}) => ({ id, is_bot: false, first_name: 'Іван', username: id === ADMIN ? 'owner' : 'ivan', ...opts });
+  const message = (from, extra, opts) => ({ update_id: updateId++, message: { message_id: updateId, from: user(from, opts), chat: { id: from, type: 'private' }, date: 0, ...extra } });
   return {
     store, tg, deps,
-    say: (from, text) => handleUpdate(message(from, { text }), deps),
-    sendRaw: (from, extra) => handleUpdate(message(from, extra), deps),
+    say: (from, text, opts) => handleUpdate(message(from, { text }, opts), deps),
+    sendRaw: (from, extra, opts) => handleUpdate(message(from, extra, opts), deps),
     update: (u) => handleUpdate(u, deps),
     click: (from, data, messageId = 50) => handleUpdate({ update_id: updateId++, callback_query: { id: 'cb' + updateId, from: user(from), data, message: { message_id: messageId, chat: { id: from, type: 'private' } } } }, deps),
     setNow: (d) => { deps.now = d; },

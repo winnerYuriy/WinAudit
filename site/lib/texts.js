@@ -171,6 +171,3 @@ export const orderButtons = (id) => ({
     [{ text: 'Написати клієнту', callback_data: `msg:${id}` }],
   ],
 });
-
-/** Until the bot picks texts by language: Ukrainian client texts plus the owner's. */
-export const t = { ...uk, ...owner };
