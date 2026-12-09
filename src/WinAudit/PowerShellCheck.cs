@@ -14,18 +14,20 @@ namespace WinAudit
     internal sealed class PowerShellCheck : ICheck
     {
         private readonly SectionInfo _info;
+        private readonly string _lang;
         private readonly TimeSpan _timeout;
 
         public PowerShellCheck(SectionInfo info, ScanOptions options)
         {
             _info = info;
+            _lang = options.Language;
             if (info.Id == "updates" && options.SearchPendingUpdates) _timeout = TimeSpan.FromSeconds(300);
             else if (info.Id == "autostart") _timeout = TimeSpan.FromSeconds(120);
             else _timeout = TimeSpan.FromSeconds(60);
         }
 
         public string Id { get { return _info.Id; } }
-        public string Title { get { return _info.Title; } }
+        public string Title { get { return _info.TitleIn(_lang); } }
         public TimeSpan Timeout { get { return _timeout; } }
 
         public static string LoadScript(string name)

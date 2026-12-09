@@ -7,7 +7,7 @@ namespace WinAudit.Core.Rules
 {
     internal sealed class UpdatesRules : IRule
     {
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "updates");
             if (d == null) yield break;
@@ -18,15 +18,9 @@ namespace WinAudit.Core.Rules
 
             if (disabled)
                 yield return R.F("upd.disabled", Severity.Critical,
-                    "Автоматичні оновлення Windows вимкнені",
-                    "Без оновлень у системі лишаються відомі діри, якими користуються віруси.",
-                    "Увімкнути службу оновлень і автоматичне встановлення оновлень.",
                     "AUOptions=" + (au.HasValue ? au.ToString() : "<not set>") + ", wuauserv start=" + startType);
             if (notify)
                 yield return R.F("upd.notifyOnly", Severity.Warning,
-                    "Оновлення Windows не встановлюються самі",
-                    "Система лише повідомляє про оновлення; про них легко забути, і захист відстає.",
-                    "Прибрати обмеження, щоб оновлення встановлювалися автоматично.",
                     "Policy AUOptions=2 (notify before download).");
 
             var last = Facts.Str(d, "lastSecurityUpdate");
@@ -35,10 +29,7 @@ namespace WinAudit.Core.Rules
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out lastDate);
             bool stale = !known || (now.Date - lastDate.Date).TotalDays > 60;
             if (stale)
-                yield return R.F("upd.stale", Severity.Warning,
-                    known ? "Оновлення безпеки не встановлювалися понад 2 місяці" : "Не вдалося знайти встановлених оновлень безпеки",
-                    "Без свіжих оновлень у системі лишаються відомі діри.",
-                    "Відкрити «Windows Update» і встановити всі оновлення; якщо виникає помилка — з'ясувати причину.",
+                yield return R.FK("upd.stale", known ? "upd.stale" : "upd.stale.unknown", Severity.Warning,
                     known ? "Last security update installed " + last + " (" + (int)(now.Date - lastDate.Date).TotalDays + " days ago)." : "No security update date found.");
 
             var pendingNode = Facts.Get(d, "pending") as List<object>;
@@ -47,21 +38,15 @@ namespace WinAudit.Core.Rules
                 var nonDrivers = pendingNode.OfType<string>().Where(p => !IsDriver(p)).ToList();
                 if (nonDrivers.Count > 0)
                     yield return R.F("upd.pending", Severity.Warning,
-                        "Є невстановлені оновлення Windows: " + nonDrivers.Count,
-                        "Поки оновлення не встановлені, система вразлива.",
-                        "Встановити оновлення через «Windows Update» і перезавантажити комп'ютер.",
-                        "Pending (non-driver): " + string.Join("; ", nonDrivers), nonDrivers.Cast<object>());
+                        "Pending (non-driver): " + string.Join("; ", nonDrivers), nonDrivers.Cast<object>(), nonDrivers.Count);
             }
 
             if (Facts.Bool(d, "isWindows10") == true)
                 yield return R.F("upd.win10", Severity.Warning,
-                    "Windows 10 більше не отримує безкоштовних оновлень безпеки",
-                    "Підтримка Windows 10 закінчилася 14.10.2025; нові діри в системі вже не виправляються.",
-                    "Перейти на Windows 11 або підключити платну програму розширених оновлень (ESU).",
                     Facts.Str(d, "osCaption") + " " + Facts.Str(d, "displayVersion") + " build " + Facts.Str(d, "build"));
 
             if (!disabled && !notify && !stale)
-                yield return R.Ok("upd.ok", "Оновлення Windows встановлюються", "Last security update " + last + ", AUOptions not restrictive.");
+                yield return R.Ok("upd.ok", "Last security update " + last + ", AUOptions not restrictive.");
         }
 
         /// <summary>Driver updates look like "Vendor - Class - date - version".</summary>

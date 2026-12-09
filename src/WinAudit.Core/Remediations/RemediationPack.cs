@@ -5,7 +5,8 @@ using System.Text;
 
 namespace WinAudit.Core
 {
-    /// <summary>"How to fix" guides by finding id, stored encrypted with the content key (SecretBox of UTF-8 JSON).</summary>
+    /// <summary>"How to fix" guides by language and finding id (keys "uk/&lt;id&gt;", "en/&lt;id&gt;"),
+    /// stored encrypted with the content key (SecretBox of UTF-8 JSON).</summary>
     public sealed class RemediationPack
     {
         public static readonly RemediationPack Empty = new RemediationPack(new Dictionary<string, string>());
@@ -16,15 +17,18 @@ namespace WinAudit.Core
 
         public int Count { get { return _guides.Count; } }
 
-        public string Get(string findingId)
+        public static string Key(string lang, string findingId) { return lang + "/" + findingId; }
+
+        /// <summary>The guide in that language, or null: a report never shows a guide in the other language.</summary>
+        public string Get(string lang, string findingId)
         {
             string g;
-            return findingId != null && _guides.TryGetValue(findingId, out g) ? g : null;
+            return findingId != null && _guides.TryGetValue(Key(lang, findingId), out g) ? g : null;
         }
 
-        public static byte[] Build(IDictionary<string, string> guidesById, byte[] contentKey)
+        public static byte[] Build(IDictionary<string, string> guidesByKey, byte[] contentKey)
         {
-            var obj = guidesById.ToDictionary(kv => kv.Key, kv => (object)kv.Value);
+            var obj = guidesByKey.ToDictionary(kv => kv.Key, kv => (object)kv.Value);
             return SecretBox.Encrypt(contentKey, Encoding.UTF8.GetBytes(Json.Serialize(obj)));
         }
 

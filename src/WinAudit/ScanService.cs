@@ -31,7 +31,7 @@ namespace WinAudit
             o.Language = lang;
             var checks = SectionCatalog.All.Where(s => o.Sections.Contains(s.Id)).Select(s => (ICheck)new PowerShellCheck(s, o)).ToList();
             var scan = ScanOrchestrator.Run(checks, o, Environment.MachineName, AppInfo.Version, p, ct);
-            var findings = RulesEngine.Evaluate(scan, DateTime.Now);
+            var findings = RulesEngine.Evaluate(scan, DateTime.Now, lang);
             var settings = SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir);
             var license = LicenseService.Current;
             bool pro = license.IsPro;

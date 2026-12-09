@@ -138,13 +138,20 @@ public static class Commands
             output.WriteLine("Ключ вмісту не задано — пакет інструкцій не створено.");
             return 0;
         }
-        var guides = Directory.GetFiles(src, "*.md")
-            .Where(f => !string.Equals(Path.GetFileName(f), "README.md", StringComparison.OrdinalIgnoreCase))
-            .ToDictionary(f => Path.GetFileNameWithoutExtension(f), f => File.ReadAllText(f));
+        // remediations/uk/*.md and remediations/en/*.md; a language without a folder is simply absent.
+        var guides = new Dictionary<string, string>(StringComparer.Ordinal);
+        var counts = new List<string>();
+        foreach (var lang in new[] { "uk", "en" })
+        {
+            var dirOf = Path.Combine(src, lang);
+            var files = Directory.Exists(dirOf) ? Directory.GetFiles(dirOf, "*.md") : new string[0];
+            foreach (var f in files) guides[RemediationPack.Key(lang, Path.GetFileNameWithoutExtension(f))] = File.ReadAllText(f);
+            counts.Add(lang + ": " + files.Length);
+        }
         var dir = Path.GetDirectoryName(Path.GetFullPath(outFile));
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
         File.WriteAllBytes(outFile, RemediationPack.Build(guides, key));
-        output.WriteLine("Пакет інструкцій: " + guides.Count + " шт. → " + outFile);
+        output.WriteLine("Пакет інструкцій: " + string.Join(", ", counts) + " → " + outFile);
         return 0;
     }
 

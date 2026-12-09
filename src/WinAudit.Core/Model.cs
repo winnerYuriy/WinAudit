@@ -44,6 +44,9 @@ namespace WinAudit.Core
         public Severity Severity;
         public ClientText Client = new ClientText();
         public TechInfo Tech = new TechInfo();
+        /// <summary>Catalog key of the texts: &lt;key&gt;.title, .risk, .action (not written to data.json).</summary>
+        public string TextKey;
+        public object[] TextArgs;
 
         public void Write(JsonWriter w)
         {
@@ -67,8 +70,8 @@ namespace WinAudit.Core
         public Dictionary<string, object> Data = new Dictionary<string, object>(StringComparer.Ordinal);
         public List<Finding> Findings = new List<Finding>();
 
-        /// <summary>Builds a result from the JSON line a check emits: {"section":"id","data":{...}}.</summary>
-        public static SectionResult FromCheckOutput(string json, string title, long durationMs)
+        /// <summary>Builds a result from the JSON line a check emits: {"section":"id","data":{...}}; errors are in the language.</summary>
+        public static SectionResult FromCheckOutput(string json, string title, long durationMs, string lang = "uk")
         {
             object parsed;
             try
@@ -77,13 +80,13 @@ namespace WinAudit.Core
             }
             catch (FormatException ex)
             {
-                return Failed(null, title, "Некоректний JSON від перевірки: " + ex.Message, durationMs);
+                return Failed(null, title, Texts.Get(lang, "check.badjson", ex.Message), durationMs);
             }
             var root = parsed as Dictionary<string, object>;
             var section = Facts.Str(root, "section");
             var data = Facts.Obj(root, "data");
             if (root == null || data == null)
-                return Failed(section, title, "Некоректний JSON від перевірки: немає об'єкта data", durationMs);
+                return Failed(section, title, Texts.Get(lang, "check.nodataobject"), durationMs);
             return new SectionResult { Section = section, Title = title, Ok = true, DurationMs = durationMs, Data = data };
         }
 

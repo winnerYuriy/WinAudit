@@ -3,10 +3,11 @@ using System.Collections.Generic;
 
 namespace WinAudit.Core.Rules
 {
-    /// <summary>A rule turns the facts of one or more sections into 0..n findings.</summary>
+    /// <summary>A rule turns the facts of one or more sections into 0..n findings. Client texts are catalog keys filled
+    /// in by RulesEngine; lang is for evidence that is itself text (policy explanations).</summary>
     public interface IRule
     {
-        IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now);
+        IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang);
     }
 
     /// <summary>Helpers shared by rule classes.</summary>
@@ -19,7 +20,32 @@ namespace WinAudit.Core.Rules
             return s != null && s.Ok ? s.Data : null;
         }
 
-        public static Finding F(string id, Severity sev, string title, string risk, string action, string detail, IEnumerable<object> evidence = null)
+        /// <summary>A finding whose texts are the catalog keys &lt;id&gt;.title, .risk, .action with args for {0}, {1}…</summary>
+        public static Finding F(string id, Severity sev, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            return FK(id, id, sev, detail, evidence, args);
+        }
+
+        /// <summary>Like F, for an id with several texts depending on the facts: textKey names the variant.</summary>
+        public static Finding FK(string id, string textKey, Severity sev, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            var f = New(id, sev, detail, evidence);
+            f.TextKey = textKey;
+            f.TextArgs = args ?? new object[0];
+            return f;
+        }
+
+        public static Finding Ok(string id, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            return FK(id, id, Severity.Ok, detail, evidence, args);
+        }
+
+        public static Finding OkK(string id, string textKey, string detail, IEnumerable<object> evidence = null, params object[] args)
+        {
+            return FK(id, textKey, Severity.Ok, detail, evidence, args);
+        }
+
+        private static Finding New(string id, Severity sev, string detail, IEnumerable<object> evidence)
         {
             var section = id.Split('.')[0];
             return new Finding
@@ -27,14 +53,9 @@ namespace WinAudit.Core.Rules
                 Id = id,
                 Section = SectionFor(section),
                 Severity = sev,
-                Client = new ClientText { Title = title, Risk = risk, Action = action },
+                Client = new ClientText(),
                 Tech = new TechInfo { Detail = detail, Evidence = evidence != null ? new List<object>(evidence) : new List<object>() }
             };
-        }
-
-        public static Finding Ok(string id, string title, string detail, IEnumerable<object> evidence = null)
-        {
-            return F(id, Severity.Ok, title, null, null, detail, evidence);
         }
 
         /// <summary>Maps the id prefix to the catalog section id.</summary>
@@ -62,23 +83,22 @@ namespace WinAudit.Core.Rules
             return s != null && s.IndexOf(sub, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        /// <summary>"Office 16, Office16ProPlusVL_KMS_Client edition" → "Office 16".</summary>
-        public static string FriendlyProduct(string name)
+        /// <summary>"Office 16, Office16ProPlusVL_KMS_Client edition" → "Office 16"; no name → "Microsoft product" in the report language.</summary>
+        public static object FriendlyProduct(string name)
         {
-            if (string.IsNullOrEmpty(name)) return "Продукт Microsoft";
+            if (string.IsNullOrEmpty(name)) return new TextRef("common.msProduct");
             var n = name;
             var comma = n.IndexOf(',');
             if (comma > 0) n = n.Substring(0, comma);
             return n.Replace("(R)", "").Trim();
         }
 
-        public static string Join(IEnumerable<string> items, int max = 5)
+        /// <summary>"a, b, c" or, past max items, "a, b, c, d, e and 2 more" in the report language.</summary>
+        public static object Join(IEnumerable<string> items, int max = 5)
         {
             var list = new List<string>(items);
-            var shown = list.Count > max ? list.GetRange(0, max) : list;
-            var s = string.Join(", ", shown);
-            if (list.Count > max) s += " та ще " + (list.Count - max);
-            return s;
+            if (list.Count <= max) return string.Join(", ", list);
+            return new TextRef("common.list", string.Join(", ", list.GetRange(0, max)), list.Count - max);
         }
     }
 }

@@ -107,14 +107,33 @@ public class LicenseToolTests : IDisposable
     {
         Keygen();
         var src = Path.Combine(_root, "guides");
-        Directory.CreateDirectory(src);
-        File.WriteAllText(Path.Combine(src, "net.smb1.md"), "## Що це означає\nТекст");
+        Directory.CreateDirectory(Path.Combine(src, "uk"));
+        Directory.CreateDirectory(Path.Combine(src, "en"));
+        File.WriteAllText(Path.Combine(src, "uk", "net.smb1.md"), "## Що це означає\nТекст");
+        File.WriteAllText(Path.Combine(src, "en", "net.smb1.md"), "## What this means\nText");
         File.WriteAllText(Path.Combine(src, "README.md"), "шаблон");
         var outFile = Path.Combine(_root, "remediations.bin");
-        Assert.Equal(0, Run(out _, null, "pack", "--src", src, "--out", outFile, "--keys", Keys));
+        Assert.Equal(0, Run(out var o, null, "pack", "--src", src, "--out", outFile, "--keys", Keys));
+        var pack = RemediationPack.Open(File.ReadAllBytes(outFile), Convert.FromBase64String(File.ReadAllText(Path.Combine(Keys, "content.key")).Trim()));
+        Assert.Equal(2, pack.Count);
+        Assert.Contains("Текст", pack.Get("uk", "net.smb1"));
+        Assert.Contains("Text", pack.Get("en", "net.smb1"));
+        Assert.Contains("uk: 1, en: 1", o);
+    }
+
+    [Fact]
+    public void Pack_WithoutEnglish_PacksUkrainianOnly()
+    {
+        Keygen();
+        var src = Path.Combine(_root, "guides");
+        Directory.CreateDirectory(Path.Combine(src, "uk"));
+        File.WriteAllText(Path.Combine(src, "uk", "net.smb1.md"), "## Що це означає\nТекст");
+        var outFile = Path.Combine(_root, "remediations.bin");
+        Assert.Equal(0, Run(out var o, null, "pack", "--src", src, "--out", outFile, "--keys", Keys));
         var pack = RemediationPack.Open(File.ReadAllBytes(outFile), Convert.FromBase64String(File.ReadAllText(Path.Combine(Keys, "content.key")).Trim()));
         Assert.Equal(1, pack.Count);
-        Assert.Contains("Текст", pack.Get("net.smb1"));
+        Assert.Null(pack.Get("en", "net.smb1"));
+        Assert.Contains("uk: 1, en: 0", o);
     }
 
     [Fact]
