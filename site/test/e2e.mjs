@@ -7,6 +7,9 @@ import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { REF_CODE } from './fixtures.js';
+import { formatMachineCode } from '../lib/validate.js';
+
+const REF_CODE2 = await formatMachineCode(Uint8Array.from({ length: 24 }, (_, i) => 100 + i));
 
 const SITE = new URL('..', import.meta.url).pathname;
 process.env.WRANGLER_SEND_METRICS = 'false';
@@ -78,6 +81,23 @@ try {
   assert.match(stats, /видані: 1/);
 
   assert.equal((await fetch(base + '/')).headers.get('content-type')?.includes('text/html'), true, 'site still served');
+
+  // English: a $25 order from a second client, then the owner writes to them through the bot.
+  const EN_CLIENT = 4343;
+  for (const text of ['/start en', 'John Smith', REF_CODE2]) assert.equal((await post(msg(EN_CLIENT, { text }))).status, 200);
+  const enCard = calls.filter((c) => c.method === 'sendMessage' && c.body.chat_id === ADMIN).at(-1);
+  assert.ok(enCard.body.text.includes('$25') && enCard.body.text.includes(REF_CODE2), 'owner got the English card');
+  assert.ok(calls.some((c) => c.body.chat_id === EN_CLIENT && /order #2 is accepted/.test(c.body.text ?? '')), 'English client got order #2');
+  await post({ update_id: id++, callback_query: { id: 'cb2', from: { id: ADMIN }, data: 'msg:2', message: { message_id: 8, chat: { id: ADMIN, type: 'private' } } } });
+  await post(msg(ADMIN, { text: 'Payment details: …' }));
+  assert.ok(calls.some((c) => c.method === 'sendMessage' && c.body.chat_id === EN_CLIENT && c.body.text === 'Message from the seller about order #2:'), 'seller header reached the client');
+  const relayed = calls.find((c) => c.method === 'copyMessage' && c.body.chat_id === EN_CLIENT);
+  assert.equal(relayed?.body.from_chat_id, ADMIN, 'owner message copied to the client');
+
+  const en = await fetch(base + '/en/');
+  assert.equal(en.status, 200);
+  assert.match(await en.text(), /<html lang="en">/);
+  assert.equal((await fetch(base + '/site.css')).status, 200);
   ok = true;
   console.log('e2e OK:', calls.length, 'Telegram calls');
 } catch (e) {
