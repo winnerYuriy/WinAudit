@@ -12,6 +12,8 @@ public class RuleTextsTests
 {
     static readonly Regex Cyrillic = new Regex("[Ѐ-ӿ]");
 
+    static readonly Regex FindingIdLiteral = new Regex(@"""((?:lic|prot|upd|fw|net|acc|sys|auto|sw|br)\.[a-zA-Z0-9.]+)""");
+
     static string RulesDir()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -30,6 +32,8 @@ public class RuleTextsTests
             var src = File.ReadAllText(file);
             foreach (Match m in byId.Matches(src)) yield return m.Groups[1].Value;
             foreach (Match m in byKey.Matches(src)) yield return m.Groups[1].Value;
+            // Variant keys picked by a condition (known ? "upd.stale" : "upd.stale.unknown"): any literal shaped like a finding id.
+            foreach (Match m in FindingIdLiteral.Matches(src)) yield return m.Groups[1].Value;
         }
     }
 

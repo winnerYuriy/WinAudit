@@ -58,11 +58,6 @@ namespace WinAudit.Core.Rules
             };
         }
 
-        public static Finding OkText(string id, string title, string detail, IEnumerable<object> evidence = null)
-        {
-            return FText(id, Severity.Ok, title, null, null, detail, evidence);
-        }
-
         /// <summary>Maps the id prefix to the catalog section id.</summary>
         private static string SectionFor(string prefix)
         {
@@ -92,12 +87,6 @@ namespace WinAudit.Core.Rules
         public static object FriendlyProduct(string name)
         {
             if (string.IsNullOrEmpty(name)) return new TextRef("common.msProduct");
-            return FriendlyProductText(name);
-        }
-
-        public static string FriendlyProductText(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return "Продукт Microsoft";
             var n = name;
             var comma = n.IndexOf(',');
             if (comma > 0) n = n.Substring(0, comma);
@@ -110,15 +99,6 @@ namespace WinAudit.Core.Rules
             var list = new List<string>(items);
             if (list.Count <= max) return string.Join(", ", list);
             return new TextRef("common.list", string.Join(", ", list.GetRange(0, max)), list.Count - max);
-        }
-
-        public static string JoinText(IEnumerable<string> items, int max = 5)
-        {
-            var list = new List<string>(items);
-            var shown = list.Count > max ? list.GetRange(0, max) : list;
-            var s = string.Join(", ", shown);
-            if (list.Count > max) s += " та ще " + (list.Count - max);
-            return s;
         }
     }
 }

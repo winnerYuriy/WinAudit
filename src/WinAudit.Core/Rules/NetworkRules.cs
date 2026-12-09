@@ -44,29 +44,21 @@ namespace WinAudit.Core.Rules
             {
                 var rdp = Facts.Obj(d, "rdp");
                 if (Facts.Bool(d, "rdp.nla") == true)
-                    yield return R.FText("net.rdp.enabled", Severity.Warning,
-                        "Увімкнено віддалений робочий стіл",
-                        "Зловмисник може намагатися підібрати пароль і керувати комп'ютером.",
-                        "Вимкнути, якщо віддаленим доступом не користуєтеся; інакше — надійний пароль і доступ лише через VPN.",
+                    yield return R.F("net.rdp.enabled", Severity.Warning,
                         "fDenyTSConnections=0, NLA=1, port " + Facts.Int(d, "rdp.port"), new object[] { rdp });
                 else
-                    yield return R.FText("net.rdp.noNla", Severity.Critical,
-                        "Віддалений робочий стіл увімкнений без додаткового захисту",
-                        "Без перевірки на рівні мережі комп'ютер вразливий до атак ще до введення пароля.",
-                        "Вимкнути віддалений робочий стіл або увімкнути перевірку автентичності на рівні мережі (NLA).",
+                    yield return R.F("net.rdp.noNla", Severity.Critical,
                         "fDenyTSConnections=0, NLA=0, port " + Facts.Int(d, "rdp.port"), new object[] { rdp });
             }
 
             // SMB1
             var smb1 = Facts.Obj(d, "smb1");
             if (Facts.Bool(d, "smb1.server") == true || string.Equals(Facts.Str(d, "smb1.feature"), "Enabled", StringComparison.OrdinalIgnoreCase))
-                yield return R.FText("net.smb1", Severity.Critical,
-                    "Увімкнено застарілий протокол спільного доступу SMB1",
-                    "Через SMB1 поширювалися віруси-вимагачі (наприклад, WannaCry).",
-                    "Вимкнути компонент «Підтримка спільного доступу до файлів SMB 1.0».",
+                yield return R.F("net.smb1", Severity.Critical,
                     "SMB1 server=" + Facts.Bool(d, "smb1.server") + ", feature=" + Facts.Str(d, "smb1.feature"), new object[] { smb1 });
             else
-                yield return R.OkText("net.smb1.ok", "Застарілий протокол SMB1 вимкнений", "SMB1 disabled.");
+                yield return R.Ok("net.smb1.ok",
+                    "SMB1 disabled.");
 
             // Databases listening on all interfaces
             var listeners = Facts.List(d, "listeners")
@@ -82,69 +74,42 @@ namespace WinAudit.Core.Rules
                 bool reachable = fw == null || matching.Any(r => !LocalOnly(Facts.Str(r, "remote")));
                 bool localOnly = !reachable && matching.Count > 0;
                 var ports = string.Join(", ", hits.Select(l => Facts.Int(l, "port")).Distinct());
-                yield return R.FText("net.db.exposed", reachable ? Severity.Critical : Severity.Warning,
-                    "База даних " + db.Name + " доступна з мережі",
-                    reachable
-                        ? "Брандмауер пропускає підключення до бази даних ззовні; її можуть зламати й викрасти або зашифрувати дані."
-                        : localOnly
-                            ? "Брандмауер пускає до бази лише комп'ютери локальної мережі. Якщо базою користуються інші ПК офісу, це прийнятно, але заражений комп'ютер у мережі все одно зможе до неї звернутися."
-                            : "Зараз брандмауер, ймовірно, блокує підключення, але одне змінене правило відкриє базу даних для всієї мережі.",
-                    localOnly
-                        ? "Якщо базою користується лише цей комп'ютер, налаштувати її приймати підключення тільки з нього; інакше — надійний пароль бази й оновлення на всіх ПК мережі."
-                        : "Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп'ютера, або обмежити доступ правилом брандмауера.",
+                var textKey = reachable ? "net.db.exposed" : localOnly ? "net.db.exposed.local" : "net.db.exposed.blocked";
+                yield return R.FK("net.db.exposed", textKey, reachable ? Severity.Critical : Severity.Warning,
                     db.Name + " listens on all interfaces (port " + ports + ")" + (fw == null ? "; firewall section not available"
                         : reachable ? "; an inbound allow rule matches" : localOnly ? "; inbound allow rules match, limited to the local network" : "; no matching inbound allow rule"),
-                    hits);
+                    hits, db.Name);
             }
 
             // Remote access tools
             foreach (var t in Facts.List(d, "remoteTools").Where(t => Facts.Bool(t, "service") == true && Facts.Bool(t, "autoStart") == true))
-                yield return R.FText("net.remoteTool", Severity.Warning,
-                    "Програма віддаленого доступу " + Facts.Str(t, "name") + " працює постійно",
-                    "Якщо пароль доступу слабкий або його дізнаються шахраї, вони зможуть керувати комп'ютером.",
-                    "Вимкнути автозапуск або видалити програму, якщо постійний доступ не потрібен; встановити надійний пароль.",
-                    Facts.Str(t, "name") + ": service installed, start=Auto", new[] { t });
+                yield return R.F("net.remoteTool", Severity.Warning,
+                    Facts.Str(t, "name") + ": service installed, start=Auto", new[] { t }, Facts.Str(t, "name"));
 
             // VPN clients (informational)
             var procs = Facts.List(d, "listeners").Concat(Facts.List(d, "connections")).Select(x => Facts.Str(x, "process") ?? "").ToList();
             var vpns = Vpns.Where(v => procs.Any(p => p.StartsWith(v.Key, StringComparison.OrdinalIgnoreCase))).Select(v => v.Value).Distinct().ToList();
             if (vpns.Count > 0)
-                yield return R.FText("net.vpn", Severity.Info,
-                    "Встановлено VPN-клієнт: " + string.Join(", ", vpns),
-                    "VPN з'єднує комп'ютер з іншою мережею; учасники цієї мережі можуть бачити його як сусіда в локальній мережі.",
-                    "Переконатися, що VPN потрібен і в мережі лише довірені учасники.",
-                    "VPN processes: " + string.Join(", ", vpns));
+                yield return R.F("net.vpn", Severity.Info,
+                    "VPN processes: " + string.Join(", ", vpns), null, string.Join(", ", vpns));
 
             // Shares open to Everyone (excluding administrative X$ shares)
             var open = Facts.List(d, "shares").Where(s => Facts.Bool(s, "everyone") == true && !(Facts.Str(s, "name") ?? "").EndsWith("$", StringComparison.Ordinal)).ToList();
             if (open.Count > 0)
-                yield return R.FText("net.share.everyone", Severity.Warning,
-                    "Спільні папки доступні всім користувачам мережі",
-                    "Будь-хто в мережі (наприклад, у кафе чи готелі) може переглядати або змінювати ці файли.",
-                    "Обмежити доступ до спільних папок конкретними користувачами або прибрати спільний доступ.",
+                yield return R.F("net.share.everyone", Severity.Warning,
                     "Shares granting Everyone: " + string.Join(", ", open.Select(s => Facts.Str(s, "name"))), open);
 
             if (Facts.Bool(d, "proxy.enabled") == true || !string.IsNullOrEmpty(Facts.Str(d, "proxy.pac")))
-                yield return R.FText("net.proxy", Severity.Info,
-                    "Інтернет іде через проксі-сервер",
-                    "Проксі бачить увесь трафік; якщо його не налаштовували ви — це може бути шпигунська програма.",
-                    "Перевірити, хто і навіщо налаштував проксі.",
-                    "ProxyEnable=" + Facts.Bool(d, "proxy.enabled") + ", server=" + Facts.Str(d, "proxy.server") + ", pac=" + Facts.Str(d, "proxy.pac"),
-                    new object[] { Facts.Obj(d, "proxy") });
+                yield return R.F("net.proxy", Severity.Info,
+                    "ProxyEnable=" + Facts.Bool(d, "proxy.enabled") + ", server=" + Facts.Str(d, "proxy.server") + ", pac=" + Facts.Str(d, "proxy.pac"), new object[] { Facts.Obj(d, "proxy") });
 
             if (Facts.Bool(d, "llmnrDisabled") != true)
-                yield return R.FText("net.llmnr", Severity.Info,
-                    "Увімкнено застарілий спосіб пошуку комп'ютерів у мережі",
-                    "У чужих мережах його використовують для перехоплення паролів.",
-                    "Вимкнути LLMNR через групову політику.",
+                yield return R.F("net.llmnr", Severity.Info,
                     "LLMNR EnableMulticast not set to 0.");
 
             var nb = Facts.List(d, "netbios").Where(n => Facts.Int(n, "option") != 2).ToList();
             if (nb.Count > 0)
-                yield return R.FText("net.netbios", Severity.Info,
-                    "Увімкнено застарілий протокол NetBIOS",
-                    "Може використовуватися для перехоплення паролів у локальній мережі.",
-                    "Вимкнути NetBIOS у властивостях мережевого адаптера, якщо він не потрібен.",
+                yield return R.F("net.netbios", Severity.Info,
                     "NetBIOS not disabled on: " + string.Join(", ", nb.Select(n => Facts.Str(n, "adapter"))), nb);
         }
 
