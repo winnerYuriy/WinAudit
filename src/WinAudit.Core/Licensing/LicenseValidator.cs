@@ -10,15 +10,16 @@ namespace WinAudit.Core
     /// <summary>Checks a license file offline: signature, hardware (2 of 3), revocation, updates term.</summary>
     public static class LicenseValidator
     {
-        public static LicenseCheck Validate(string text, byte[][] currentHashes, DateTime buildDate, string publicKeyText, ICollection<string> revoked)
+        public static LicenseCheck Validate(string text, byte[][] currentHashes, DateTime buildDate, string publicKeyText, ICollection<string> revoked,
+                                            string lang = "uk")
         {
             if (string.IsNullOrWhiteSpace(publicKeyText))
-                return Fail(LicenseStatus.NotConfigured, "Ліцензування в цій версії ще не налаштовано.");
+                return Fail(LicenseStatus.NotConfigured, Texts.Get(lang, "license.notconfigured"));
 
             byte[] json, signature;
             LicenseData data;
             if (!TryRead(text, out json, out signature) || (data = ParseData(json)) == null)
-                return Fail(LicenseStatus.Malformed, "Файл пошкоджений або це не ліцензія WinAudit.");
+                return Fail(LicenseStatus.Malformed, Texts.Get(lang, "license.malformed"));
 
             bool signed;
             try
@@ -26,10 +27,10 @@ namespace WinAudit.Core
                 using (var ec = LicenseFormat.PublicKey(publicKeyText)) signed = ec.VerifyData(json, signature, HashAlgorithmName.SHA256);
             }
             catch (Exception ex) when (ex is CryptographicException || ex is FormatException) { signed = false; }
-            if (!signed) return Fail(LicenseStatus.BadSignature, "Ліцензія недійсна: файл змінено.");
+            if (!signed) return Fail(LicenseStatus.BadSignature, Texts.Get(lang, "license.badsignature"));
 
             if (revoked != null && revoked.Contains(data.Id))
-                return Fail(LicenseStatus.Revoked, "Ліцензію відкликано.", data);
+                return Fail(LicenseStatus.Revoked, Texts.Get(lang, "license.revoked"), data);
 
             var match = new bool[3];
             for (int i = 0; i < 3 && currentHashes != null && i < currentHashes.Length; i++)
@@ -44,15 +45,14 @@ namespace WinAudit.Core
                 catch (FormatException) { contentKey = null; }
                 if (contentKey != null) break;
             }
-            if (contentKey == null) return Fail(LicenseStatus.OtherMachine, "Ліцензія видана для іншого комп'ютера.", data);
+            if (contentKey == null) return Fail(LicenseStatus.OtherMachine, Texts.Get(lang, "license.othermachine"), data);
 
-            var until = data.UpdatesUntil.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+            var until = data.UpdatesUntil.ToString(lang == LanguageChoice.En ? "d MMM yyyy" : "dd.MM.yyyy", CultureInfo.InvariantCulture);
             if (buildDate.Date > data.UpdatesUntil.Date)
-                return Fail(LicenseStatus.UpdatesExpired, "Ця версія вийшла після закінчення оновлень (до " + until
-                    + "). Продовжіть оновлення або використовуйте версію, випущену до цієї дати.", data);
+                return Fail(LicenseStatus.UpdatesExpired, Texts.Get(lang, "license.updatesexpired", until), data);
 
             return new LicenseCheck { Status = LicenseStatus.Valid, Data = data, ContentKey = contentKey,
-                                      Message = ProductInfo.ProName + ", ліцензія безстрокова\nВласник: " + data.Name + "\nБезкоштовні оновлення до " + until };
+                                      Message = Texts.Get(lang, "license.valid", ProductInfo.ProName, data.Name, until) };
         }
 
         private static LicenseCheck Fail(LicenseStatus s, string message, LicenseData data = null)

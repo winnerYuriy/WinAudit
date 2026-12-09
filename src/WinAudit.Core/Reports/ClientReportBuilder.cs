@@ -39,7 +39,7 @@ namespace WinAudit.Core
                 else
                     sb.Append("<section class=\"pro\">\n<h3>").Append(Texts.Get(lang, "report.pro.title")).Append("</h3>\n<p>")
                       .Append(Texts.Get(lang, "report.pro.text", ProductInfo.ProName)).Append("</p>\n<p>")
-                      .Append(Html.Encode(ProductInfo.PurchaseContacts)).Append("</p>\n</section>\n");
+                      .Append(Html.Encode(ProductInfo.Contacts(lang))).Append("</p>\n</section>\n");
             }
 
             var ok = ordered.Where(f => f.Severity == Severity.Ok).ToList();
