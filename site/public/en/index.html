@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinAudit — security check for Windows 10 and 11</title>
+<meta name="description" content="WinAudit checks the firewall, antivirus, updates, Remote Desktop, exposed databases, activators and startup programs in Windows 10/11 and shows what to fix first. It changes nothing and sends nothing to the internet.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WinAudit — security check for Windows 10 and 11">
+<meta property="og:description" content="11 check sections, a clear report and step-by-step “How to fix” guides. One file, no installation, works offline.">
+<meta property="og:locale" content="en_US">
+<link rel="canonical" href="https://winaudit.pages.dev/en/">
+<link rel="alternate" hreflang="uk" href="https://winaudit.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://winaudit.pages.dev/en/">
+<link rel="alternate" hreflang="x-default" href="https://winaudit.pages.dev/en/">
+<meta property="og:url" content="https://winaudit.pages.dev/en/">
+<meta property="og:site_name" content="WinAudit">
+<meta property="og:image" content="https://winaudit.pages.dev/og-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WinAudit — security check for Windows 10 and 11: a sample report rated “Critical”">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0E0B">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WinAudit","operatingSystem":"Windows 10, Windows 11","applicationCategory":"SecurityApplication","inLanguage":"en","description":"Security check for Windows 10/11: firewall, antivirus, updates, network, licenses, startup.","offers":[{"@type":"Offer","name":"WinAudit Lite","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"WinAudit Pro","price":"25","priceCurrency":"USD"}]}
+</script>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top">&gt;_ winaudit</a>
+    <nav class="menu" aria-label="Page sections">
+      <a href="#checks">./checks</a>
+      <a href="#guides">./guides</a>
+      <a href="#pro">./pro</a>
+      <a href="#faq">./faq</a>
+    </nav>
+    <div class="top-actions">
+      <nav class="lang" aria-label="Site language"><a href="/" lang="uk" hreflang="uk" data-lang="uk">UA</a> / <span aria-current="page">EN</span></nav>
+      <a class="btn btn-outline" href="#download">download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="kicker">// security audit for Windows 10/11</p>
+      <h1>Find the holes in Windows before someone else does</h1>
+      <p>Firewall, Remote Desktop, exposed databases, pirated activators, suspicious tasks — WinAudit checks 11 sections and shows what to fix first.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#download">./WinAudit.exe</a>
+        <a class="btn btn-ghost" href="#pro">what is in pro</a>
+      </div>
+      <div class="tags">read-only · offline · one .exe · no installation</div>
+    </div>
+    <figure class="term" aria-label="Sample WinAudit summary report">
+      <div class="term-bar"><i></i><i></i><i></i><span>sample report</span></div>
+      <ul class="term-body">
+        <li class="score">$ rating:&nbsp;<b>CRITICAL</b></li>
+        <li><span class="sev sev-crit">CRIT</span><span>Remote Desktop is on without extra protection</span></li>
+        <li><span class="sev sev-crit">CRIT</span><span>Automatic Windows updates are turned off</span></li>
+        <li><span class="sev sev-warn">WARN</span><span>Firewall is turned off</span></li>
+        <li><span class="sev sev-warn">WARN</span><span>License check servers of programs are blocked</span></li>
+        <li><span class="sev sev-warn">WARN</span><span>Suspicious tasks in Task Scheduler</span></li>
+        <li class="term-next">→ open “How to fix” (Pro)</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<section id="checks">
+  <div class="wrap section-pad">
+    <h2>11 check sections</h2>
+    <p class="lead">“Quick check” takes the 8 main sections, “Select all” takes all 11. Every finding is marked critical, warning or info, and the overall rating is “Good”, “At risk” or “Critical”.</p>
+    <ul class="grid">
+      <li><div class="n">01</div><h3>License and activators</h3><p>Windows and Office activation, KMS, activators, RePack builds, blocked Microsoft servers.</p></li>
+      <li><div class="n">02</div><h3>Protection and antivirus</h3><p>Antivirus, fresh signatures, real-time protection, exclusions, detected threats, SmartScreen.</p></li>
+      <li><div class="n">03</div><h3>Windows updates</h3><p>Version support, the latest security update, the Windows Update service.</p></li>
+      <li><div class="n">04</div><h3>Firewall</h3><p>All network types, third-party firewalls, inbound rules.</p></li>
+      <li><div class="n">05</div><h3>Network and remote access</h3><p>Remote Desktop, SMB1, shared folders, databases on the network, DNS, proxy, remote access programs.</p></li>
+      <li><div class="n">06</div><h3>User accounts</h3><p>Administrators, UAC, automatic sign-in, minimum password length.</p></li>
+      <li><div class="n">07</div><h3>System protection</h3><p>Secure Boot, TPM, BitLocker, VBS/HVCI, LSA protection, autorun from USB drives.</p></li>
+      <li><div class="n">08</div><h3>Startup</h3><p>Unsigned programs and services, suspicious Task Scheduler tasks.</p></li>
+      <li><div class="n">09</div><h3>Programs</h3><p>Installed programs, Microsoft Office without security updates.</p></li>
+      <li><div class="n">10</div><h3>Browsers</h3><p>Chrome, Edge and Firefox extensions, their permissions, force-installed extensions.</p></li>
+      <li><div class="n">11</div><h3>Registry policies</h3><p>Protection and updates turned off by policy, blocked system tools, “optimizers”.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="guides">
+  <div class="wrap section-pad split">
+    <div>
+      <h2>Guides, not just a list of problems</h2>
+      <p>For every critical finding and warning, the Pro detailed report gives a guide in six parts:</p>
+      <ol class="parts">
+        <li>what this means;</li>
+        <li>what to do before you start;</li>
+        <li>steps in Windows;</li>
+        <li>PowerShell commands;</li>
+        <li>how to check the result;</li>
+        <li>what to do if something goes wrong.</li>
+      </ol>
+      <p>Commands copy with one button. None of them downloads anything from the internet.</p>
+    </div>
+    <div class="code">
+      <div class="code-head"><span>PowerShell commands</span><button class="copy" type="button" data-copy="fw-cmd">Copy</button></div>
+      <pre id="fw-cmd">Get-NetFirewallProfile -PolicyStore ActiveStore |
+  Select-Object Name, Enabled</pre>
+      <div class="h">## How to check</div>
+      <div class="t">All networks must show True. Run WinAudit again: the finding “Firewall is turned off” will be gone.</div>
+    </div>
+  </div>
+</section>
+
+<section id="pro">
+  <div class="wrap section-pad">
+    <h2>Lite / Pro</h2>
+    <p class="lead">Both versions run every check. Pro is for when the problems need fixing, not just finding.</p>
+    <div class="plans">
+      <div class="plan">
+        <div class="name">lite</div>
+        <div class="price">$0</div>
+        <p class="terms">free, no sign-up</p>
+        <ul>
+          <li>all 11 sections and the rating</li>
+          <li>a summary report in plain words</li>
+          <li>advice for every problem</li>
+        </ul>
+        <a class="btn btn-ghost" href="#download">download</a>
+      </div>
+      <div class="plan pro">
+        <div class="name">pro</div>
+        <div class="price" id="pro-price">$25</div>
+        <p class="terms">lifetime · 12 months of updates · 1 computer</p>
+        <ul>
+          <li>everything in Lite</li>
+          <li>a detailed report with technical details</li>
+          <li>45 “How to fix” guides</li>
+          <li>data.json with all collected data</li>
+          <li>the license is checked offline</li>
+        </ul>
+        <a class="btn btn-primary" href="#buy">how to get pro</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap section-pad">
+    <h2>How to get Pro</h2>
+    <p class="lead">The license is a file tied to your computer. Checking it does not need the internet.</p>
+    <ol class="steps">
+      <li><h3>Download WinAudit</h3><p>Run WinAudit.exe — it opens as the free Lite version.</p></li>
+      <li><h3>Copy the computer code</h3><p>“⚙ Settings” → “License” → the “Copy” button next to the WA1-… code.</p></li>
+      <li><h3>Send the code to the bot</h3><p>In the Telegram bot @WinAuditProBot: a name for the license and the code. The price is $25; the seller sends payment details in the chat.</p></li>
+      <li><h3>Load the license file</h3><p>Open the .key file from the bot with the “Load license file…” button. Keep a copy of it.</p></li>
+    </ol>
+    <div class="contact"><span>Orders are taken by the Telegram bot <a href="https://t.me/WinAuditProBot?start=en">@WinAuditProBot</a></span><a class="btn btn-primary" href="https://t.me/WinAuditProBot?start=en">order in telegram</a></div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap section-pad faq">
+    <h2>FAQ</h2>
+    <details><summary>Does the program change anything in the system?</summary><p>No. WinAudit only reads settings and writes report files. You make the fixes yourself, following the guides in the detailed report.</p></details>
+    <details><summary>Does it send data to the internet?</summary><p>No. The check and the license check work fully offline. Reports stay on your computer only, and the computer name in them can be hidden.</p></details>
+    <details><summary>Is it an antivirus?</summary><p>No. WinAudit does not look for viruses itself; it checks settings: whether your antivirus works, whether its signatures are fresh, whether there are signs of malware. The report does not guarantee there is none.</p></details>
+    <details><summary>What does it need to run?</summary><p>Windows 10 or 11 and administrator rights. Nothing to install: it is one file, and it can run from a USB drive.</p></details>
+    <details><summary>Windows says “Windows protected your PC”</summary><p>The file is not signed with a developer certificate, so SmartScreen warns on the first run. Click “More info” → “Run anyway”.</p></details>
+    <details><summary>Is the program in English?</summary><p>Yes. WinAudit speaks English or Ukrainian, following the Windows language; you can switch it in “⚙ Settings”. Reports and guides come in the same language.</p></details>
+    <details><summary>How is the Pro license tied?</summary><p>To one computer, for life, with 12 months of updates. Versions released during that time work with Pro forever. After a hardware change the license is reissued for free once every 6 months.</p></details>
+    <details><summary>The license file is gone</summary><p>Load the saved copy in the program settings. If you have no copy, write to the bot <a href="https://t.me/WinAuditProBot?start=en">@WinAuditProBot</a> and the license will be sent again.</p></details>
+    <details><summary>What data does the bot keep?</summary><p>The name for the license, the computer code and your Telegram — only to issue the license. We collect no data about site visitors: the counter only knows how many times the program was downloaded each day.</p></details>
+  </div>
+</section>
+
+<section class="cta" id="download">
+  <div class="wrap">
+    <div>
+      <h2>Run your first check</h2>
+      <p>Windows 10/11 · administrator rights · free</p>
+    </div>
+    <a class="btn btn-primary" href="/download">download WinAudit.zip</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">© WinAudit · provided “as is” · the report does not guarantee the absence of malware</div>
+</footer>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('lang', a.getAttribute('data-lang')); } catch (e) {} });
+  });
+})();
+document.querySelectorAll('[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var text = document.getElementById(b.getAttribute('data-copy')).textContent;
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+});
+</script>
+</body>
+</html>
