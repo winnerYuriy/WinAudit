@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "winaudit"
-database_id = "local"
+database_id = "6e901bd1-68a3-4d67-9d1c-24ee52034340"
 
 [vars]
 ADMIN_ID = "7802956500"
