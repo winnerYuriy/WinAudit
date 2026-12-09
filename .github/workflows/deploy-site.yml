@@ -1,0 +1,46 @@
+name: deploy-site
+
+# Publishes site/ to Cloudflare Pages (winaudit.pages.dev) with the program archive from the latest release.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/deploy-site.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency: deploy-site
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Site and bot unit tests
+        working-directory: site
+        run: npm test
+      - name: Program archive from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dl site/public/files
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern WinAudit.exe --dir dl
+          (cd dl && zip -9 ../site/public/files/WinAudit.zip WinAudit.exe)
+          unzip -l site/public/files/WinAudit.zip
+      - name: Deploy to Cloudflare Pages
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: c9257f99e1958c7181d09b916e85f22b
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the repository secret CLOUDFLARE_API_TOKEN (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          npx -y wrangler@4 pages deploy --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
