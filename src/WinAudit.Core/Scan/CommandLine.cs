@@ -14,13 +14,15 @@ namespace WinAudit.Core
         public bool ReportGiven;
         public bool PrintMachineCode;
         public string OutDir;
+        /// <summary>/lang:uk|en, or null to follow settings and Windows.</summary>
+        public string Lang;
         public string Error;
     }
 
     /// <summary>WinAudit.exe /scan:all|quick|id,id /report:short,full /out:dir /updates:search | /machinecode</summary>
     public static class CommandLine
     {
-        public const string Usage = "WinAudit.exe /scan:all|quick|<id>,<id> /report:short,full /out:<папка> [/updates:search] | /machinecode";
+        public const string Usage = "WinAudit.exe /scan:all|quick|<id>,<id> /report:short,full /out:<папка> [/updates:search] [/lang:uk|en] | /machinecode";
 
         public static CliArgs Parse(string[] args)
         {
@@ -68,6 +70,11 @@ namespace WinAudit.Core
                     case "updates":
                         if (val.Trim().ToLowerInvariant() != "search") { a.Error = "Невідоме значення /updates: " + val; return a; }
                         a.Options.SearchPendingUpdates = true;
+                        break;
+                    case "lang":
+                        var lang = val.Trim().ToLowerInvariant();
+                        if (lang != LanguageChoice.Uk && lang != LanguageChoice.En) { a.Error = "Невідома мова /lang: " + val; return a; }
+                        a.Lang = lang;
                         break;
                     default:
                         a.Error = "Невідомий параметр: " + arg;
