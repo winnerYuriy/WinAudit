@@ -7,7 +7,7 @@ using Xunit;
 public class RulesPoliciesTests
 {
     static readonly DateTime Now = new DateTime(2026, 12, 4);
-    static List<Finding> Eval(ScanResult s) => RulesEngine.Evaluate(s, Now);
+    static List<Finding> Eval(ScanResult s) => RuleScenarios.Eval(s, Now);
     static ScanResult Owner() => TestScan.Load("owner-pc.json");
 
     const string Lm = "HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\";

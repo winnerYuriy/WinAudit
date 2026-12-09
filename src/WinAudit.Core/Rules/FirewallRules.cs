@@ -6,7 +6,7 @@ namespace WinAudit.Core.Rules
 {
     internal sealed class FirewallRules : IRule
     {
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "firewall");
             if (d == null) yield break;
@@ -14,14 +14,11 @@ namespace WinAudit.Core.Rules
             var third = Facts.List(d, "thirdPartyFirewalls").Where(f => Facts.Bool(f, "enabled") == true).ToList();
             if (off.Count > 0 && third.Count == 0)
                 yield return R.F("fw.off", Severity.Warning,
-                    "Брандмауер вимкнений",
-                    "Без брандмауера будь-хто в мережі може звертатися до програм на комп'ютері.",
-                    "Увімкнути брандмауер Windows для всіх мереж.",
                     "Disabled profiles: " + string.Join(", ", off.Select(p => Facts.Str(p, "name"))) + "; no third-party firewall enabled.", off);
             else
-                yield return R.Ok("fw.ok",
-                    third.Count > 0 ? "Брандмауер " + Facts.Str(third[0], "name") + " працює" : "Брандмауер Windows увімкнений",
-                    third.Count > 0 ? "Third-party firewall enabled: " + string.Join(", ", third.Select(f => Facts.Str(f, "name"))) : "All Windows Firewall profiles enabled.");
+                yield return R.OkK("fw.ok", third.Count > 0 ? "fw.ok.third" : "fw.ok",
+                    third.Count > 0 ? "Third-party firewall enabled: " + string.Join(", ", third.Select(f => Facts.Str(f, "name"))) : "All Windows Firewall profiles enabled.",
+                    null, third.Count > 0 ? Facts.Str(third[0], "name") : null);
         }
     }
 }

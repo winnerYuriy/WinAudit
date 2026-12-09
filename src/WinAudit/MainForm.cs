@@ -199,8 +199,8 @@ namespace WinAudit
             _whatHeading.Text = AppInfo.T("ui.main.what");
             foreach (var s in SectionCatalog.All)
             {
-                _sections[s.Id].Text = s.Title;
-                _tips.SetToolTip(_sections[s.Id], s.Description);
+                _sections[s.Id].Text = s.TitleIn(AppInfo.Lang);
+                _tips.SetToolTip(_sections[s.Id], s.DescriptionIn(AppInfo.Lang));
             }
             _searchUpdates.Text = AppInfo.T("ui.main.searchupdates");
             _tips.SetToolTip(_searchUpdates, AppInfo.T("ui.main.searchupdates.tip"));

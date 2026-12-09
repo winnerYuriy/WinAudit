@@ -7,7 +7,7 @@ using Xunit;
 public class RulesLicenseProtectionTests
 {
     static readonly DateTime Now = new DateTime(2026, 12, 4);
-    static List<Finding> Eval(ScanResult s) => RulesEngine.Evaluate(s, Now);
+    static List<Finding> Eval(ScanResult s) => RuleScenarios.Eval(s, Now);
 
     const string WinRetail = "{\"name\":\"Windows(R), Professional edition\",\"channel\":\"RETAIL\",\"keyChannel\":\"Retail\",\"status\":\"Licensed\",\"graceDays\":0,\"kmsHost\":\"\",\"kmsClient\":false}";
     static string License(string products, bool domain = false, string extra = "") =>
@@ -203,10 +203,10 @@ public class RulesLicenseProtectionTests
     }
 
     [Theory]
-    [InlineData("critical,warning", "Критично")]
-    [InlineData("warning,ok", "Є ризики")]
-    [InlineData("ok,info", "Добре")]
-    [InlineData("", "Добре")]
+    [InlineData("critical,warning", "critical")]
+    [InlineData("warning,ok", "risk")]
+    [InlineData("ok,info", "good")]
+    [InlineData("", "good")]
     public void OverallRating_FollowsSpec(string sevs, string expected)
     {
         var list = sevs.Split(',', StringSplitOptions.RemoveEmptyEntries)

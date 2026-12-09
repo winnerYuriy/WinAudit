@@ -62,7 +62,7 @@ namespace WinAudit.Core
                 }
                 else
                 {
-                    section = SectionResult.FromCheckOutput(task.Result, check.Title, sw.ElapsedMilliseconds);
+                    section = SectionResult.FromCheckOutput(task.Result, check.Title, sw.ElapsedMilliseconds, lang);
                     section.Section = check.Id;
                 }
                 result.Sections.Add(section);
