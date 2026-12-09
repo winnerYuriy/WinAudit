@@ -82,8 +82,21 @@ async function onMessage(m, deps) {
     if (!(await canOrder(chatId, chat.code, t, deps))) return;
     return createOrder(m, chat.name, chat.code, { amount_uah: Number(deps.config.PRICE_UAH), receipt_msg: m.message_id }, deps);
   }
-  return tg.send(chatId, t.hint);
+  return relayToOwner(m, t, deps);
 }
+
+/** A client's message while they have a new order goes to the owner; otherwise they get the hint. */
+async function relayToOwner(m, t, { store, tg, config }) {
+  const chatId = m.chat.id;
+  const order = await store.lastNewOrder(chatId);
+  if (!order) return tg.send(chatId, t.hint);
+  const admin = Number(config.ADMIN_ID);
+  await tg.send(admin, owner.clientWrites(order), { reply_markup: writeButton(order.id) });
+  await tg.copy(admin, chatId, m.message_id);
+  return tg.send(chatId, client[order.lang].passedOn);
+}
+
+const writeButton = (id) => ({ inline_keyboard: [[orderButtons(id).inline_keyboard[1][0]]] });
 
 /** Refuses a duplicate machine code or too many open orders; resets the chat when it refuses. */
 async function canOrder(chatId, code, t, { store, tg }) {
@@ -132,6 +145,18 @@ async function onOwnerMessage(m, chat, command, deps) {
     for (const o of orders) await tg.send(admin, owner.orderCard(o, config), { parse_mode: 'HTML', reply_markup: orderButtons(o.id) });
     return true;
   }
+  if (chat.state === 'await_message' && !command) {
+    await store.setChat(admin, { state: 'idle' });
+    const order = await store.getOrder(chat.order_id);
+    if (!order || order.status !== 'new') {
+      await tg.send(admin, owner.alreadyDone(chat.order_id));
+      return true;
+    }
+    const header = await tg.send(order.chat_id, client[order.lang].sellerMessage(order.id));
+    const copied = header?.ok ? await tg.copy(order.chat_id, admin, m.message_id) : header;
+    await tg.send(admin, copied?.ok ? owner.messageSent(order.id) : owner.messageNotDelivered(order.id));
+    return true;
+  }
   if (!m.document || chat.state === 'ask_receipt') return false;
   if (chat.state !== 'await_license') {
     await tg.send(admin, owner.pressSendFirst);
@@ -157,7 +182,7 @@ async function onOwnerMessage(m, chat, command, deps) {
 async function onCallback(cb, deps) {
   const { store, tg, config } = deps;
   if (!isOwner(cb.from, config)) return tg.answerCallback(cb.id, owner.unavailable);
-  const match = /^(send|reject):(\d+)$/.exec(cb.data ?? '');
+  const match = /^(send|reject|msg):(\d+)$/.exec(cb.data ?? '');
   if (!match) return tg.answerCallback(cb.id);
   const [, action, idText] = match;
   const id = Number(idText);
@@ -168,6 +193,11 @@ async function onCallback(cb, deps) {
   if (order.status !== 'new') {
     if (cardMsg != null) await tg.editButtons(admin, cardMsg, null);
     return tg.answerCallback(cb.id, owner.alreadyDone(id));
+  }
+  if (action === 'msg') {
+    await store.setChat(admin, { state: 'await_message', order_id: id });
+    await tg.answerCallback(cb.id);
+    return tg.send(admin, owner.askMessage(order));
   }
   if (action === 'send') {
     await store.setChat(admin, { state: 'await_license', order_id: id, card_msg: cardMsg });
