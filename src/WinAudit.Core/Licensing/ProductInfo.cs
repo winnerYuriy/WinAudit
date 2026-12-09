@@ -4,6 +4,6 @@ namespace WinAudit.Core
     {
         public const string ProName = "WinAudit Pro";
         /// <summary>Placeholder until the seller's contacts are known.</summary>
-        public const string PurchaseContacts = "Контакти продавця буде додано згодом.";
+        public const string PurchaseContacts = "Telegram-бот: t.me/WinAuditProBot · сайт: winaudit.pages.dev";
     }
 }

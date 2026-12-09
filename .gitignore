@@ -10,5 +10,8 @@ smoke/
 signing.json
 licenses.csv
 WinAudit-keys/
-# Site download archive: built from the release exe before each deploy
-site/WinAudit.zip
+# Site: download archive (built from the release exe before each deploy), local wrangler state and secrets
+site/public/files/
+site/.wrangler/
+site/.dev.vars
+node_modules/
