@@ -44,15 +44,10 @@ namespace WinAudit.Core
 
         public static string RatingClass(string rating)
         {
-            switch (rating)
-            {
-                case "Критично": return "critical";
-                case "Є ризики": return "risk";
-                default: return "good";
-            }
+            return rating == "critical" || rating == "risk" ? rating : "good";
         }
 
-        /// <summary>The overall rating (RulesEngine.OverallRating keeps its Ukrainian values) as shown in a language.</summary>
+        /// <summary>The overall rating (RulesEngine.OverallRating: critical, risk or good) as shown in a language.</summary>
         public static string RatingLabel(string rating, string lang = "uk")
         {
             return Texts.Get(lang, "report.rating." + RatingClass(rating));

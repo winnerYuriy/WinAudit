@@ -57,12 +57,13 @@ namespace WinAudit.Core
             f.Client.Action = Texts.Has(lang, f.TextKey + ".action") ? Texts.Get(lang, f.TextKey + ".action", args) : null;
         }
 
+        /// <summary>critical, risk or good: a token, shown through Html.RatingLabel in the report language.</summary>
         public static string OverallRating(IEnumerable<Finding> findings)
         {
             var list = findings.ToList();
-            if (list.Any(f => f.Severity == Severity.Critical)) return "Критично";
-            if (list.Any(f => f.Severity == Severity.Warning)) return "Є ризики";
-            return "Добре";
+            if (list.Any(f => f.Severity == Severity.Critical)) return "critical";
+            if (list.Any(f => f.Severity == Severity.Warning)) return "risk";
+            return "good";
         }
     }
 }

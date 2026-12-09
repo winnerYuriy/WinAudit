@@ -50,6 +50,13 @@ public class OrchestratorTests
     }
 
     [Fact]
+    public void Run_EnglishScan_BrokenCheckOutputExplainedInEnglish()
+    {
+        var r = ScanOrchestrator.Run(new ICheck[] { Fake("network", body: ct => "{\"section\":\"network\"}") }, new ScanOptions { Language = "en" }, "PC", "1.0", null, CancellationToken.None);
+        Assert.Equal("The check returned invalid JSON: no data object", r.Sections.Single().Error);
+    }
+
+    [Fact]
     public void Run_TimeoutCancelsCheckToken()
     {
         var cancelled = new ManualResetEventSlim();
