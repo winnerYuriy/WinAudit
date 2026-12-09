@@ -10,3 +10,5 @@ smoke/
 signing.json
 licenses.csv
 WinAudit-keys/
+# Site download archive: built from the release exe before each deploy
+site/WinAudit.zip
