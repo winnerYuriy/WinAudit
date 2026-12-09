@@ -72,7 +72,12 @@ test('Ukrainian page: switch to /en/ and the hidden English banner', () => {
   assert.doesNotMatch(EN, /en-banner/);
 });
 
-test('Ukrainian page still offers the promo and keeps the bot link as it was', () => {
+test('Ukrainian page still offers the promo', () => {
   assert.ok(UK.includes('id="pro-promo"'));
-  assert.ok(UK.includes('href="https://t.me/WinAuditProBot"'));
+});
+
+test('every bot link on the Ukrainian page opens the Ukrainian conversation, whatever the Telegram language', () => {
+  const links = [...UK.matchAll(/href="(https:\/\/t\.me\/[^"]*)"/g)].map((m) => m[1]);
+  assert.ok(links.length >= 2, links.join());
+  for (const l of links) assert.equal(l, 'https://t.me/WinAuditProBot?start=uk');
 });

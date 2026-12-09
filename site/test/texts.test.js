@@ -33,6 +33,7 @@ test('the English welcome always shows $25 and no promo', () => {
   const w = client.en.welcome({ promo: false, uah: 0, usd: 25 });
   assert.match(w, /Price: \$25\./);
   assert.doesNotMatch(w, /free/i);
+  assert.match(w, /Ukrainian: \/language/);
 });
 
 test('English texts name the buttons of the English app', () => {

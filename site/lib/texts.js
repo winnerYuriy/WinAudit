@@ -77,6 +77,7 @@ const en = {
     `Price: $${price.usd}.`,
     '',
     'You will need two things: a name for the license and your computer code.',
+    'Ukrainian: /language',
   ].join('\n'),
   askName: 'Type the name to put in the license (for example, “John Smith” or a company name).',
   needText: 'Please type it as text.',
