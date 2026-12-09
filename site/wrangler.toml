@@ -1,0 +1,20 @@
+# Cloudflare Pages project for winaudit.pages.dev: the site (public/), /download and the Telegram bot (functions/).
+# Secrets BOT_TOKEN and WEBHOOK_SECRET are set in the Cloudflare dashboard, never here.
+name = "winaudit"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "winaudit"
+database_id = "local"
+
+[vars]
+ADMIN_ID = "7802956500"
+BOT_USERNAME = "WinAuditProBot"
+KEYS_DIR = 'D:\.my\WinAudit-keys'
+JAR_URL = ""
+PROMO_UNTIL = "2026-12-31T22:00:00Z"
+PRICE_UAH = "1050"
+PRICE_USD = "25"
+TG_API = "https://api.telegram.org"
