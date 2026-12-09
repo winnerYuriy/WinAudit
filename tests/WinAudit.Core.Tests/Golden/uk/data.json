@@ -1,0 +1,1130 @@
+{
+  "machineName": "DESKTOP-OWNER",
+  "startedAt": "2026-12-04T14:27:00",
+  "appVersion": "0.1.0-test",
+  "cancelled": false,
+  "sections": [
+    {
+      "section": "license",
+      "title": "Ліцензія та активатори",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "partOfDomain": false,
+        "products": [
+          {
+            "name": "Windows(R), Professional edition",
+            "channel": "RETAIL channel",
+            "keyChannel": "Retail",
+            "status": "Licensed",
+            "graceDays": 0,
+            "kmsHost": "",
+            "kmsClient": false
+          },
+          {
+            "name": "Office 16, Office16ProPlusVL_KMS_Client edition",
+            "channel": "VOLUME_KMSCLIENT channel",
+            "keyChannel": "Volume:GVLK",
+            "status": "Licensed",
+            "graceDays": 178,
+            "kmsHost": "",
+            "kmsClient": true
+          }
+        ],
+        "kmsRegistry": [
+          {
+            "path": "HKLM:\\SOFTWARE\\Microsoft\\OfficeSoftwareProtectionPlatform",
+            "value": "<not set>"
+          }
+        ],
+        "ifeoHooks": [],
+        "activatorFiles": [],
+        "activatorTasks": [],
+        "activatorServices": [],
+        "defenderExclusions": [],
+        "hostsBlocked": [
+          "appanalytics.embarcadero.com",
+          "comapi.embarcadero.com",
+          "external.ws.sanctx.embarcadero.com",
+          "getit.embarcadero.com",
+          "getit-1032.embarcadero.com",
+          "getit-104.embarcadero.com",
+          "ide.embarcadero.com",
+          "installers.codegear.com",
+          "installers.embarcadero.com",
+          "license-stage.codegear.com",
+          "license.codegear.com",
+          "license.embarcadero.com",
+          "object.ws.sanctx.embarcadero.com",
+          "services.server.v8.srs.sanctuary.codegear.com",
+          "track.embarcadero.com",
+          "LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com",
+          "LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com",
+          "RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com"
+        ],
+        "repacks": [
+          {
+            "name": "AIDA64 Business v7.50",
+            "publisher": "RePack by Andreyonohov"
+          },
+          {
+            "name": "Embarcadero RAD Studio 10.4",
+            "publisher": "Lsuper"
+          },
+          {
+            "name": "Hetman Partition Recovery v4.1",
+            "publisher": "Hetman Software (RePack by Dodakaedr)"
+          },
+          {
+            "name": "STDUtility",
+            "publisher": "RePack by Andreyonohov"
+          },
+          {
+            "name": "TechPowerUp GPU-Z",
+            "publisher": "RePack by Andreyonohov"
+          },
+          {
+            "name": "WinTools.net Premium 24.12.1",
+            "publisher": "RePack by Andreyonohov"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "id": "lic.kms.home",
+          "section": "license",
+          "severity": "critical",
+          "client": {
+            "title": "Office 16 активовано піратським способом",
+            "risk": "Програми для «безкоштовної» активації працюють з повними правами системи і часто містять віруси, програми-шпигуни або дають зловмисникам доступ до комп'ютера.",
+            "action": "Купити ліцензію або перейти на безкоштовну альтернативу, видалити сліди активатора і перевірити комп'ютер антивірусом."
+          },
+          "tech": {
+            "detail": "KMS client activation on a non-domain PC. Office 16, Office16ProPlusVL_KMS_Client edition: channel=VOLUME_KMSCLIENT channel, keyChannel=Volume:GVLK, status=Licensed, graceDays=178, kmsHost=<empty>",
+            "evidence": [
+              {
+                "name": "Office 16, Office16ProPlusVL_KMS_Client edition",
+                "channel": "VOLUME_KMSCLIENT channel",
+                "keyChannel": "Volume:GVLK",
+                "status": "Licensed",
+                "graceDays": 178,
+                "kmsHost": "",
+                "kmsClient": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "lic.hosts.other",
+          "section": "license",
+          "severity": "warning",
+          "client": {
+            "title": "Заблоковано сервери перевірки ліцензій програм",
+            "risk": "Це типова ознака зламаної програми; зламане ПЗ — поширене джерело вірусів.",
+            "action": "Очистити файл hosts від цих записів, видалити зламану програму або купити ліцензію."
+          },
+          "tech": {
+            "detail": "hosts blocks 18 license/activation host(s): appanalytics.embarcadero.com, comapi.embarcadero.com, external.ws.sanctx.embarcadero.com, getit.embarcadero.com, getit-1032.embarcadero.com, getit-104.embarcadero.com, ide.embarcadero.com, installers.codegear.com, installers.embarcadero.com, license-stage.codegear.com, license.codegear.com, license.embarcadero.com, object.ws.sanctx.embarcadero.com, services.server.v8.srs.sanctuary.codegear.com, track.embarcadero.com, LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com, LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com, RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com",
+            "evidence": [
+              "appanalytics.embarcadero.com",
+              "comapi.embarcadero.com",
+              "external.ws.sanctx.embarcadero.com",
+              "getit.embarcadero.com",
+              "getit-1032.embarcadero.com",
+              "getit-104.embarcadero.com",
+              "ide.embarcadero.com",
+              "installers.codegear.com",
+              "installers.embarcadero.com",
+              "license-stage.codegear.com",
+              "license.codegear.com",
+              "license.embarcadero.com",
+              "object.ws.sanctx.embarcadero.com",
+              "services.server.v8.srs.sanctuary.codegear.com",
+              "track.embarcadero.com",
+              "LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com",
+              "LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com",
+              "RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com"
+            ]
+          }
+        },
+        {
+          "id": "lic.repack",
+          "section": "license",
+          "severity": "warning",
+          "client": {
+            "title": "Встановлено неофіційні (зламані) збірки програм: 6",
+            "risk": "Зламані збірки завантажують з неперевірених сайтів; вони часто містять віруси або майнери.",
+            "action": "Видалити або замінити офіційними версіями: AIDA64 Business v7.50, Embarcadero RAD Studio 10.4, Hetman Partition Recovery v4.1, STDUtility, TechPowerUp GPU-Z та ще 1."
+          },
+          "tech": {
+            "detail": "Uninstall entries with RePack/crack publishers: AIDA64 Business v7.50 [RePack by Andreyonohov]; Embarcadero RAD Studio 10.4 [Lsuper]; Hetman Partition Recovery v4.1 [Hetman Software (RePack by Dodakaedr)]; STDUtility [RePack by Andreyonohov]; TechPowerUp GPU-Z [RePack by Andreyonohov]; WinTools.net Premium 24.12.1 [RePack by Andreyonohov]",
+            "evidence": [
+              {
+                "name": "AIDA64 Business v7.50",
+                "publisher": "RePack by Andreyonohov"
+              },
+              {
+                "name": "Embarcadero RAD Studio 10.4",
+                "publisher": "Lsuper"
+              },
+              {
+                "name": "Hetman Partition Recovery v4.1",
+                "publisher": "Hetman Software (RePack by Dodakaedr)"
+              },
+              {
+                "name": "STDUtility",
+                "publisher": "RePack by Andreyonohov"
+              },
+              {
+                "name": "TechPowerUp GPU-Z",
+                "publisher": "RePack by Andreyonohov"
+              },
+              {
+                "name": "WinTools.net Premium 24.12.1",
+                "publisher": "RePack by Andreyonohov"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lic.ok",
+          "section": "license",
+          "severity": "ok",
+          "client": {
+            "title": "Windows активована легально",
+            "risk": null,
+            "action": null
+          },
+          "tech": {
+            "detail": "Windows(R), Professional edition: channel=RETAIL channel, keyChannel=Retail, status=Licensed, graceDays=0, kmsHost=<empty>",
+            "evidence": [
+              {
+                "name": "Windows(R), Professional edition",
+                "channel": "RETAIL channel",
+                "keyChannel": "Retail",
+                "status": "Licensed",
+                "graceDays": 0,
+                "kmsHost": "",
+                "kmsClient": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section": "protection",
+      "title": "Захист і антивірус",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "avProducts": [
+          {
+            "name": "Windows Defender",
+            "enabled": false,
+            "upToDate": true
+          },
+          {
+            "name": "ESET Security",
+            "enabled": true,
+            "upToDate": true
+          }
+        ],
+        "defender": null,
+        "exclusions": {
+          "paths": [],
+          "processes": [],
+          "extensions": []
+        },
+        "threats": [],
+        "smartScreen": null
+      },
+      "findings": [
+        {
+          "id": "prot.ok",
+          "section": "protection",
+          "severity": "ok",
+          "client": {
+            "title": "Антивірус ESET Security працює, бази актуальні",
+            "risk": null,
+            "action": null
+          },
+          "tech": {
+            "detail": "Enabled and up to date: ESET Security",
+            "evidence": [
+              {
+                "name": "ESET Security",
+                "enabled": true,
+                "upToDate": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section": "updates",
+      "title": "Оновлення Windows",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "osCaption": "Microsoft Windows 11 Pro",
+        "displayVersion": "25H2",
+        "build": "26200.7462",
+        "isWindows10": false,
+        "hotfixes": [
+          {
+            "id": "KB5132688",
+            "description": "Security Update",
+            "installedOn": "2026-11-22"
+          },
+          {
+            "id": "KB5127690",
+            "description": "Update",
+            "installedOn": "2026-11-09"
+          }
+        ],
+        "lastSecurityUpdate": "2026-11-22",
+        "pending": [
+          "AOC International (Europe) GmbH - Monitor - 7/16/2016 12:00:00 AM - 1.0.0.0",
+          "2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)"
+        ],
+        "auOptions": 2,
+        "wuService": {
+          "status": "Running",
+          "startType": "Automatic"
+        }
+      },
+      "findings": [
+        {
+          "id": "upd.notifyOnly",
+          "section": "updates",
+          "severity": "warning",
+          "client": {
+            "title": "Оновлення Windows не встановлюються самі",
+            "risk": "Система лише повідомляє про оновлення; про них легко забути, і захист відстає.",
+            "action": "Прибрати обмеження, щоб оновлення встановлювалися автоматично."
+          },
+          "tech": {
+            "detail": "Policy AUOptions=2 (notify before download).",
+            "evidence": []
+          }
+        },
+        {
+          "id": "upd.pending",
+          "section": "updates",
+          "severity": "warning",
+          "client": {
+            "title": "Є невстановлені оновлення Windows: 1",
+            "risk": "Поки оновлення не встановлені, система вразлива.",
+            "action": "Встановити оновлення через «Windows Update» і перезавантажити комп'ютер."
+          },
+          "tech": {
+            "detail": "Pending (non-driver): 2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)",
+            "evidence": [
+              "2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section": "firewall",
+      "title": "Брандмауер",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "profiles": [
+          {
+            "name": "Domain",
+            "enabled": true,
+            "defaultInbound": "NotConfigured"
+          },
+          {
+            "name": "Private",
+            "enabled": true,
+            "defaultInbound": "NotConfigured"
+          },
+          {
+            "name": "Public",
+            "enabled": true,
+            "defaultInbound": "NotConfigured"
+          }
+        ],
+        "thirdPartyFirewalls": [
+          {
+            "name": "ESET Брандмауер",
+            "enabled": true
+          }
+        ],
+        "inboundAllowRules": [
+          {
+            "name": "AnyDesk",
+            "profile": "Public",
+            "protocol": "TCP",
+            "port": "Any",
+            "program": "C:\\Program Files (x86)\\AnyDesk\\AnyDesk.exe"
+          },
+          {
+            "name": "Redis",
+            "profile": "Any",
+            "protocol": "Any",
+            "port": "Any",
+            "program": "C:\\Program Files\\Redis\\redis-server.exe"
+          },
+          {
+            "name": "SALARIS PostgreSQL 5432",
+            "profile": "Domain, Private",
+            "protocol": "TCP",
+            "port": "5432",
+            "program": "Any"
+          },
+          {
+            "name": "ZeroTier One",
+            "profile": "Any",
+            "protocol": "Any",
+            "port": "Any",
+            "program": "C:\\ProgramData\\ZeroTier\\One\\zerotier-one_x64.exe"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "id": "fw.ok",
+          "section": "firewall",
+          "severity": "ok",
+          "client": {
+            "title": "Брандмауер ESET Брандмауер працює",
+            "risk": null,
+            "action": null
+          },
+          "tech": {
+            "detail": "Third-party firewall enabled: ESET Брандмауер",
+            "evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "section": "network",
+      "title": "Мережа та віддалений доступ",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "rdp": {
+          "enabled": true,
+          "nla": true,
+          "port": 3389
+        },
+        "smb1": {
+          "server": false,
+          "feature": "Disabled"
+        },
+        "smbSigningRequired": true,
+        "llmnrDisabled": false,
+        "netbios": [
+          {
+            "adapter": "Realtek PCIe GbE Family Controller",
+            "option": 0
+          }
+        ],
+        "winrm": "Stopped / Manual",
+        "remoteRegistry": "Stopped / Disabled",
+        "shares": [
+          {
+            "name": "ADMIN$",
+            "path": "C:\\Windows",
+            "everyone": false
+          },
+          {
+            "name": "C$",
+            "path": "C:\\",
+            "everyone": false
+          }
+        ],
+        "listeners": [
+          {
+            "proto": "TCP",
+            "address": "0.0.0.0",
+            "port": 3050,
+            "process": "fbserver",
+            "path": "C:\\Program Files (x86)\\Firebird\\Firebird_2_5\\bin\\fbserver.exe"
+          },
+          {
+            "proto": "TCP",
+            "address": "0.0.0.0",
+            "port": 3389,
+            "process": "svchost",
+            "path": "C:\\Windows\\System32\\svchost.exe"
+          },
+          {
+            "proto": "TCP",
+            "address": "0.0.0.0",
+            "port": 5432,
+            "process": "postgres",
+            "path": "C:\\Program Files\\PostgreSQL\\18\\bin\\postgres.exe"
+          },
+          {
+            "proto": "TCP",
+            "address": "::",
+            "port": 5432,
+            "process": "postgres",
+            "path": "C:\\Program Files\\PostgreSQL\\18\\bin\\postgres.exe"
+          },
+          {
+            "proto": "TCP",
+            "address": "0.0.0.0",
+            "port": 6379,
+            "process": "redis-server",
+            "path": "C:\\Program Files\\Redis\\redis-server.exe"
+          },
+          {
+            "proto": "TCP",
+            "address": "0.0.0.0",
+            "port": 7070,
+            "process": "AnyDesk",
+            "path": "C:\\Program Files (x86)\\AnyDesk\\AnyDesk.exe"
+          },
+          {
+            "proto": "TCP",
+            "address": "127.0.0.1",
+            "port": 6380,
+            "process": "redis-server",
+            "path": "C:\\Program Files\\Redis\\redis-server.exe"
+          }
+        ],
+        "connections": [
+          {
+            "process": "AnyDesk",
+            "remote": "162.19.171.181",
+            "port": 443
+          }
+        ],
+        "dns": [
+          {
+            "iface": "Ethernet",
+            "servers": "127.0.2.2, 127.0.2.3"
+          }
+        ],
+        "proxy": {
+          "enabled": false,
+          "server": "",
+          "pac": ""
+        },
+        "hostsCustom": [],
+        "remoteTools": [
+          {
+            "name": "AnyDesk",
+            "service": true,
+            "autoStart": true
+          }
+        ]
+      },
+      "findings": [
+        {
+          "id": "net.db.exposed",
+          "section": "network",
+          "severity": "critical",
+          "client": {
+            "title": "База даних Redis доступна з мережі",
+            "risk": "Брандмауер пропускає підключення до бази даних ззовні; її можуть зламати й викрасти або зашифрувати дані.",
+            "action": "Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп'ютера, або обмежити доступ правилом брандмауера."
+          },
+          "tech": {
+            "detail": "Redis listens on all interfaces (port 6379); an inbound allow rule matches",
+            "evidence": [
+              {
+                "proto": "TCP",
+                "address": "0.0.0.0",
+                "port": 6379,
+                "process": "redis-server",
+                "path": "C:\\Program Files\\Redis\\redis-server.exe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "net.db.exposed",
+          "section": "network",
+          "severity": "critical",
+          "client": {
+            "title": "База даних PostgreSQL доступна з мережі",
+            "risk": "Брандмауер пропускає підключення до бази даних ззовні; її можуть зламати й викрасти або зашифрувати дані.",
+            "action": "Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп'ютера, або обмежити доступ правилом брандмауера."
+          },
+          "tech": {
+            "detail": "PostgreSQL listens on all interfaces (port 5432); an inbound allow rule matches",
+            "evidence": [
+              {
+                "proto": "TCP",
+                "address": "0.0.0.0",
+                "port": 5432,
+                "process": "postgres",
+                "path": "C:\\Program Files\\PostgreSQL\\18\\bin\\postgres.exe"
+              },
+              {
+                "proto": "TCP",
+                "address": "::",
+                "port": 5432,
+                "process": "postgres",
+                "path": "C:\\Program Files\\PostgreSQL\\18\\bin\\postgres.exe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "net.rdp.enabled",
+          "section": "network",
+          "severity": "warning",
+          "client": {
+            "title": "Увімкнено віддалений робочий стіл",
+            "risk": "Зловмисник може намагатися підібрати пароль і керувати комп'ютером.",
+            "action": "Вимкнути, якщо віддаленим доступом не користуєтеся; інакше — надійний пароль і доступ лише через VPN."
+          },
+          "tech": {
+            "detail": "fDenyTSConnections=0, NLA=1, port 3389",
+            "evidence": [
+              {
+                "enabled": true,
+                "nla": true,
+                "port": 3389
+              }
+            ]
+          }
+        },
+        {
+          "id": "net.db.exposed",
+          "section": "network",
+          "severity": "warning",
+          "client": {
+            "title": "База даних Firebird доступна з мережі",
+            "risk": "Зараз брандмауер, ймовірно, блокує підключення, але одне змінене правило відкриє базу даних для всієї мережі.",
+            "action": "Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп'ютера, або обмежити доступ правилом брандмауера."
+          },
+          "tech": {
+            "detail": "Firebird listens on all interfaces (port 3050); no matching inbound allow rule",
+            "evidence": [
+              {
+                "proto": "TCP",
+                "address": "0.0.0.0",
+                "port": 3050,
+                "process": "fbserver",
+                "path": "C:\\Program Files (x86)\\Firebird\\Firebird_2_5\\bin\\fbserver.exe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "net.remoteTool",
+          "section": "network",
+          "severity": "warning",
+          "client": {
+            "title": "Програма віддаленого доступу AnyDesk працює постійно",
+            "risk": "Якщо пароль доступу слабкий або його дізнаються шахраї, вони зможуть керувати комп'ютером.",
+            "action": "Вимкнути автозапуск або видалити програму, якщо постійний доступ не потрібен; встановити надійний пароль."
+          },
+          "tech": {
+            "detail": "AnyDesk: service installed, start=Auto",
+            "evidence": [
+              {
+                "name": "AnyDesk",
+                "service": true,
+                "autoStart": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "net.llmnr",
+          "section": "network",
+          "severity": "info",
+          "client": {
+            "title": "Увімкнено застарілий спосіб пошуку комп'ютерів у мережі",
+            "risk": "У чужих мережах його використовують для перехоплення паролів.",
+            "action": "Вимкнути LLMNR через групову політику."
+          },
+          "tech": {
+            "detail": "LLMNR EnableMulticast not set to 0.",
+            "evidence": []
+          }
+        },
+        {
+          "id": "net.netbios",
+          "section": "network",
+          "severity": "info",
+          "client": {
+            "title": "Увімкнено застарілий протокол NetBIOS",
+            "risk": "Може використовуватися для перехоплення паролів у локальній мережі.",
+            "action": "Вимкнути NetBIOS у властивостях мережевого адаптера, якщо він не потрібен."
+          },
+          "tech": {
+            "detail": "NetBIOS not disabled on: Realtek PCIe GbE Family Controller",
+            "evidence": [
+              {
+                "adapter": "Realtek PCIe GbE Family Controller",
+                "option": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "net.smb1.ok",
+          "section": "network",
+          "severity": "ok",
+          "client": {
+            "title": "Застарілий протокол SMB1 вимкнений",
+            "risk": null,
+            "action": null
+          },
+          "tech": {
+            "detail": "SMB1 disabled.",
+            "evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "section": "accounts",
+      "title": "Облікові записи",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "users": [
+          {
+            "name": "<USER>",
+            "enabled": true,
+            "passwordRequired": false,
+            "isAdmin": true,
+            "lastLogon": "2026-12-04T13:05:08"
+          },
+          {
+            "name": "Administrator",
+            "enabled": false,
+            "passwordRequired": true,
+            "isAdmin": true,
+            "lastLogon": null
+          }
+        ],
+        "minPasswordLength": 0,
+        "uac": {
+          "enableLua": 1,
+          "consentAdmin": 5,
+          "secureDesktop": 1
+        },
+        "autoAdminLogon": false,
+        "plaintextPassword": false
+      },
+      "findings": [
+        {
+          "id": "acc.admin.noPassword",
+          "section": "accounts",
+          "severity": "info",
+          "client": {
+            "title": "Обліковий запис адміністратора може не мати пароля",
+            "risk": "Без пароля будь-хто з фізичним або мережевим доступом може увійти з повними правами.",
+            "action": "Перевірити й встановити надійний пароль (або PIN Windows Hello) для облікових записів адміністраторів."
+          },
+          "tech": {
+            "detail": "Enabled admin accounts with PasswordRequired=False (flag only, often set by Windows setup; verify manually): <USER>",
+            "evidence": [
+              {
+                "name": "<USER>",
+                "enabled": true,
+                "passwordRequired": false,
+                "isAdmin": true,
+                "lastLogon": "2026-12-04T13:05:08"
+              }
+            ]
+          }
+        },
+        {
+          "id": "acc.minPwd0",
+          "section": "accounts",
+          "severity": "info",
+          "client": {
+            "title": "Мінімальна довжина пароля не задана",
+            "risk": "Можна встановити дуже простий пароль.",
+            "action": "Задати мінімальну довжину пароля 8+ символів."
+          },
+          "tech": {
+            "detail": "net accounts: Minimum password length 0.",
+            "evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "section": "system",
+      "title": "Захист системи",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "secureBoot": false,
+        "tpm": {
+          "present": true,
+          "ready": true
+        },
+        "bitlocker": [
+          {
+            "mount": "C:",
+            "protection": "Off",
+            "status": "FullyDecrypted"
+          },
+          {
+            "mount": "D:",
+            "protection": "Off",
+            "status": "FullyDecrypted"
+          }
+        ],
+        "vbsRunning": true,
+        "hvci": true,
+        "lsaPpl": true,
+        "wshEnabled": true,
+        "autorunRestricted": false,
+        "systemDrive": "C:"
+      },
+      "findings": [
+        {
+          "id": "sys.secureBoot.off",
+          "section": "system",
+          "severity": "warning",
+          "client": {
+            "title": "Безпечне завантаження (Secure Boot) вимкнене",
+            "risk": "Шкідливі програми можуть запускатися ще до старту Windows і антивірусу.",
+            "action": "Увімкнути Secure Boot у налаштуваннях UEFI (BIOS)."
+          },
+          "tech": {
+            "detail": "Confirm-SecureBootUEFI = False",
+            "evidence": []
+          }
+        },
+        {
+          "id": "sys.bitlocker.off",
+          "section": "system",
+          "severity": "warning",
+          "client": {
+            "title": "Системний диск не зашифрований",
+            "risk": "Якщо ноутбук або диск вкрадуть, усі файли можна буде прочитати.",
+            "action": "Увімкнути шифрування диска (BitLocker або «Шифрування пристрою») і зберегти ключ відновлення."
+          },
+          "tech": {
+            "detail": "BitLocker on C:: protection=Off, status=FullyDecrypted",
+            "evidence": [
+              {
+                "mount": "C:",
+                "protection": "Off",
+                "status": "FullyDecrypted"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sys.wsh",
+          "section": "system",
+          "severity": "info",
+          "client": {
+            "title": "Увімкнено виконання застарілих скриптів Windows",
+            "risk": "Через такі скрипти часто приходять віруси у вкладеннях листів.",
+            "action": "Вимкнути Windows Script Host, якщо він не потрібен."
+          },
+          "tech": {
+            "detail": "Windows Script Host Enabled != 0.",
+            "evidence": []
+          }
+        },
+        {
+          "id": "sys.hvci.ok",
+          "section": "system",
+          "severity": "ok",
+          "client": {
+            "title": "Увімкнено захист пам'яті (цілісність пам'яті)",
+            "risk": null,
+            "action": null
+          },
+          "tech": {
+            "detail": "VBS running, HVCI enabled.",
+            "evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "section": "autostart",
+      "title": "Автозапуск",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "startup": [
+          {
+            "name": "VoxClub Tray Utility",
+            "location": "HKU\\...\\Run",
+            "signer": "UNSIGNED/NotSigned",
+            "command": "C:\\Program Files\\VoxClub\\VoxTray.exe"
+          }
+        ],
+        "suspiciousTasks": [
+          {
+            "task": "\\Winhance\\BloatRemoval",
+            "runAs": "SYSTEM Highest",
+            "signer": "Microsoft Windows",
+            "flags": [
+              "script interpreter with suspicious arguments"
+            ],
+            "action": "powershell.exe -ExecutionPolicy Bypass -NoProfile -Command \"iex(...BloatRemoval.ps1)\""
+          },
+          {
+            "task": "\\Winhance\\EdgeRemoval",
+            "runAs": "SYSTEM Highest",
+            "signer": "Microsoft Windows",
+            "flags": [
+              "script interpreter with suspicious arguments"
+            ],
+            "action": "powershell.exe -ExecutionPolicy Bypass -File \"C:\\ProgramData\\Winhance\\Scripts\\EdgeRemoval.ps1\""
+          },
+          {
+            "task": "\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker",
+            "runAs": "SYSTEM Limited",
+            "signer": "FILE NOT FOUND",
+            "flags": [
+              "file missing (orphan task)"
+            ],
+            "action": "%systemroot%\\system32\\MusNotification.exe"
+          }
+        ],
+        "services": [
+          {
+            "name": "Redis",
+            "display": "Redis",
+            "state": "Running",
+            "start": "Auto",
+            "account": "NT AUTHORITY\\NetworkService",
+            "signer": "MSOpenTech",
+            "path": "C:\\Program Files\\Redis\\redis-server.exe"
+          }
+        ],
+        "unquotedServices": [],
+        "processes": [
+          {
+            "name": "claude",
+            "count": 9,
+            "signer": "Anthropic",
+            "path": "C:\\Users\\<USER>\\AppData\\Local\\AnthropicClaude\\claude.exe"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "id": "auto.suspiciousTasks",
+          "section": "autostart",
+          "severity": "warning",
+          "client": {
+            "title": "Підозрілі завдання в Планувальнику: 2",
+            "risk": "Завдання, що запускають скрипти в обхід захисту або непідписані програми, можуть належати шкідливому ПЗ.",
+            "action": "Переглянути ці завдання й видалити ті, що не належать відомим вам програмам."
+          },
+          "tech": {
+            "detail": "Heuristically flagged tasks: \\Winhance\\BloatRemoval [script interpreter with suspicious arguments]; \\Winhance\\EdgeRemoval [script interpreter with suspicious arguments]",
+            "evidence": [
+              {
+                "task": "\\Winhance\\BloatRemoval",
+                "runAs": "SYSTEM Highest",
+                "signer": "Microsoft Windows",
+                "flags": [
+                  "script interpreter with suspicious arguments"
+                ],
+                "action": "powershell.exe -ExecutionPolicy Bypass -NoProfile -Command \"iex(...BloatRemoval.ps1)\""
+              },
+              {
+                "task": "\\Winhance\\EdgeRemoval",
+                "runAs": "SYSTEM Highest",
+                "signer": "Microsoft Windows",
+                "flags": [
+                  "script interpreter with suspicious arguments"
+                ],
+                "action": "powershell.exe -ExecutionPolicy Bypass -File \"C:\\ProgramData\\Winhance\\Scripts\\EdgeRemoval.ps1\""
+              }
+            ]
+          }
+        },
+        {
+          "id": "auto.unsigned",
+          "section": "autostart",
+          "severity": "warning",
+          "client": {
+            "title": "Непідписані програми запускаються автоматично: 1",
+            "risk": "Справжність таких програм неможливо перевірити; під них часто маскуються віруси.",
+            "action": "Перевірити ці програми (наприклад, на virustotal.com) і прибрати з автозапуску непотрібні."
+          },
+          "tech": {
+            "detail": "Unsigned startup entries/services: VoxClub Tray Utility",
+            "evidence": [
+              {
+                "name": "VoxClub Tray Utility",
+                "location": "HKU\\...\\Run",
+                "signer": "UNSIGNED/NotSigned",
+                "command": "C:\\Program Files\\VoxClub\\VoxTray.exe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "auto.orphanTasks",
+          "section": "autostart",
+          "severity": "info",
+          "client": {
+            "title": "Завдання в Планувальнику без програми: 1",
+            "risk": "Такі завдання нічого не запускають; це залишки видалених програм.",
+            "action": "Можна видалити ці завдання в Планувальнику, якщо вони не належать Windows."
+          },
+          "tech": {
+            "detail": "Tasks whose action file is missing: \\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker",
+            "evidence": [
+              {
+                "task": "\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker",
+                "runAs": "SYSTEM Limited",
+                "signer": "FILE NOT FOUND",
+                "flags": [
+                  "file missing (orphan task)"
+                ],
+                "action": "%systemroot%\\system32\\MusNotification.exe"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section": "software",
+      "title": "Програми",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "programs": [
+          {
+            "name": "Microsoft Office профессиональный плюс 2016",
+            "version": "16.0.4266.1001",
+            "publisher": "Microsoft Corporation",
+            "installDate": "2025-08-03"
+          },
+          {
+            "name": "Redis on Windows",
+            "version": "3.0.504",
+            "publisher": "MSOpenTech",
+            "installDate": "2026-02-24"
+          },
+          {
+            "name": "AnyDesk",
+            "version": "9.0",
+            "publisher": "AnyDesk Software GmbH",
+            "installDate": null
+          }
+        ],
+        "msix": []
+      },
+      "findings": [
+        {
+          "id": "sw.office.unsupported",
+          "section": "software",
+          "severity": "critical",
+          "client": {
+            "title": "Microsoft Office більше не отримує оновлень безпеки",
+            "risk": "Через документи Word і Excel часто поширюються віруси; без оновлень діри в Office не виправляються.",
+            "action": "Перейти на Microsoft 365 або на безкоштовний офісний пакет (OnlyOffice, LibreOffice)."
+          },
+          "tech": {
+            "detail": "Unsupported Office: Microsoft Office профессиональный плюс 2016 16.0.4266.1001",
+            "evidence": [
+              {
+                "name": "Microsoft Office профессиональный плюс 2016",
+                "version": "16.0.4266.1001",
+                "publisher": "Microsoft Corporation",
+                "installDate": "2025-08-03"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section": "browsers",
+      "title": "Браузери",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "chromium": [
+          {
+            "browser": "Brave",
+            "profile": "Default",
+            "id": "nngceckbapebfimnlniiiahkandclblb",
+            "name": "Bitwarden",
+            "version": "2026.11.0",
+            "mv": 3,
+            "permissions": [
+              "tabs",
+              "storage",
+              "<all_urls>"
+            ]
+          }
+        ],
+        "firefox": []
+      },
+      "findings": [
+        {
+          "id": "br.riskyExtensions",
+          "section": "browsers",
+          "severity": "info",
+          "client": {
+            "title": "Розширення браузера з широким доступом до сайтів: 1",
+            "risk": "Такі розширення бачать усе, що ви відкриваєте в браузері, включно з паролями й банківськими сторінками.",
+            "action": "Залишити лише потрібні розширення від відомих розробників."
+          },
+          "tech": {
+            "detail": "Extensions with broad permissions: Brave/Bitwarden",
+            "evidence": [
+              {
+                "browser": "Brave",
+                "profile": "Default",
+                "id": "nngceckbapebfimnlniiiahkandclblb",
+                "name": "Bitwarden",
+                "version": "2026.11.0",
+                "mv": 3,
+                "permissions": [
+                  "tabs",
+                  "storage",
+                  "<all_urls>"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section": "policies",
+      "title": "Політики реєстру",
+      "ok": true,
+      "error": null,
+      "durationMs": 10,
+      "data": {
+        "entries": [
+          {
+            "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+            "name": "AUOptions",
+            "value": "2"
+          }
+        ]
+      },
+      "findings": []
+    }
+  ]
+}

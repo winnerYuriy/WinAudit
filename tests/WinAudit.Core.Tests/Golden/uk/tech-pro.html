@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Детальний звіт про безпеку комп&#39;ютера</title>
+<style>
+
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#1f2933;font:15px/1.55 'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:24px;margin:2px 0 6px}
+h2{font-size:19px;margin:30px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+.top{display:flex;gap:18px;align-items:center;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.logo{max-height:64px;max-width:160px}
+.service{font-weight:600;color:#52606d}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:#52606d;font-size:14px}
+.rating{margin:18px 0;border-radius:12px;padding:18px 22px;color:#fff}
+.rating p{margin:6px 0 0;font-size:16px}
+.rating-label{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.rating-value{font-size:32px;font-weight:700;line-height:1.2}
+.rating.critical{background:#c62828}
+.rating.risk{background:#e67e00}
+.rating.good{background:#2e7d32}
+.card{background:#fff;border-radius:10px;padding:14px 18px;margin:0 0 12px;border-left:6px solid #9aa5b1;box-shadow:0 1px 3px rgba(0,0,0,.08);break-inside:avoid;page-break-inside:avoid}
+.card.critical{border-left-color:#c62828}
+.card.warning{border-left-color:#e67e00}
+.card.info{border-left-color:#4c7bd9}
+.card.ok{border-left-color:#2e7d32}
+.card h3{margin:0 0 6px}
+.card p{margin:4px 0}
+.badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;border-radius:10px;padding:1px 9px;margin-right:8px;color:#fff;background:#9aa5b1;vertical-align:middle}
+.badge.critical{background:#c62828}.badge.warning{background:#e67e00}.badge.info{background:#4c7bd9}.badge.ok{background:#2e7d32}
+.label{font-weight:600}
+ul.ok{list-style:none;padding:0;margin:0;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+ul.ok li{padding:9px 16px;border-bottom:1px solid #eef0f2}
+ul.ok li:last-child{border-bottom:0}
+ul.ok li:before{content:'\2714';color:#2e7d32;font-weight:700;margin-right:10px}
+ul.plain{background:#fff;border-radius:10px;padding:10px 16px 10px 34px;margin:0}
+.comment{background:#fffbea;border:1px solid #f0d878;border-radius:10px;padding:14px 18px}
+.fix{background:#f3f8f3;border:1px solid #cfe3cf;border-radius:8px;padding:6px 12px;margin-top:10px}
+.fix summary{color:#1b5e20}
+.fix h4{margin:12px 0 4px;font-size:15px}
+.cmd{position:relative;margin:6px 0}
+.cmd pre{background:#1f2933;color:#e4e7eb;border-radius:6px;padding:10px 12px;padding-right:96px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px;border:1px solid #9aa5b1;border-radius:4px;background:#f5f7fa;cursor:pointer}
+.pro{background:#eef6ff;border:1px solid #b6d4fe;border-radius:10px;padding:12px 18px;margin-top:20px}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #d9dde2;color:#52606d;font-size:14px}
+footer .contacts span{margin-right:16px;display:inline-block}
+.note{font-style:italic}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin:6px 0 12px}
+th,td{border:1px solid #d9dde2;padding:4px 7px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:#eef0f2}
+.nw{white-space:nowrap;word-break:normal}
+details{background:#fff;border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.detail{font-family:Consolas,'Courier New',monospace;font-size:13px;background:#f4f5f7;border-radius:6px;padding:6px 9px;white-space:pre-wrap;word-break:break-word}
+.muted{color:#7b8794}
+@media (max-width:600px){main{padding:12px 8px}.top{flex-direction:column;align-items:flex-start}.rating-value{font-size:26px}table{font-size:12px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:12pt}
+ main{max-width:none;padding:0}
+ .top,.card,ul.ok,details,table,ul.plain{box-shadow:none}
+ .top{border:1px solid #d9dde2}
+ .card{border:1px solid #d9dde2;border-left-width:6px}
+ .rating{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ details{border:1px solid #d9dde2}
+ h2{break-after:avoid;page-break-after:avoid}
+}
+</style>
+<script>function copyCmd(b){var t=b.parentNode.querySelector('pre').innerText;if(navigator.clipboard){navigator.clipboard.writeText(t);}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}b.textContent='Скопійовано';setTimeout(function(){b.textContent='Копіювати';},1500);}</script>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="head-text">
+<h1>Детальний звіт про безпеку комп&#39;ютера</h1>
+<div class="meta"><span>Дата: 04.12.2026 14:27</span><span>Комп'ютер: DESKTOP-OWNER</span></div>
+</div>
+</header>
+<section class="rating critical">
+<div class="rating-label">Загальна оцінка</div>
+<div class="rating-value">Критично</div>
+<p>Знайдено 4 критичні проблеми і 11 попереджень.</p>
+</section>
+<h2>Зведення висновків</h2>
+<table>
+<tr><th>Рівень</th><th>Розділ</th><th>Id</th><th>Коротко</th></tr>
+<tr><td><span class="badge critical">Критично</span></td><td>Ліцензія та активатори</td><td><code>lic.kms.home</code></td><td>Office 16 активовано піратським способом</td></tr>
+<tr><td><span class="badge critical">Критично</span></td><td>Мережа та віддалений доступ</td><td><code>net.db.exposed</code></td><td>База даних Redis доступна з мережі</td></tr>
+<tr><td><span class="badge critical">Критично</span></td><td>Мережа та віддалений доступ</td><td><code>net.db.exposed</code></td><td>База даних PostgreSQL доступна з мережі</td></tr>
+<tr><td><span class="badge critical">Критично</span></td><td>Програми</td><td><code>sw.office.unsupported</code></td><td>Microsoft Office більше не отримує оновлень безпеки</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Ліцензія та активатори</td><td><code>lic.hosts.other</code></td><td>Заблоковано сервери перевірки ліцензій програм</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Ліцензія та активатори</td><td><code>lic.repack</code></td><td>Встановлено неофіційні (зламані) збірки програм: 6</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Оновлення Windows</td><td><code>upd.notifyOnly</code></td><td>Оновлення Windows не встановлюються самі</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Оновлення Windows</td><td><code>upd.pending</code></td><td>Є невстановлені оновлення Windows: 1</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Мережа та віддалений доступ</td><td><code>net.rdp.enabled</code></td><td>Увімкнено віддалений робочий стіл</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Мережа та віддалений доступ</td><td><code>net.db.exposed</code></td><td>База даних Firebird доступна з мережі</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Мережа та віддалений доступ</td><td><code>net.remoteTool</code></td><td>Програма віддаленого доступу AnyDesk працює постійно</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Захист системи</td><td><code>sys.secureBoot.off</code></td><td>Безпечне завантаження (Secure Boot) вимкнене</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Захист системи</td><td><code>sys.bitlocker.off</code></td><td>Системний диск не зашифрований</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Автозапуск</td><td><code>auto.suspiciousTasks</code></td><td>Підозрілі завдання в Планувальнику: 2</td></tr>
+<tr><td><span class="badge warning">Попередження</span></td><td>Автозапуск</td><td><code>auto.unsigned</code></td><td>Непідписані програми запускаються автоматично: 1</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Мережа та віддалений доступ</td><td><code>net.llmnr</code></td><td>Увімкнено застарілий спосіб пошуку комп&#39;ютерів у мережі</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Мережа та віддалений доступ</td><td><code>net.netbios</code></td><td>Увімкнено застарілий протокол NetBIOS</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Облікові записи</td><td><code>acc.admin.noPassword</code></td><td>Обліковий запис адміністратора може не мати пароля</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Облікові записи</td><td><code>acc.minPwd0</code></td><td>Мінімальна довжина пароля не задана</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Захист системи</td><td><code>sys.wsh</code></td><td>Увімкнено виконання застарілих скриптів Windows</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Автозапуск</td><td><code>auto.orphanTasks</code></td><td>Завдання в Планувальнику без програми: 1</td></tr>
+<tr><td><span class="badge info">Інформація</span></td><td>Браузери</td><td><code>br.riskyExtensions</code></td><td>Розширення браузера з широким доступом до сайтів: 1</td></tr>
+<tr><td><span class="badge ok">Добре</span></td><td>Ліцензія та активатори</td><td><code>lic.ok</code></td><td>Windows активована легально</td></tr>
+<tr><td><span class="badge ok">Добре</span></td><td>Захист і антивірус</td><td><code>prot.ok</code></td><td>Антивірус ESET Security працює, бази актуальні</td></tr>
+<tr><td><span class="badge ok">Добре</span></td><td>Брандмауер</td><td><code>fw.ok</code></td><td>Брандмауер ESET Брандмауер працює</td></tr>
+<tr><td><span class="badge ok">Добре</span></td><td>Мережа та віддалений доступ</td><td><code>net.smb1.ok</code></td><td>Застарілий протокол SMB1 вимкнений</td></tr>
+<tr><td><span class="badge ok">Добре</span></td><td>Захист системи</td><td><code>sys.hvci.ok</code></td><td>Увімкнено захист пам&#39;яті (цілісність пам&#39;яті)</td></tr>
+</table>
+<h2>Ліцензія та активатори</h2>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>Office 16 активовано піратським способом <code class="muted">lic.kms.home</code></h3>
+<div class="detail">KMS client activation on a non-domain PC. Office 16, Office16ProPlusVL_KMS_Client edition: channel=VOLUME_KMSCLIENT channel, keyChannel=Volume:GVLK, status=Licensed, graceDays=178, kmsHost=&lt;empty&gt;</div>
+<table>
+<tr><th>name</th><th>channel</th><th class="nw">keyChannel</th><th class="nw">status</th><th class="nw">graceDays</th><th>kmsHost</th><th class="nw">kmsClient</th></tr>
+<tr><td>Office 16, Office16ProPlusVL_KMS_Client edition</td><td>VOLUME_KMSCLIENT channel</td><td class="nw">Volume:GVLK</td><td class="nw">Licensed</td><td class="nw">178</td><td></td><td class="nw">так</td></tr>
+</table>
+<details class="fix" open><summary>Як виправити</summary>
+<h4>Перш ніж почати</h4>
+<p>Збережіть копію.</p>
+<h4>Кроки</h4>
+<ol><li>Відкрийте <b>PowerShell</b> від імені адміністратора.</li><li>Виконайте:</li></ol>
+<div class="cmd"><button type="button" class="copy" onclick="copyCmd(this)">Копіювати</button><pre>Get-Service | Select-Object -First 1</pre></div>
+<ul><li><code>перевірка</code> готово</li></ul>
+</details>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Заблоковано сервери перевірки ліцензій програм <code class="muted">lic.hosts.other</code></h3>
+<div class="detail">hosts blocks 18 license/activation host(s): appanalytics.embarcadero.com, comapi.embarcadero.com, external.ws.sanctx.embarcadero.com, getit.embarcadero.com, getit-1032.embarcadero.com, getit-104.embarcadero.com, ide.embarcadero.com, installers.codegear.com, installers.embarcadero.com, license-stage.codegear.com, license.codegear.com, license.embarcadero.com, object.ws.sanctx.embarcadero.com, services.server.v8.srs.sanctuary.codegear.com, track.embarcadero.com, LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com, LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com, RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com</div>
+<ul class="plain">
+<li>appanalytics.embarcadero.com</li>
+<li>comapi.embarcadero.com</li>
+<li>external.ws.sanctx.embarcadero.com</li>
+<li>getit.embarcadero.com</li>
+<li>getit-1032.embarcadero.com</li>
+<li>getit-104.embarcadero.com</li>
+<li>ide.embarcadero.com</li>
+<li>installers.codegear.com</li>
+<li>installers.embarcadero.com</li>
+<li>license-stage.codegear.com</li>
+<li>license.codegear.com</li>
+<li>license.embarcadero.com</li>
+<li>object.ws.sanctx.embarcadero.com</li>
+<li>services.server.v8.srs.sanctuary.codegear.com</li>
+<li>track.embarcadero.com</li>
+<li>LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com</li>
+<li>LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com</li>
+<li>RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com</li>
+</ul>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Встановлено неофіційні (зламані) збірки програм: 6 <code class="muted">lic.repack</code></h3>
+<div class="detail">Uninstall entries with RePack/crack publishers: AIDA64 Business v7.50 [RePack by Andreyonohov]; Embarcadero RAD Studio 10.4 [Lsuper]; Hetman Partition Recovery v4.1 [Hetman Software (RePack by Dodakaedr)]; STDUtility [RePack by Andreyonohov]; TechPowerUp GPU-Z [RePack by Andreyonohov]; WinTools.net Premium 24.12.1 [RePack by Andreyonohov]</div>
+<table>
+<tr><th>name</th><th>publisher</th></tr>
+<tr><td>AIDA64 Business v7.50</td><td>RePack by Andreyonohov</td></tr>
+<tr><td>Embarcadero RAD Studio 10.4</td><td>Lsuper</td></tr>
+<tr><td>Hetman Partition Recovery v4.1</td><td>Hetman Software (RePack by Dodakaedr)</td></tr>
+<tr><td>STDUtility</td><td>RePack by Andreyonohov</td></tr>
+<tr><td>TechPowerUp GPU-Z</td><td>RePack by Andreyonohov</td></tr>
+<tr><td>WinTools.net Premium 24.12.1</td><td>RePack by Andreyonohov</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card ok">
+<h3><span class="badge ok">Добре</span>Windows активована легально <code class="muted">lic.ok</code></h3>
+<div class="detail">Windows(R), Professional edition: channel=RETAIL channel, keyChannel=Retail, status=Licensed, graceDays=0, kmsHost=&lt;empty&gt;</div>
+<table>
+<tr><th>name</th><th>channel</th><th class="nw">keyChannel</th><th class="nw">status</th><th class="nw">graceDays</th><th>kmsHost</th><th class="nw">kmsClient</th></tr>
+<tr><td>Windows(R), Professional edition</td><td>RETAIL channel</td><td class="nw">Retail</td><td class="nw">Licensed</td><td class="nw">0</td><td></td><td class="nw">ні</td></tr>
+</table>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>products <span class="muted">(2)</span></h3>
+<table>
+<tr><th>name</th><th>channel</th><th class="nw">keyChannel</th><th class="nw">status</th><th class="nw">graceDays</th><th>kmsHost</th><th class="nw">kmsClient</th></tr>
+<tr><td>Windows(R), Professional edition</td><td>RETAIL channel</td><td class="nw">Retail</td><td class="nw">Licensed</td><td class="nw">0</td><td></td><td class="nw">ні</td></tr>
+<tr><td>Office 16, Office16ProPlusVL_KMS_Client edition</td><td>VOLUME_KMSCLIENT channel</td><td class="nw">Volume:GVLK</td><td class="nw">Licensed</td><td class="nw">178</td><td></td><td class="nw">так</td></tr>
+</table>
+<h3>kmsRegistry <span class="muted">(1)</span></h3>
+<table>
+<tr><th>path</th><th>value</th></tr>
+<tr><td>HKLM:\SOFTWARE\Microsoft\OfficeSoftwareProtectionPlatform</td><td>&lt;not set&gt;</td></tr>
+</table>
+<h3>ifeoHooks <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>activatorFiles <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>activatorTasks <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>activatorServices <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>defenderExclusions <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>hostsBlocked <span class="muted">(18)</span></h3>
+<ul class="plain">
+<li>appanalytics.embarcadero.com</li>
+<li>comapi.embarcadero.com</li>
+<li>external.ws.sanctx.embarcadero.com</li>
+<li>getit.embarcadero.com</li>
+<li>getit-1032.embarcadero.com</li>
+<li>getit-104.embarcadero.com</li>
+<li>ide.embarcadero.com</li>
+<li>installers.codegear.com</li>
+<li>installers.embarcadero.com</li>
+<li>license-stage.codegear.com</li>
+<li>license.codegear.com</li>
+<li>license.embarcadero.com</li>
+<li>object.ws.sanctx.embarcadero.com</li>
+<li>services.server.v8.srs.sanctuary.codegear.com</li>
+<li>track.embarcadero.com</li>
+<li>LicenseRenewalServicesImpl.services.server.v8.srs.sanctuary.codegear.com</li>
+<li>LicenseUsageServicesImpl.services.server.v8.srs.sanctuary.codegear.com</li>
+<li>RegistrationServicesImpl.services.server.v8.srs.sanctuary.codegear.com</li>
+</ul>
+<h3>repacks <span class="muted">(6)</span></h3>
+<table>
+<tr><th>name</th><th>publisher</th></tr>
+<tr><td>AIDA64 Business v7.50</td><td>RePack by Andreyonohov</td></tr>
+<tr><td>Embarcadero RAD Studio 10.4</td><td>Lsuper</td></tr>
+<tr><td>Hetman Partition Recovery v4.1</td><td>Hetman Software (RePack by Dodakaedr)</td></tr>
+<tr><td>STDUtility</td><td>RePack by Andreyonohov</td></tr>
+<tr><td>TechPowerUp GPU-Z</td><td>RePack by Andreyonohov</td></tr>
+<tr><td>WinTools.net Premium 24.12.1</td><td>RePack by Andreyonohov</td></tr>
+</table>
+<h3>Значення</h3>
+<table>
+<tr><th>partOfDomain</th><td>ні</td></tr>
+</table>
+</details>
+<h2>Захист і антивірус</h2>
+<article class="card ok">
+<h3><span class="badge ok">Добре</span>Антивірус ESET Security працює, бази актуальні <code class="muted">prot.ok</code></h3>
+<div class="detail">Enabled and up to date: ESET Security</div>
+<table>
+<tr><th>name</th><th class="nw">enabled</th><th class="nw">upToDate</th></tr>
+<tr><td>ESET Security</td><td class="nw">так</td><td class="nw">так</td></tr>
+</table>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>avProducts <span class="muted">(2)</span></h3>
+<table>
+<tr><th>name</th><th class="nw">enabled</th><th class="nw">upToDate</th></tr>
+<tr><td>Windows Defender</td><td class="nw">ні</td><td class="nw">так</td></tr>
+<tr><td>ESET Security</td><td class="nw">так</td><td class="nw">так</td></tr>
+</table>
+<h3>exclusions</h3>
+<table>
+<tr><th>paths</th><td></td></tr>
+<tr><th>processes</th><td></td></tr>
+<tr><th>extensions</th><td></td></tr>
+</table>
+<h3>threats <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>Значення</h3>
+<table>
+<tr><th>defender</th><td></td></tr>
+<tr><th>smartScreen</th><td></td></tr>
+</table>
+</details>
+<h2>Оновлення Windows</h2>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Оновлення Windows не встановлюються самі <code class="muted">upd.notifyOnly</code></h3>
+<div class="detail">Policy AUOptions=2 (notify before download).</div>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Є невстановлені оновлення Windows: 1 <code class="muted">upd.pending</code></h3>
+<div class="detail">Pending (non-driver): 2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)</div>
+<ul class="plain">
+<li>2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)</li>
+</ul>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>hotfixes <span class="muted">(2)</span></h3>
+<table>
+<tr><th class="nw">id</th><th>description</th><th class="nw">installedOn</th></tr>
+<tr><td class="nw">KB5132688</td><td>Security Update</td><td class="nw">2026-11-22</td></tr>
+<tr><td class="nw">KB5127690</td><td>Update</td><td class="nw">2026-11-09</td></tr>
+</table>
+<h3>pending <span class="muted">(2)</span></h3>
+<ul class="plain">
+<li>AOC International (Europe) GmbH - Monitor - 7/16/2016 12:00:00 AM - 1.0.0.0</li>
+<li>2026-11 Налаштування динамічного оновлення (KB5132061) (26200.9974)</li>
+</ul>
+<h3>wuService</h3>
+<table>
+<tr><th>status</th><td>Running</td></tr>
+<tr><th>startType</th><td>Automatic</td></tr>
+</table>
+<h3>Значення</h3>
+<table>
+<tr><th>osCaption</th><td>Microsoft Windows 11 Pro</td></tr>
+<tr><th>displayVersion</th><td>25H2</td></tr>
+<tr><th>build</th><td>26200.7462</td></tr>
+<tr><th>isWindows10</th><td>ні</td></tr>
+<tr><th>lastSecurityUpdate</th><td>2026-11-22</td></tr>
+<tr><th>auOptions</th><td>2</td></tr>
+</table>
+</details>
+<h2>Брандмауер</h2>
+<article class="card ok">
+<h3><span class="badge ok">Добре</span>Брандмауер ESET Брандмауер працює <code class="muted">fw.ok</code></h3>
+<div class="detail">Third-party firewall enabled: ESET Брандмауер</div>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>profiles <span class="muted">(3)</span></h3>
+<table>
+<tr><th class="nw">name</th><th class="nw">enabled</th><th class="nw">defaultInbound</th></tr>
+<tr><td class="nw">Domain</td><td class="nw">так</td><td class="nw">NotConfigured</td></tr>
+<tr><td class="nw">Private</td><td class="nw">так</td><td class="nw">NotConfigured</td></tr>
+<tr><td class="nw">Public</td><td class="nw">так</td><td class="nw">NotConfigured</td></tr>
+</table>
+<h3>thirdPartyFirewalls <span class="muted">(1)</span></h3>
+<table>
+<tr><th>name</th><th class="nw">enabled</th></tr>
+<tr><td>ESET Брандмауер</td><td class="nw">так</td></tr>
+</table>
+<h3>inboundAllowRules <span class="muted">(4)</span></h3>
+<table>
+<tr><th>name</th><th>profile</th><th class="nw">protocol</th><th class="nw">port</th><th>program</th></tr>
+<tr><td>AnyDesk</td><td>Public</td><td class="nw">TCP</td><td class="nw">Any</td><td>C:\Program Files (x86)\AnyDesk\AnyDesk.exe</td></tr>
+<tr><td>Redis</td><td>Any</td><td class="nw">Any</td><td class="nw">Any</td><td>C:\Program Files\Redis\redis-server.exe</td></tr>
+<tr><td>SALARIS PostgreSQL 5432</td><td>Domain, Private</td><td class="nw">TCP</td><td class="nw">5432</td><td>Any</td></tr>
+<tr><td>ZeroTier One</td><td>Any</td><td class="nw">Any</td><td class="nw">Any</td><td>C:\ProgramData\ZeroTier\One\zerotier-one_x64.exe</td></tr>
+</table>
+</details>
+<h2>Мережа та віддалений доступ</h2>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>База даних Redis доступна з мережі <code class="muted">net.db.exposed</code></h3>
+<div class="detail">Redis listens on all interfaces (port 6379); an inbound allow rule matches</div>
+<table>
+<tr><th class="nw">proto</th><th class="nw">address</th><th class="nw">port</th><th class="nw">process</th><th>path</th></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">6379</td><td class="nw">redis-server</td><td>C:\Program Files\Redis\redis-server.exe</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>База даних PostgreSQL доступна з мережі <code class="muted">net.db.exposed</code></h3>
+<div class="detail">PostgreSQL listens on all interfaces (port 5432); an inbound allow rule matches</div>
+<table>
+<tr><th class="nw">proto</th><th class="nw">address</th><th class="nw">port</th><th class="nw">process</th><th>path</th></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">5432</td><td class="nw">postgres</td><td>C:\Program Files\PostgreSQL\18\bin\postgres.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">::</td><td class="nw">5432</td><td class="nw">postgres</td><td>C:\Program Files\PostgreSQL\18\bin\postgres.exe</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Увімкнено віддалений робочий стіл <code class="muted">net.rdp.enabled</code></h3>
+<div class="detail">fDenyTSConnections=0, NLA=1, port 3389</div>
+<table>
+<tr><th class="nw">enabled</th><th class="nw">nla</th><th class="nw">port</th></tr>
+<tr><td class="nw">так</td><td class="nw">так</td><td class="nw">3389</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>База даних Firebird доступна з мережі <code class="muted">net.db.exposed</code></h3>
+<div class="detail">Firebird listens on all interfaces (port 3050); no matching inbound allow rule</div>
+<table>
+<tr><th class="nw">proto</th><th class="nw">address</th><th class="nw">port</th><th class="nw">process</th><th>path</th></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">3050</td><td class="nw">fbserver</td><td>C:\Program Files (x86)\Firebird\Firebird_2_5\bin\fbserver.exe</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Програма віддаленого доступу AnyDesk працює постійно <code class="muted">net.remoteTool</code></h3>
+<div class="detail">AnyDesk: service installed, start=Auto</div>
+<table>
+<tr><th class="nw">name</th><th class="nw">service</th><th class="nw">autoStart</th></tr>
+<tr><td class="nw">AnyDesk</td><td class="nw">так</td><td class="nw">так</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Увімкнено застарілий спосіб пошуку комп&#39;ютерів у мережі <code class="muted">net.llmnr</code></h3>
+<div class="detail">LLMNR EnableMulticast not set to 0.</div>
+</article>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Увімкнено застарілий протокол NetBIOS <code class="muted">net.netbios</code></h3>
+<div class="detail">NetBIOS not disabled on: Realtek PCIe GbE Family Controller</div>
+<table>
+<tr><th>adapter</th><th class="nw">option</th></tr>
+<tr><td>Realtek PCIe GbE Family Controller</td><td class="nw">0</td></tr>
+</table>
+</article>
+<article class="card ok">
+<h3><span class="badge ok">Добре</span>Застарілий протокол SMB1 вимкнений <code class="muted">net.smb1.ok</code></h3>
+<div class="detail">SMB1 disabled.</div>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>rdp</h3>
+<table>
+<tr><th>enabled</th><td>так</td></tr>
+<tr><th>nla</th><td>так</td></tr>
+<tr><th>port</th><td>3389</td></tr>
+</table>
+<h3>smb1</h3>
+<table>
+<tr><th>server</th><td>ні</td></tr>
+<tr><th>feature</th><td>Disabled</td></tr>
+</table>
+<h3>netbios <span class="muted">(1)</span></h3>
+<table>
+<tr><th>adapter</th><th class="nw">option</th></tr>
+<tr><td>Realtek PCIe GbE Family Controller</td><td class="nw">0</td></tr>
+</table>
+<h3>shares <span class="muted">(2)</span></h3>
+<table>
+<tr><th class="nw">name</th><th class="nw">path</th><th class="nw">everyone</th></tr>
+<tr><td class="nw">ADMIN$</td><td class="nw">C:\Windows</td><td class="nw">ні</td></tr>
+<tr><td class="nw">C$</td><td class="nw">C:\</td><td class="nw">ні</td></tr>
+</table>
+<h3>listeners <span class="muted">(7)</span></h3>
+<table>
+<tr><th class="nw">proto</th><th class="nw">address</th><th class="nw">port</th><th class="nw">process</th><th>path</th></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">3050</td><td class="nw">fbserver</td><td>C:\Program Files (x86)\Firebird\Firebird_2_5\bin\fbserver.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">3389</td><td class="nw">svchost</td><td>C:\Windows\System32\svchost.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">5432</td><td class="nw">postgres</td><td>C:\Program Files\PostgreSQL\18\bin\postgres.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">::</td><td class="nw">5432</td><td class="nw">postgres</td><td>C:\Program Files\PostgreSQL\18\bin\postgres.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">6379</td><td class="nw">redis-server</td><td>C:\Program Files\Redis\redis-server.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">0.0.0.0</td><td class="nw">7070</td><td class="nw">AnyDesk</td><td>C:\Program Files (x86)\AnyDesk\AnyDesk.exe</td></tr>
+<tr><td class="nw">TCP</td><td class="nw">127.0.0.1</td><td class="nw">6380</td><td class="nw">redis-server</td><td>C:\Program Files\Redis\redis-server.exe</td></tr>
+</table>
+<h3>connections <span class="muted">(1)</span></h3>
+<table>
+<tr><th class="nw">process</th><th class="nw">remote</th><th class="nw">port</th></tr>
+<tr><td class="nw">AnyDesk</td><td class="nw">162.19.171.181</td><td class="nw">443</td></tr>
+</table>
+<h3>dns <span class="muted">(1)</span></h3>
+<table>
+<tr><th class="nw">iface</th><th>servers</th></tr>
+<tr><td class="nw">Ethernet</td><td>127.0.2.2, 127.0.2.3</td></tr>
+</table>
+<h3>proxy</h3>
+<table>
+<tr><th>enabled</th><td>ні</td></tr>
+<tr><th>server</th><td></td></tr>
+<tr><th>pac</th><td></td></tr>
+</table>
+<h3>hostsCustom <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>remoteTools <span class="muted">(1)</span></h3>
+<table>
+<tr><th class="nw">name</th><th class="nw">service</th><th class="nw">autoStart</th></tr>
+<tr><td class="nw">AnyDesk</td><td class="nw">так</td><td class="nw">так</td></tr>
+</table>
+<h3>Значення</h3>
+<table>
+<tr><th>smbSigningRequired</th><td>так</td></tr>
+<tr><th>llmnrDisabled</th><td>ні</td></tr>
+<tr><th>winrm</th><td>Stopped / Manual</td></tr>
+<tr><th>remoteRegistry</th><td>Stopped / Disabled</td></tr>
+</table>
+</details>
+<h2>Облікові записи</h2>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Обліковий запис адміністратора може не мати пароля <code class="muted">acc.admin.noPassword</code></h3>
+<div class="detail">Enabled admin accounts with PasswordRequired=False (flag only, often set by Windows setup; verify manually): &lt;USER&gt;</div>
+<table>
+<tr><th class="nw">name</th><th class="nw">enabled</th><th class="nw">passwordRequired</th><th class="nw">isAdmin</th><th class="nw">lastLogon</th></tr>
+<tr><td class="nw">&lt;USER&gt;</td><td class="nw">так</td><td class="nw">ні</td><td class="nw">так</td><td class="nw">2026-12-04T13:05:08</td></tr>
+</table>
+</article>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Мінімальна довжина пароля не задана <code class="muted">acc.minPwd0</code></h3>
+<div class="detail">net accounts: Minimum password length 0.</div>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>users <span class="muted">(2)</span></h3>
+<table>
+<tr><th class="nw">name</th><th class="nw">enabled</th><th class="nw">passwordRequired</th><th class="nw">isAdmin</th><th class="nw">lastLogon</th></tr>
+<tr><td class="nw">&lt;USER&gt;</td><td class="nw">так</td><td class="nw">ні</td><td class="nw">так</td><td class="nw">2026-12-04T13:05:08</td></tr>
+<tr><td class="nw">Administrator</td><td class="nw">ні</td><td class="nw">так</td><td class="nw">так</td><td class="nw"></td></tr>
+</table>
+<h3>uac</h3>
+<table>
+<tr><th>enableLua</th><td>1</td></tr>
+<tr><th>consentAdmin</th><td>5</td></tr>
+<tr><th>secureDesktop</th><td>1</td></tr>
+</table>
+<h3>Значення</h3>
+<table>
+<tr><th>minPasswordLength</th><td>0</td></tr>
+<tr><th>autoAdminLogon</th><td>ні</td></tr>
+<tr><th>plaintextPassword</th><td>ні</td></tr>
+</table>
+</details>
+<h2>Захист системи</h2>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Безпечне завантаження (Secure Boot) вимкнене <code class="muted">sys.secureBoot.off</code></h3>
+<div class="detail">Confirm-SecureBootUEFI = False</div>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Системний диск не зашифрований <code class="muted">sys.bitlocker.off</code></h3>
+<div class="detail">BitLocker on C:: protection=Off, status=FullyDecrypted</div>
+<table>
+<tr><th class="nw">mount</th><th class="nw">protection</th><th class="nw">status</th></tr>
+<tr><td class="nw">C:</td><td class="nw">Off</td><td class="nw">FullyDecrypted</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Увімкнено виконання застарілих скриптів Windows <code class="muted">sys.wsh</code></h3>
+<div class="detail">Windows Script Host Enabled != 0.</div>
+</article>
+<article class="card ok">
+<h3><span class="badge ok">Добре</span>Увімкнено захист пам&#39;яті (цілісність пам&#39;яті) <code class="muted">sys.hvci.ok</code></h3>
+<div class="detail">VBS running, HVCI enabled.</div>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>tpm</h3>
+<table>
+<tr><th>present</th><td>так</td></tr>
+<tr><th>ready</th><td>так</td></tr>
+</table>
+<h3>bitlocker <span class="muted">(2)</span></h3>
+<table>
+<tr><th class="nw">mount</th><th class="nw">protection</th><th class="nw">status</th></tr>
+<tr><td class="nw">C:</td><td class="nw">Off</td><td class="nw">FullyDecrypted</td></tr>
+<tr><td class="nw">D:</td><td class="nw">Off</td><td class="nw">FullyDecrypted</td></tr>
+</table>
+<h3>Значення</h3>
+<table>
+<tr><th>secureBoot</th><td>ні</td></tr>
+<tr><th>vbsRunning</th><td>так</td></tr>
+<tr><th>hvci</th><td>так</td></tr>
+<tr><th>lsaPpl</th><td>так</td></tr>
+<tr><th>wshEnabled</th><td>так</td></tr>
+<tr><th>autorunRestricted</th><td>ні</td></tr>
+<tr><th>systemDrive</th><td>C:</td></tr>
+</table>
+</details>
+<h2>Автозапуск</h2>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Підозрілі завдання в Планувальнику: 2 <code class="muted">auto.suspiciousTasks</code></h3>
+<div class="detail">Heuristically flagged tasks: \Winhance\BloatRemoval [script interpreter with suspicious arguments]; \Winhance\EdgeRemoval [script interpreter with suspicious arguments]</div>
+<table>
+<tr><th>task</th><th>runAs</th><th>signer</th><th>flags</th><th>action</th></tr>
+<tr><td>\Winhance\BloatRemoval</td><td>SYSTEM Highest</td><td>Microsoft Windows</td><td>script interpreter with suspicious arguments</td><td>powershell.exe -ExecutionPolicy Bypass -NoProfile -Command &quot;iex(...BloatRemoval.ps1)&quot;</td></tr>
+<tr><td>\Winhance\EdgeRemoval</td><td>SYSTEM Highest</td><td>Microsoft Windows</td><td>script interpreter with suspicious arguments</td><td>powershell.exe -ExecutionPolicy Bypass -File &quot;C:\ProgramData\Winhance\Scripts\EdgeRemoval.ps1&quot;</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Непідписані програми запускаються автоматично: 1 <code class="muted">auto.unsigned</code></h3>
+<div class="detail">Unsigned startup entries/services: VoxClub Tray Utility</div>
+<table>
+<tr><th>name</th><th class="nw">location</th><th class="nw">signer</th><th>command</th></tr>
+<tr><td>VoxClub Tray Utility</td><td class="nw">HKU\...\Run</td><td class="nw">UNSIGNED/NotSigned</td><td>C:\Program Files\VoxClub\VoxTray.exe</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Завдання в Планувальнику без програми: 1 <code class="muted">auto.orphanTasks</code></h3>
+<div class="detail">Tasks whose action file is missing: \Microsoft\Windows\UpdateOrchestrator\USO_UxBroker</div>
+<table>
+<tr><th>task</th><th>runAs</th><th>signer</th><th>flags</th><th>action</th></tr>
+<tr><td>\Microsoft\Windows\UpdateOrchestrator\USO_UxBroker</td><td>SYSTEM Limited</td><td>FILE NOT FOUND</td><td>file missing (orphan task)</td><td>%systemroot%\system32\MusNotification.exe</td></tr>
+</table>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>startup <span class="muted">(1)</span></h3>
+<table>
+<tr><th>name</th><th class="nw">location</th><th class="nw">signer</th><th>command</th></tr>
+<tr><td>VoxClub Tray Utility</td><td class="nw">HKU\...\Run</td><td class="nw">UNSIGNED/NotSigned</td><td>C:\Program Files\VoxClub\VoxTray.exe</td></tr>
+</table>
+<h3>suspiciousTasks <span class="muted">(3)</span></h3>
+<table>
+<tr><th>task</th><th>runAs</th><th>signer</th><th>flags</th><th>action</th></tr>
+<tr><td>\Winhance\BloatRemoval</td><td>SYSTEM Highest</td><td>Microsoft Windows</td><td>script interpreter with suspicious arguments</td><td>powershell.exe -ExecutionPolicy Bypass -NoProfile -Command &quot;iex(...BloatRemoval.ps1)&quot;</td></tr>
+<tr><td>\Winhance\EdgeRemoval</td><td>SYSTEM Highest</td><td>Microsoft Windows</td><td>script interpreter with suspicious arguments</td><td>powershell.exe -ExecutionPolicy Bypass -File &quot;C:\ProgramData\Winhance\Scripts\EdgeRemoval.ps1&quot;</td></tr>
+<tr><td>\Microsoft\Windows\UpdateOrchestrator\USO_UxBroker</td><td>SYSTEM Limited</td><td>FILE NOT FOUND</td><td>file missing (orphan task)</td><td>%systemroot%\system32\MusNotification.exe</td></tr>
+</table>
+<h3>services <span class="muted">(1)</span></h3>
+<table>
+<tr><th class="nw">name</th><th class="nw">display</th><th class="nw">state</th><th class="nw">start</th><th>account</th><th class="nw">signer</th><th>path</th></tr>
+<tr><td class="nw">Redis</td><td class="nw">Redis</td><td class="nw">Running</td><td class="nw">Auto</td><td>NT AUTHORITY\NetworkService</td><td class="nw">MSOpenTech</td><td>C:\Program Files\Redis\redis-server.exe</td></tr>
+</table>
+<h3>unquotedServices <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+<h3>processes <span class="muted">(1)</span></h3>
+<table>
+<tr><th class="nw">name</th><th class="nw">count</th><th class="nw">signer</th><th>path</th></tr>
+<tr><td class="nw">claude</td><td class="nw">9</td><td class="nw">Anthropic</td><td>C:\Users\&lt;USER&gt;\AppData\Local\AnthropicClaude\claude.exe</td></tr>
+</table>
+</details>
+<h2>Програми</h2>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>Microsoft Office більше не отримує оновлень безпеки <code class="muted">sw.office.unsupported</code></h3>
+<div class="detail">Unsupported Office: Microsoft Office профессиональный плюс 2016 16.0.4266.1001</div>
+<table>
+<tr><th>name</th><th class="nw">version</th><th>publisher</th><th class="nw">installDate</th></tr>
+<tr><td>Microsoft Office профессиональный плюс 2016</td><td class="nw">16.0.4266.1001</td><td>Microsoft Corporation</td><td class="nw">2025-08-03</td></tr>
+</table>
+<p class="muted">Інструкцій для цієї знахідки ще немає.</p>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>programs <span class="muted">(3)</span></h3>
+<table>
+<tr><th>name</th><th class="nw">version</th><th>publisher</th><th class="nw">installDate</th></tr>
+<tr><td>Microsoft Office профессиональный плюс 2016</td><td class="nw">16.0.4266.1001</td><td>Microsoft Corporation</td><td class="nw">2025-08-03</td></tr>
+<tr><td>Redis on Windows</td><td class="nw">3.0.504</td><td>MSOpenTech</td><td class="nw">2026-02-24</td></tr>
+<tr><td>AnyDesk</td><td class="nw">9.0</td><td>AnyDesk Software GmbH</td><td class="nw"></td></tr>
+</table>
+<h3>msix <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+</details>
+<h2>Браузери</h2>
+<article class="card info">
+<h3><span class="badge info">Інформація</span>Розширення браузера з широким доступом до сайтів: 1 <code class="muted">br.riskyExtensions</code></h3>
+<div class="detail">Extensions with broad permissions: Brave/Bitwarden</div>
+<table>
+<tr><th class="nw">browser</th><th class="nw">profile</th><th>id</th><th class="nw">name</th><th class="nw">version</th><th class="nw">mv</th><th>permissions</th></tr>
+<tr><td class="nw">Brave</td><td class="nw">Default</td><td>nngceckbapebfimnlniiiahkandclblb</td><td class="nw">Bitwarden</td><td class="nw">2026.11.0</td><td class="nw">3</td><td>tabs, storage, &lt;all_urls&gt;</td></tr>
+</table>
+</article>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>chromium <span class="muted">(1)</span></h3>
+<table>
+<tr><th class="nw">browser</th><th class="nw">profile</th><th>id</th><th class="nw">name</th><th class="nw">version</th><th class="nw">mv</th><th>permissions</th></tr>
+<tr><td class="nw">Brave</td><td class="nw">Default</td><td>nngceckbapebfimnlniiiahkandclblb</td><td class="nw">Bitwarden</td><td class="nw">2026.11.0</td><td class="nw">3</td><td>tabs, storage, &lt;all_urls&gt;</td></tr>
+</table>
+<h3>firefox <span class="muted">(0)</span></h3>
+<p class="muted">порожньо</p>
+</details>
+<h2>Політики реєстру</h2>
+<details>
+<summary>Інші політики (1)</summary>
+<p class="muted">Політики, що не потребують уваги: відомі програмі зі звичайним значенням, ті, що оцінюються в інших розділах, і невідомі програмі — зазвичай це налаштування окремих програм або функцій Windows, які на безпеку не впливають.</p>
+<table>
+<tr><th class="nw">параметр</th><th class="nw">значення</th><th>примітка</th><th>розділ реєстру</th></tr>
+<tr><td class="nw">AUOptions</td><td class="nw">2</td><td>Режим автоматичних оновлень — див. розділ «Оновлення Windows»</td><td>HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU</td></tr>
+</table>
+</details>
+<details>
+<summary>Всі дані розділу</summary>
+<p class="muted">Усе, що зібрала перевірка, без обробки — для глибшого аналізу. Висновки з цих даних наведено вище.</p>
+<h3>entries <span class="muted">(1)</span></h3>
+<table>
+<tr><th>key</th><th class="nw">name</th><th class="nw">value</th></tr>
+<tr><td>HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU</td><td class="nw">AUOptions</td><td class="nw">2</td></tr>
+</table>
+</details>
+<h2>Технічна інформація</h2>
+<table>
+<tr><th>Розділ</th><th>Стан</th><th>Тривалість, с</th><th>Помилка</th></tr>
+<tr><td>Ліцензія та активатори</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Захист і антивірус</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Оновлення Windows</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Брандмауер</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Мережа та віддалений доступ</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Облікові записи</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Захист системи</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Автозапуск</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Програми</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Браузери</td><td>виконано</td><td>0.0</td><td></td></tr>
+<tr><td>Політики реєстру</td><td>виконано</td><td>0.0</td><td></td></tr>
+</table>
+<p class="muted">Версія програми: 0.1.0</p>
+<footer>
+<div class="contacts"><span>Ліцензія: Test User</span></div>
+<p class="note">Створено WinAudit 0.1.0. Звіт не гарантує відсутності шкідливих програм.</p>
+</footer>
+</main>
+</body>
+</html>

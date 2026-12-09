@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Короткий звіт про безпеку комп&#39;ютера</title>
+<style>
+
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#1f2933;font:15px/1.55 'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:24px;margin:2px 0 6px}
+h2{font-size:19px;margin:30px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+.top{display:flex;gap:18px;align-items:center;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.logo{max-height:64px;max-width:160px}
+.service{font-weight:600;color:#52606d}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:#52606d;font-size:14px}
+.rating{margin:18px 0;border-radius:12px;padding:18px 22px;color:#fff}
+.rating p{margin:6px 0 0;font-size:16px}
+.rating-label{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.rating-value{font-size:32px;font-weight:700;line-height:1.2}
+.rating.critical{background:#c62828}
+.rating.risk{background:#e67e00}
+.rating.good{background:#2e7d32}
+.card{background:#fff;border-radius:10px;padding:14px 18px;margin:0 0 12px;border-left:6px solid #9aa5b1;box-shadow:0 1px 3px rgba(0,0,0,.08);break-inside:avoid;page-break-inside:avoid}
+.card.critical{border-left-color:#c62828}
+.card.warning{border-left-color:#e67e00}
+.card.info{border-left-color:#4c7bd9}
+.card.ok{border-left-color:#2e7d32}
+.card h3{margin:0 0 6px}
+.card p{margin:4px 0}
+.badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;border-radius:10px;padding:1px 9px;margin-right:8px;color:#fff;background:#9aa5b1;vertical-align:middle}
+.badge.critical{background:#c62828}.badge.warning{background:#e67e00}.badge.info{background:#4c7bd9}.badge.ok{background:#2e7d32}
+.label{font-weight:600}
+ul.ok{list-style:none;padding:0;margin:0;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+ul.ok li{padding:9px 16px;border-bottom:1px solid #eef0f2}
+ul.ok li:last-child{border-bottom:0}
+ul.ok li:before{content:'\2714';color:#2e7d32;font-weight:700;margin-right:10px}
+ul.plain{background:#fff;border-radius:10px;padding:10px 16px 10px 34px;margin:0}
+.comment{background:#fffbea;border:1px solid #f0d878;border-radius:10px;padding:14px 18px}
+.fix{background:#f3f8f3;border:1px solid #cfe3cf;border-radius:8px;padding:6px 12px;margin-top:10px}
+.fix summary{color:#1b5e20}
+.fix h4{margin:12px 0 4px;font-size:15px}
+.cmd{position:relative;margin:6px 0}
+.cmd pre{background:#1f2933;color:#e4e7eb;border-radius:6px;padding:10px 12px;padding-right:96px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px;border:1px solid #9aa5b1;border-radius:4px;background:#f5f7fa;cursor:pointer}
+.pro{background:#eef6ff;border:1px solid #b6d4fe;border-radius:10px;padding:12px 18px;margin-top:20px}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #d9dde2;color:#52606d;font-size:14px}
+footer .contacts span{margin-right:16px;display:inline-block}
+.note{font-style:italic}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin:6px 0 12px}
+th,td{border:1px solid #d9dde2;padding:4px 7px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:#eef0f2}
+.nw{white-space:nowrap;word-break:normal}
+details{background:#fff;border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.detail{font-family:Consolas,'Courier New',monospace;font-size:13px;background:#f4f5f7;border-radius:6px;padding:6px 9px;white-space:pre-wrap;word-break:break-word}
+.muted{color:#7b8794}
+@media (max-width:600px){main{padding:12px 8px}.top{flex-direction:column;align-items:flex-start}.rating-value{font-size:26px}table{font-size:12px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:12pt}
+ main{max-width:none;padding:0}
+ .top,.card,ul.ok,details,table,ul.plain{box-shadow:none}
+ .top{border:1px solid #d9dde2}
+ .card{border:1px solid #d9dde2;border-left-width:6px}
+ .rating{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ details{border:1px solid #d9dde2}
+ h2{break-after:avoid;page-break-after:avoid}
+}
+</style>
+<script>function copyCmd(b){var t=b.parentNode.querySelector('pre').innerText;if(navigator.clipboard){navigator.clipboard.writeText(t);}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}b.textContent='Скопійовано';setTimeout(function(){b.textContent='Копіювати';},1500);}</script>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="head-text">
+<h1>Короткий звіт про безпеку комп&#39;ютера</h1>
+<div class="meta"><span>Дата: 04.12.2026 14:27</span><span>Комп'ютер: DESKTOP-OWNER</span></div>
+</div>
+</header>
+<section class="rating critical">
+<div class="rating-label">Загальна оцінка</div>
+<div class="rating-value">Критично</div>
+<p>Знайдено 4 критичні проблеми і 11 попереджень.</p>
+</section>
+<h2>Що потребує уваги</h2>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>Office 16 активовано піратським способом</h3>
+<p><span class="label">Чим загрожує:</span> Програми для «безкоштовної» активації працюють з повними правами системи і часто містять віруси, програми-шпигуни або дають зловмисникам доступ до комп&#39;ютера.</p>
+<p><span class="label">Що робити:</span> Купити ліцензію або перейти на безкоштовну альтернативу, видалити сліди активатора і перевірити комп&#39;ютер антивірусом.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>База даних Redis доступна з мережі</h3>
+<p><span class="label">Чим загрожує:</span> Брандмауер пропускає підключення до бази даних ззовні; її можуть зламати й викрасти або зашифрувати дані.</p>
+<p><span class="label">Що робити:</span> Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп&#39;ютера, або обмежити доступ правилом брандмауера.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>База даних PostgreSQL доступна з мережі</h3>
+<p><span class="label">Чим загрожує:</span> Брандмауер пропускає підключення до бази даних ззовні; її можуть зламати й викрасти або зашифрувати дані.</p>
+<p><span class="label">Що робити:</span> Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп&#39;ютера, або обмежити доступ правилом брандмауера.</p>
+</article>
+<article class="card critical">
+<h3><span class="badge critical">Критично</span>Microsoft Office більше не отримує оновлень безпеки</h3>
+<p><span class="label">Чим загрожує:</span> Через документи Word і Excel часто поширюються віруси; без оновлень діри в Office не виправляються.</p>
+<p><span class="label">Що робити:</span> Перейти на Microsoft 365 або на безкоштовний офісний пакет (OnlyOffice, LibreOffice).</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Заблоковано сервери перевірки ліцензій програм</h3>
+<p><span class="label">Чим загрожує:</span> Це типова ознака зламаної програми; зламане ПЗ — поширене джерело вірусів.</p>
+<p><span class="label">Що робити:</span> Очистити файл hosts від цих записів, видалити зламану програму або купити ліцензію.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Встановлено неофіційні (зламані) збірки програм: 6</h3>
+<p><span class="label">Чим загрожує:</span> Зламані збірки завантажують з неперевірених сайтів; вони часто містять віруси або майнери.</p>
+<p><span class="label">Що робити:</span> Видалити або замінити офіційними версіями: AIDA64 Business v7.50, Embarcadero RAD Studio 10.4, Hetman Partition Recovery v4.1, STDUtility, TechPowerUp GPU-Z та ще 1.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Оновлення Windows не встановлюються самі</h3>
+<p><span class="label">Чим загрожує:</span> Система лише повідомляє про оновлення; про них легко забути, і захист відстає.</p>
+<p><span class="label">Що робити:</span> Прибрати обмеження, щоб оновлення встановлювалися автоматично.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Є невстановлені оновлення Windows: 1</h3>
+<p><span class="label">Чим загрожує:</span> Поки оновлення не встановлені, система вразлива.</p>
+<p><span class="label">Що робити:</span> Встановити оновлення через «Windows Update» і перезавантажити комп&#39;ютер.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Увімкнено віддалений робочий стіл</h3>
+<p><span class="label">Чим загрожує:</span> Зловмисник може намагатися підібрати пароль і керувати комп&#39;ютером.</p>
+<p><span class="label">Що робити:</span> Вимкнути, якщо віддаленим доступом не користуєтеся; інакше — надійний пароль і доступ лише через VPN.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>База даних Firebird доступна з мережі</h3>
+<p><span class="label">Чим загрожує:</span> Зараз брандмауер, ймовірно, блокує підключення, але одне змінене правило відкриє базу даних для всієї мережі.</p>
+<p><span class="label">Що робити:</span> Налаштувати базу даних так, щоб вона приймала підключення лише з цього комп&#39;ютера, або обмежити доступ правилом брандмауера.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Програма віддаленого доступу AnyDesk працює постійно</h3>
+<p><span class="label">Чим загрожує:</span> Якщо пароль доступу слабкий або його дізнаються шахраї, вони зможуть керувати комп&#39;ютером.</p>
+<p><span class="label">Що робити:</span> Вимкнути автозапуск або видалити програму, якщо постійний доступ не потрібен; встановити надійний пароль.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Безпечне завантаження (Secure Boot) вимкнене</h3>
+<p><span class="label">Чим загрожує:</span> Шкідливі програми можуть запускатися ще до старту Windows і антивірусу.</p>
+<p><span class="label">Що робити:</span> Увімкнути Secure Boot у налаштуваннях UEFI (BIOS).</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Системний диск не зашифрований</h3>
+<p><span class="label">Чим загрожує:</span> Якщо ноутбук або диск вкрадуть, усі файли можна буде прочитати.</p>
+<p><span class="label">Що робити:</span> Увімкнути шифрування диска (BitLocker або «Шифрування пристрою») і зберегти ключ відновлення.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Підозрілі завдання в Планувальнику: 2</h3>
+<p><span class="label">Чим загрожує:</span> Завдання, що запускають скрипти в обхід захисту або непідписані програми, можуть належати шкідливому ПЗ.</p>
+<p><span class="label">Що робити:</span> Переглянути ці завдання й видалити ті, що не належать відомим вам програмам.</p>
+</article>
+<article class="card warning">
+<h3><span class="badge warning">Попередження</span>Непідписані програми запускаються автоматично: 1</h3>
+<p><span class="label">Чим загрожує:</span> Справжність таких програм неможливо перевірити; під них часто маскуються віруси.</p>
+<p><span class="label">Що робити:</span> Перевірити ці програми (наприклад, на virustotal.com) і прибрати з автозапуску непотрібні.</p>
+</article>
+<section class="pro">
+<h3>Як виправити ці проблеми?</h3>
+<p>У WinAudit Pro — детальний звіт з покроковими інструкціями до кожної проблеми.</p>
+<p>Telegram-бот: t.me/WinAuditProBot · сайт: winaudit.pages.dev</p>
+</section>
+<h2>Що в порядку</h2>
+<ul class="ok">
+<li>Windows активована легально</li>
+<li>Антивірус ESET Security працює, бази актуальні</li>
+<li>Брандмауер ESET Брандмауер працює</li>
+<li>Застарілий протокол SMB1 вимкнений</li>
+<li>Увімкнено захист пам&#39;яті (цілісність пам&#39;яті)</li>
+</ul>
+<footer>
+<p class="note">Створено WinAudit 0.1.0. Звіт не гарантує відсутності шкідливих програм.</p>
+</footer>
+</main>
+</body>
+</html>
