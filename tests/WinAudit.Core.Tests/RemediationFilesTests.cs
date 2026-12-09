@@ -53,7 +53,7 @@ public class RemediationFilesTests
         var src = Path.Combine(RepoRoot(), "src", "WinAudit.Core");
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var f in Directory.GetFiles(Path.Combine(src, "Rules"), "*.cs"))
-            foreach (Match m in Regex.Matches(File.ReadAllText(f), "R\\.F(?:K|Text)?\\(\"([^\"]+)\",(?:\\s*\"[^\"]*\",)?[^,\\n]*Severity\\.Critical"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), "R\\.F(?:K|Text)?\\(\"([^\"]+)\",[^\\n]*?Severity\\.Critical"))
                 ids.Add(m.Groups[1].Value);
         foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(src, "Policies", "PolicyCatalog.cs")), "Id = \"([^\"]+)\", Severity = Severity\\.Critical"))
             ids.Add(m.Groups[1].Value);
@@ -147,7 +147,7 @@ public class RemediationFilesTests
         var src = Path.Combine(RepoRoot(), "src", "WinAudit.Core");
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var f in Directory.GetFiles(Path.Combine(src, "Rules"), "*.cs"))
-            foreach (Match m in Regex.Matches(File.ReadAllText(f), "R\\.F(?:K|Text)?\\(\"([^\"]+)\",(?:\\s*\"[^\"]*\",)?[^,\\n]*Severity\\.Warning"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), "R\\.F(?:K|Text)?\\(\"([^\"]+)\",[^\\n]*?Severity\\.Warning"))
                 ids.Add(m.Groups[1].Value);
         foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(src, "Policies", "PolicyCatalog.cs")), "Id = \"([^\"]+)\", Severity = Severity\\.Warning"))
             ids.Add(m.Groups[1].Value);
