@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeD1 } from './d1-fake.js';
+import { createStore } from '../lib/store.js';
+
+const order = (o = {}) => ({ chat_id: 1, who: '@a', name: 'A', code: 'WA1-X', amount_uah: 0, created: '2026-12-09T10:00:00Z', ...o });
+
+test('countDownload adds up a day and downloadStats splits today, 7, 30 days and total', async () => {
+  const s = createStore(makeD1());
+  await s.countDownload('2026-12-09');
+  await s.countDownload('2026-12-09');
+  await s.countDownload('2026-12-03');   // 6 days before: inside 7
+  await s.countDownload('2026-12-02');   // 7 days before: outside 7, inside 30
+  await s.countDownload('2026-11-01');   // outside 30
+  assert.deepEqual(await s.downloadStats('2026-12-09'), { today: 2, d7: 3, d30: 4, total: 5 });
+});
+
+test('downloadStats is all zeros on an empty database', async () => {
+  assert.deepEqual(await createStore(makeD1()).downloadStats('2026-12-09'), { today: 0, d7: 0, d30: 0, total: 0 });
+});
+
+test('markSeen is true once per update id', async () => {
+  const s = createStore(makeD1());
+  assert.equal(await s.markSeen(5), true);
+  assert.equal(await s.markSeen(5), false);
+});
+
+test('chat state round-trips and defaults to null', async () => {
+  const s = createStore(makeD1());
+  assert.equal(await s.getChat(7), null);
+  await s.setChat(7, { state: 'ask_code', name: 'Іван' });
+  assert.deepEqual(await s.getChat(7), { state: 'ask_code', name: 'Іван', code: null, order_id: null });
+  await s.setChat(7, { state: 'idle' });
+  assert.deepEqual(await s.getChat(7), { state: 'idle', name: null, code: null, order_id: null });
+});
+
+test('openOrderByCode sees new and sent orders, not rejected ones', async () => {
+  const s = createStore(makeD1());
+  const a = await s.createOrder(order({ code: 'WA1-A' }));
+  const b = await s.createOrder(order({ code: 'WA1-B' }));
+  const c = await s.createOrder(order({ code: 'WA1-C' }));
+  await s.setOrderStatus(b, 'sent', '2026-12-09T11:00:00Z');
+  await s.setOrderStatus(c, 'rejected', '2026-12-09T11:00:00Z');
+  assert.equal((await s.openOrderByCode('WA1-A')).id, a);
+  assert.equal((await s.openOrderByCode('WA1-B')).id, b);
+  assert.equal(await s.openOrderByCode('WA1-C'), null);
+});
+
+test('openOrdersCount counts only new orders of the chat; newOrders lists them oldest first', async () => {
+  const s = createStore(makeD1());
+  const a = await s.createOrder(order({ code: 'WA1-A' }));
+  const b = await s.createOrder(order({ code: 'WA1-B' }));
+  await s.createOrder(order({ chat_id: 2, code: 'WA1-C' }));
+  await s.setOrderStatus(b, 'sent', 'x');
+  assert.equal(await s.openOrdersCount(1), 1);
+  assert.deepEqual((await s.newOrders(20)).map((o) => o.id), [a, 3]);
+});
+
+test('orderStats counts by status and sums paid sent orders; lastOrder is the newest of the chat', async () => {
+  const s = createStore(makeD1());
+  const a = await s.createOrder(order({ code: 'WA1-A', amount_uah: 1050 }));
+  const b = await s.createOrder(order({ code: 'WA1-B', amount_uah: 0 }));
+  await s.createOrder(order({ code: 'WA1-C', amount_uah: 1050 }));
+  await s.setOrderStatus(a, 'sent', 'x');
+  await s.setOrderStatus(b, 'rejected', 'x');
+  assert.deepEqual(await s.orderStats(), { new: 1, sent: 1, rejected: 1, paidUah: 1050 });
+  assert.equal((await s.lastOrder(1)).code, 'WA1-C');
+  assert.equal(await s.lastOrder(99), null);
+  assert.equal((await s.getOrder(a)).status, 'sent');
+});
