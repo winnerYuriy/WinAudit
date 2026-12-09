@@ -30,13 +30,18 @@ export function createStore(db) {
     },
 
     async getChat(chatId) {
-      return q('SELECT state, name, code, order_id, card_msg FROM chats WHERE chat_id = ?', chatId).first();
+      return q('SELECT state, name, code, order_id, card_msg, lang FROM chats WHERE chat_id = ?', chatId).first();
     },
 
     async setChat(chatId, { state, name = null, code = null, order_id = null, card_msg = null }) {
       await q('INSERT INTO chats (chat_id, state, name, code, order_id, card_msg) VALUES (?, ?, ?, ?, ?, ?) '
         + 'ON CONFLICT(chat_id) DO UPDATE SET state = excluded.state, name = excluded.name, code = excluded.code, order_id = excluded.order_id, card_msg = excluded.card_msg',
       chatId, state, name, code, order_id, card_msg).run();
+    },
+
+    /** The chat's language; kept apart from setChat, which resets everything else. */
+    async setLang(chatId, lang) {
+      await q("INSERT INTO chats (chat_id, state, lang) VALUES (?, 'idle', ?) ON CONFLICT(chat_id) DO UPDATE SET lang = excluded.lang", chatId, lang).run();
     },
 
     async openOrderByCode(code) {
@@ -47,9 +52,9 @@ export function createStore(db) {
       return (await q("SELECT COUNT(*) AS n FROM orders WHERE chat_id = ? AND status = 'new'", chatId).first('n')) ?? 0;
     },
 
-    async createOrder({ chat_id, who, name, code, amount_uah, created }) {
-      const r = await q("INSERT INTO orders (chat_id, who, name, code, amount_uah, status, created) VALUES (?, ?, ?, ?, ?, 'new', ?)",
-        chat_id, who, name, code, amount_uah, created).run();
+    async createOrder({ chat_id, who, name, code, amount_uah, amount_usd = 0, lang = 'uk', receipt_msg = null, created }) {
+      const r = await q("INSERT INTO orders (chat_id, who, name, code, amount_uah, amount_usd, lang, receipt_msg, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?)",
+        chat_id, who, name, code, amount_uah, amount_usd, lang, receipt_msg, created).run();
       return r.meta.last_row_id;
     },
 
@@ -68,8 +73,12 @@ export function createStore(db) {
     async orderStats() {
       const rows = (await q('SELECT status, COUNT(*) AS n FROM orders GROUP BY status').all()).results;
       const by = Object.fromEntries(rows.map((r) => [r.status, r.n]));
-      const paid = await q("SELECT COALESCE(SUM(amount_uah), 0) AS n FROM orders WHERE status = 'sent'").first('n');
-      return { new: by.new ?? 0, sent: by.sent ?? 0, rejected: by.rejected ?? 0, paidUah: paid ?? 0 };
+      const paid = await q("SELECT COALESCE(SUM(amount_uah), 0) AS uah, COALESCE(SUM(amount_usd), 0) AS usd FROM orders WHERE status = 'sent'").first();
+      return { new: by.new ?? 0, sent: by.sent ?? 0, rejected: by.rejected ?? 0, paidUah: paid?.uah ?? 0, paidUsd: paid?.usd ?? 0 };
+    },
+
+    async lastNewOrder(chatId) {
+      return q("SELECT * FROM orders WHERE chat_id = ? AND status = 'new' ORDER BY id DESC LIMIT 1", chatId).first();
     },
 
     async lastOrder(chatId) {

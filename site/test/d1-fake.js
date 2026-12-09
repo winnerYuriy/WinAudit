@@ -1,12 +1,13 @@
-// In-memory stand-in for a Cloudflare D1 binding, backed by node:sqlite with the real schema.
+// In-memory stand-in for a Cloudflare D1 binding, backed by node:sqlite with the real migrations applied in order.
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-const SCHEMA = readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
+const DIR = new URL('../migrations/', import.meta.url);
+const MIGRATIONS = readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(new URL(f, DIR), 'utf8'));
 
 export function makeD1() {
   const db = new DatabaseSync(':memory:');
-  db.exec(SCHEMA);
+  for (const sql of MIGRATIONS) db.exec(sql);
   const statement = (sql, params = []) => ({
     bind: (...p) => statement(sql, p),
     async run() { const r = db.prepare(sql).run(...params); return { success: true, meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } }; },

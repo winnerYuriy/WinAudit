@@ -29,7 +29,7 @@ mkdirSync(SITE + 'public/files', { recursive: true });
 if (!existsSync(SITE + 'public/files/WinAudit.zip')) writeFileSync(SITE + 'public/files/WinAudit.zip', 'PK-e2e');
 
 const npx = (args) => execFileSync('npx', ['-y', 'wrangler@4', ...args], { cwd: SITE, stdio: 'pipe' }).toString();
-npx(['d1', 'execute', 'winaudit', '--local', '--file', 'schema.sql']);
+npx(['d1', 'migrations', 'apply', 'winaudit', '--local']);
 npx(['d1', 'execute', 'winaudit', '--local', '--command', 'DELETE FROM orders; DELETE FROM chats; DELETE FROM seen; DELETE FROM downloads; DELETE FROM sqlite_sequence;']);
 
 const dev = spawn('npx', ['-y', 'wrangler@4', 'pages', 'dev', '--port', String(DEV_PORT), '--ip', '127.0.0.1'], { cwd: SITE, stdio: ['ignore', 'pipe', 'pipe'], detached: true });

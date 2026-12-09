@@ -29,9 +29,9 @@ test('chat state round-trips and defaults to null', async () => {
   const s = createStore(makeD1());
   assert.equal(await s.getChat(7), null);
   await s.setChat(7, { state: 'ask_code', name: 'Іван' });
-  assert.deepEqual(await s.getChat(7), { state: 'ask_code', name: 'Іван', code: null, order_id: null, card_msg: null });
+  assert.deepEqual(await s.getChat(7), { state: 'ask_code', name: 'Іван', code: null, order_id: null, card_msg: null, lang: null });
   await s.setChat(7, { state: 'idle' });
-  assert.deepEqual(await s.getChat(7), { state: 'idle', name: null, code: null, order_id: null, card_msg: null });
+  assert.deepEqual(await s.getChat(7), { state: 'idle', name: null, code: null, order_id: null, card_msg: null, lang: null });
 });
 
 test('openOrderByCode sees new and sent orders, not rejected ones', async () => {
@@ -63,8 +63,70 @@ test('orderStats counts by status and sums paid sent orders; lastOrder is the ne
   await s.createOrder(order({ code: 'WA1-C', amount_uah: 1050 }));
   await s.setOrderStatus(a, 'sent', 'x');
   await s.setOrderStatus(b, 'rejected', 'x');
-  assert.deepEqual(await s.orderStats(), { new: 1, sent: 1, rejected: 1, paidUah: 1050 });
+  assert.deepEqual(await s.orderStats(), { new: 1, sent: 1, rejected: 1, paidUah: 1050, paidUsd: 0 });
   assert.equal((await s.lastOrder(1)).code, 'WA1-C');
   assert.equal(await s.lastOrder(99), null);
   assert.equal((await s.getOrder(a)).status, 'sent');
+});
+
+test('setLang keeps the language across setChat', async () => {
+  const s = createStore(makeD1());
+  await s.setLang(1, 'en');
+  await s.setChat(1, { state: 'ask_name' });
+  const c = await s.getChat(1);
+  assert.equal(c.state, 'ask_name');
+  assert.equal(c.lang, 'en');
+});
+
+test('setLang on a new chat creates it idle', async () => {
+  const s = createStore(makeD1());
+  await s.setLang(2, 'uk');
+  assert.deepEqual({ ...(await s.getChat(2)) }, { state: 'idle', name: null, code: null, order_id: null, card_msg: null, lang: 'uk' });
+});
+
+test('createOrder stores lang, amount_usd and receipt_msg; defaults are uk, 0, null', async () => {
+  const s = createStore(makeD1());
+  const a = await s.createOrder(order({ amount_usd: 25, lang: 'en', receipt_msg: 77 }));
+  const b = await s.createOrder(order({ code: 'WA1-Y' }));
+  const oa = await s.getOrder(a), ob = await s.getOrder(b);
+  assert.deepEqual([oa.lang, oa.amount_usd, oa.receipt_msg], ['en', 25, 77]);
+  assert.deepEqual([ob.lang, ob.amount_usd, ob.receipt_msg], ['uk', 0, null]);
+});
+
+test('lastNewOrder skips sent and rejected orders and picks the newest new one', async () => {
+  const s = createStore(makeD1());
+  const a = await s.createOrder(order({ code: 'A' }));
+  const b = await s.createOrder(order({ code: 'B' }));
+  const c = await s.createOrder(order({ code: 'C' }));
+  await s.setOrderStatus(c, 'sent', 'x');
+  assert.equal((await s.lastNewOrder(1)).id, b);
+  await s.setOrderStatus(b, 'rejected', 'x');
+  assert.equal((await s.lastNewOrder(1)).id, a);
+  await s.setOrderStatus(a, 'sent', 'x');
+  assert.equal(await s.lastNewOrder(1), null);
+  assert.equal(await s.lastNewOrder(999), null);
+});
+
+test('orderStats sums dollars of sent orders separately', async () => {
+  const s = createStore(makeD1());
+  const uk = await s.createOrder(order({ code: 'A', amount_uah: 1050 }));
+  const en = await s.createOrder(order({ code: 'B', amount_usd: 25, lang: 'en' }));
+  await s.createOrder(order({ code: 'C', amount_usd: 25, lang: 'en' }));
+  await s.setOrderStatus(uk, 'sent', 'x');
+  await s.setOrderStatus(en, 'sent', 'x');
+  const st = await s.orderStats();
+  assert.equal(st.paidUah, 1050);
+  assert.equal(st.paidUsd, 25);
+});
+
+test('migrations apply in order on an empty database and running 0001 again changes nothing', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../migrations/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+  assert.deepEqual(files, ['0001_initial.sql', '0002_english.sql']);
+  const d = makeD1();
+  d.raw.exec(readFileSync(new URL(files[0], dir), 'utf8'));
+  const cols = d.raw.prepare('PRAGMA table_info(orders)').all().map((r) => r.name);
+  assert.ok(cols.includes('lang') && cols.includes('amount_usd') && cols.includes('receipt_msg'), cols.join());
+  assert.ok(d.raw.prepare('PRAGMA table_info(chats)').all().some((r) => r.name === 'lang'));
 });
