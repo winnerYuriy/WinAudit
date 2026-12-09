@@ -38,7 +38,7 @@ public class GoldenReportTests
         var key = new byte[32];
         var d = new Dictionary<string, string>
         {
-            { first.Id, lang == "en"
+            { lang + "/" + first.Id, lang == "en"
                 ? "## Before you start\n\nMake a backup.\n\n## Steps\n\n1. Open **PowerShell** as administrator.\n2. Run:\n\n```powershell\nGet-Service | Select-Object -First 1\n```\n\n- `check` done"
                 : "## Перш ніж почати\n\nЗбережіть копію.\n\n## Кроки\n\n1. Відкрийте **PowerShell** від імені адміністратора.\n2. Виконайте:\n\n```powershell\nGet-Service | Select-Object -First 1\n```\n\n- `перевірка` готово" },
         };

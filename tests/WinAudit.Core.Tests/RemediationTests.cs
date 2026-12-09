@@ -8,16 +8,26 @@ public class RemediationTests
     static readonly byte[] Key = SecretBox.NewKey();
     static readonly Dictionary<string, string> Guides = new Dictionary<string, string>
     {
-        { "net.smb1", "## Що це означає\nSMB1 — старий протокол.\n\n## Перед початком\n1. Створіть точку відновлення.\n2. Закрийте програми." },
-        { "acc.uac.off", "## Як перевірити\n- Відкрийте Параметри" },
+        { "uk/net.smb1", "## Що це означає\nSMB1 — старий протокол.\n\n## Перед початком\n1. Створіть точку відновлення.\n2. Закрийте програми." },
+        { "en/net.smb1", "## What this means\nSMB1 is an old protocol." },
+        { "uk/acc.uac.off", "## Як перевірити\n- Відкрийте Параметри" },
     };
 
     [Fact]
     public void Pack_RoundTrip()
     {
         var pack = RemediationPack.Open(RemediationPack.Build(Guides, Key), Key);
-        Assert.Equal(2, pack.Count);
-        Assert.Equal(Guides["net.smb1"], pack.Get("net.smb1"));
+        Assert.Equal(3, pack.Count);
+        Assert.Equal(Guides["uk/net.smb1"], pack.Get("uk", "net.smb1"));
+    }
+
+    [Fact]
+    public void Get_PerLanguage_NoFallbackToTheOtherLanguage()
+    {
+        var pack = RemediationPack.Open(RemediationPack.Build(Guides, Key), Key);
+        Assert.Equal(Guides["en/net.smb1"], pack.Get("en", "net.smb1"));
+        Assert.Null(pack.Get("en", "acc.uac.off"));
+        Assert.Equal(Guides["uk/acc.uac.off"], pack.Get("uk", "acc.uac.off"));
     }
 
     [Fact]
@@ -39,7 +49,7 @@ public class RemediationTests
     }
 
     [Fact]
-    public void Get_Unknown_Null() => Assert.Null(RemediationPack.Open(RemediationPack.Build(Guides, Key), Key).Get("nope"));
+    public void Get_Unknown_Null() => Assert.Null(RemediationPack.Open(RemediationPack.Build(Guides, Key), Key).Get("uk", "nope"));
 
     [Fact]
     public void Markdown_HeadingsListsCode()
