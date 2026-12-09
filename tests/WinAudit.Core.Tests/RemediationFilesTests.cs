@@ -94,18 +94,22 @@ public class RemediationFilesTests
         Assert.Equal(PlannedCriticalIds.OrderBy(x => x), CriticalIds().OrderBy(x => x));
     }
 
-    [Fact]
-    public void AllCriticalFindingsHaveGuides()
+    [Theory]
+    [InlineData("uk")]
+    [InlineData("en")]
+    public void AllCriticalFindingsHaveGuides(string lang)
     {
-        var missing = CriticalIds().Where(id => !File.Exists(GuidePath("uk", id))).OrderBy(x => x).ToList();
-        Assert.True(missing.Count == 0, "no guide for: " + string.Join(", ", missing));
+        var missing = CriticalIds().Where(id => !File.Exists(GuidePath(lang, id))).OrderBy(x => x).ToList();
+        Assert.True(missing.Count == 0, lang + ": no guide for: " + string.Join(", ", missing));
     }
 
-    [Fact]
-    public void AllWarningFindingsHaveGuides()
+    [Theory]
+    [InlineData("uk")]
+    [InlineData("en")]
+    public void AllWarningFindingsHaveGuides(string lang)
     {
-        var missing = WarningIds().Where(id => !File.Exists(GuidePath("uk", id))).OrderBy(x => x).ToList();
-        Assert.True(missing.Count == 0, "no guide for: " + string.Join(", ", missing));
+        var missing = WarningIds().Where(id => !File.Exists(GuidePath(lang, id))).OrderBy(x => x).ToList();
+        Assert.True(missing.Count == 0, lang + ": no guide for: " + string.Join(", ", missing));
     }
 
     [Fact]
@@ -347,8 +351,8 @@ public class RemediationFilesTests
     [Fact]
     public void RiskyEnglishGuidesWarnBeforeStarting()
     {
-        foreach (var kv in RequiredBeforeStartingEn.Where(kv => File.Exists(GuidePath("en", kv.Key))))
-            Assert.True(Section(File.ReadAllText(GuidePath("en", kv.Key)), BeforeStarting("en")).IndexOf(kv.Value, StringComparison.OrdinalIgnoreCase) >= 0,
+        foreach (var kv in RequiredBeforeStartingEn)
+            Assert.True(File.Exists(GuidePath("en", kv.Key)) && Section(File.ReadAllText(GuidePath("en", kv.Key)), BeforeStarting("en")).IndexOf(kv.Value, StringComparison.OrdinalIgnoreCase) >= 0,
                 kv.Key + ": “Before you start” must mention “" + kv.Value + "”");
     }
 
@@ -358,6 +362,13 @@ public class RemediationFilesTests
 
     internal static List<string> PowerShellBlocks(string guideText) =>
         PowerShellBlock.Matches(guideText.Replace("\r\n", "\n")).Cast<Match>().Select(m => m.Groups[1].Value).ToList();
+
+    [Fact]
+    public void EveryUkrainianGuideHasAnEnglishTranslation()
+    {
+        var missing = GuideFiles("uk").Select(Path.GetFileName).Where(n => !File.Exists(Path.Combine(GuidesDir("en"), n!))).ToList();
+        Assert.True(missing.Count == 0, "no English guide for: " + string.Join(", ", missing));
+    }
 
     [Fact]
     public void EveryEnglishGuideHasAUkrainianOriginal()
