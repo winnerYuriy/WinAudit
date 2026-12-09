@@ -90,4 +90,40 @@ public class RuleTextsTests
         }
         Assert.Equal("Firewall", SectionCatalog.Find("firewall").TitleIn("en"));
     }
+
+    [Fact]
+    public void Policies_GroupsAndMeaningsInBothLanguages()
+    {
+        foreach (var g in PolicyCatalog.Groups)
+            foreach (var part in new[] { ".title", ".risk", ".action" })
+            {
+                Assert.True(Texts.Has("uk", g.Id + part), "uk " + g.Id + part);
+                Assert.True(Texts.Has("en", g.Id + part), "en " + g.Id + part);
+            }
+        var src = File.ReadAllText(Path.Combine(Path.GetDirectoryName(RulesDir()), "Policies", "PolicyCatalog.cs"));
+        var keys = Regex.Matches(src, @"""(policy\.[A-Za-z0-9.]+)""").Cast<Match>().Select(m => m.Groups[1].Value).ToList();
+        Assert.True(keys.Count > 50, "policy keys found: " + keys.Count);
+        foreach (var k in keys.Where(k => !k.EndsWith(".")))
+            Assert.True(Texts.Has("uk", k) && Texts.Has("en", k), k);
+        foreach (var prof in new[] { "DomainProfile", "StandardProfile", "PublicProfile" })
+            Assert.True(Texts.Has("en", "policy.EnableFirewall." + prof), prof);
+    }
+
+    [Fact]
+    public void Policies_EnglishFindingAndEvidence()
+    {
+        var scan = TestScan.Of("{\"section\":\"policies\",\"data\":{\"entries\":[" +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows Defender\",\"name\":\"DisableAntiSpyware\",\"value\":\"1\"}," +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\WindowsFirewall\\\\PublicProfile\",\"name\":\"EnableFirewall\",\"value\":\"0\"}," +
+            "{\"key\":\"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\WindowsCopilot\",\"name\":\"TurnOffWindowsCopilot\",\"value\":\"1\"}]}}");
+        var findings = RulesEngine.Evaluate(scan, new DateTime(2026, 12, 4), "en").Where(f => f.Section == "policies").ToList();
+        Assert.Equal(new[] { "pol.defender.off", "pol.firewall.off", "pol.tweaks" }, findings.Select(f => f.Id).OrderBy(x => x));
+        foreach (var f in findings)
+        {
+            Assert.False(Cyrillic.IsMatch(f.Client.Title + f.Client.Risk + f.Client.Action), f.Id);
+            Assert.False(Cyrillic.IsMatch(Json.Serialize(f.Tech.Evidence)), f.Id + " evidence: " + Json.Serialize(f.Tech.Evidence));
+        }
+        Assert.Contains("The firewall is turned off (public network)", Json.Serialize(findings.Single(f => f.Id == "pol.firewall.off").Tech.Evidence));
+        Assert.Equal("Windows features changed by policies: 1", findings.Single(f => f.Id == "pol.tweaks").Client.Title);
+    }
 }

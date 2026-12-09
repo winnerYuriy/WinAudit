@@ -28,7 +28,7 @@ namespace WinAudit.Core
             foreach (var s in scan.Sections) s.Findings.Clear();
             var all = new List<Finding>();
             foreach (var rule in Registry)
-                all.AddRange(rule.Evaluate(scan, now));
+                all.AddRange(rule.Evaluate(scan, now, lang));
             foreach (var f in all) FillTexts(f, lang);
 
             var sorted = all

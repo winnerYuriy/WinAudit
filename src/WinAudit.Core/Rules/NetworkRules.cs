@@ -34,7 +34,7 @@ namespace WinAudit.Core.Rules
             new KeyValuePair<string, string>("radmin", "Radmin VPN"),
         };
 
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "network");
             if (d == null) yield break;

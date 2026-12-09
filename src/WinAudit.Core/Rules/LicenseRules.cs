@@ -8,7 +8,7 @@ namespace WinAudit.Core.Rules
     {
         private static readonly string[] ActivationExes = { "SppExtComObj.exe", "sppsvc.exe", "osppsvc.exe" };
 
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "license");
             if (d == null) yield break;

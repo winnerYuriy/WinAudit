@@ -20,7 +20,7 @@ namespace WinAudit.Core.Rules
                 && signer != "FILE NOT FOUND" && signer != "NO PATH";
         }
 
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "autostart");
             if (d == null) yield break;

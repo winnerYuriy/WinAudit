@@ -6,7 +6,7 @@ namespace WinAudit.Core.Rules
 {
     internal sealed class SystemRules : IRule
     {
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "system");
             if (d == null) yield break;

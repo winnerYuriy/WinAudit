@@ -10,7 +10,7 @@ namespace WinAudit.Core.Rules
         private static readonly string[] OldOfficeYears = { "2021", "2019", "2016", "2013", "2010", "2007" };
         private static readonly string[] RiskyPermissions = { "<all_urls>", "webRequest", "cookies", "debugger", "*://*/*" };
 
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var sw = R.Data(scan, "software");
             if (sw != null)

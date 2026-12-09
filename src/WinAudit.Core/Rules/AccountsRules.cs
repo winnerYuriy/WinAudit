@@ -6,7 +6,7 @@ namespace WinAudit.Core.Rules
 {
     internal sealed class AccountsRules : IRule
     {
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "accounts");
             if (d == null) yield break;

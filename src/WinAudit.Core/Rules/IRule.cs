@@ -3,10 +3,11 @@ using System.Collections.Generic;
 
 namespace WinAudit.Core.Rules
 {
-    /// <summary>A rule turns the facts of one or more sections into 0..n findings.</summary>
+    /// <summary>A rule turns the facts of one or more sections into 0..n findings. Client texts are catalog keys filled
+    /// in by RulesEngine; lang is for evidence that is itself text (policy explanations).</summary>
     public interface IRule
     {
-        IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now);
+        IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang);
     }
 
     /// <summary>Helpers shared by rule classes.</summary>
@@ -28,7 +29,7 @@ namespace WinAudit.Core.Rules
         /// <summary>Like F, for an id with several texts depending on the facts: textKey names the variant.</summary>
         public static Finding FK(string id, string textKey, Severity sev, string detail, IEnumerable<object> evidence = null, params object[] args)
         {
-            var f = FText(id, sev, null, null, null, detail, evidence);
+            var f = New(id, sev, detail, evidence);
             f.TextKey = textKey;
             f.TextArgs = args ?? new object[0];
             return f;
@@ -44,8 +45,7 @@ namespace WinAudit.Core.Rules
             return FK(id, textKey, Severity.Ok, detail, evidence, args);
         }
 
-        /// <summary>Old style, Ukrainian texts written in the rule; goes away once every rule uses keys.</summary>
-        public static Finding FText(string id, Severity sev, string title, string risk, string action, string detail, IEnumerable<object> evidence = null)
+        private static Finding New(string id, Severity sev, string detail, IEnumerable<object> evidence)
         {
             var section = id.Split('.')[0];
             return new Finding
@@ -53,7 +53,7 @@ namespace WinAudit.Core.Rules
                 Id = id,
                 Section = SectionFor(section),
                 Severity = sev,
-                Client = new ClientText { Title = title, Risk = risk, Action = action },
+                Client = new ClientText(),
                 Tech = new TechInfo { Detail = detail, Evidence = evidence != null ? new List<object>(evidence) : new List<object>() }
             };
         }

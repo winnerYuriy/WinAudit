@@ -88,7 +88,7 @@ namespace WinAudit.Core
         /// sections and ones the catalog does not know. Problems and tweaks are already shown as findings.</summary>
         private static void OtherPolicies(StringBuilder sb, SectionResult sec, string lang)
         {
-            var rows = PolicyCatalog.Classify(Facts.List(sec.Data, "entries"))
+            var rows = PolicyCatalog.Classify(Facts.List(sec.Data, "entries"), lang)
                 .Where(i => i.Kind == PolicyKind.Covered || i.Kind == PolicyKind.Default || i.Kind == PolicyKind.Unknown)
                 .Select(i => (object)new Dictionary<string, object>
                 {

@@ -6,7 +6,7 @@ namespace WinAudit.Core.Rules
 {
     internal sealed class FirewallRules : IRule
     {
-        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now)
+        public IEnumerable<Finding> Evaluate(ScanResult scan, DateTime now, string lang)
         {
             var d = R.Data(scan, "firewall");
             if (d == null) yield break;
