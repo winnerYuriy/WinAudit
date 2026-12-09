@@ -30,13 +30,13 @@ export function createStore(db) {
     },
 
     async getChat(chatId) {
-      return q('SELECT state, name, code, order_id FROM chats WHERE chat_id = ?', chatId).first();
+      return q('SELECT state, name, code, order_id, card_msg FROM chats WHERE chat_id = ?', chatId).first();
     },
 
-    async setChat(chatId, { state, name = null, code = null, order_id = null }) {
-      await q('INSERT INTO chats (chat_id, state, name, code, order_id) VALUES (?, ?, ?, ?, ?) '
-        + 'ON CONFLICT(chat_id) DO UPDATE SET state = excluded.state, name = excluded.name, code = excluded.code, order_id = excluded.order_id',
-      chatId, state, name, code, order_id).run();
+    async setChat(chatId, { state, name = null, code = null, order_id = null, card_msg = null }) {
+      await q('INSERT INTO chats (chat_id, state, name, code, order_id, card_msg) VALUES (?, ?, ?, ?, ?, ?) '
+        + 'ON CONFLICT(chat_id) DO UPDATE SET state = excluded.state, name = excluded.name, code = excluded.code, order_id = excluded.order_id, card_msg = excluded.card_msg',
+      chatId, state, name, code, order_id, card_msg).run();
     },
 
     async openOrderByCode(code) {

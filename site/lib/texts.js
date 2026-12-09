@@ -41,6 +41,31 @@ export const t = {
   ].join('\n'),
   hint: 'Щоб оформити заявку на WinAudit Pro, надішліть /start. Список команд — /help.',
 
+  rejected: (id) => `На жаль, заявку №${id} відхилено. Якщо це помилка, оформіть заявку ще раз: /start`,
+  licenseCaption: [
+    'Ваш файл ліцензії WinAudit Pro.',
+    'У WinAudit відкрийте «⚙ Налаштування» → «Ліцензія» → «Завантажити файл ліцензії…» і виберіть цей файл.',
+    'Збережіть копію файлу: вона знадобиться, якщо переставите Windows.',
+  ].join('\n'),
+
+  // Owner only.
+  unavailable: 'Недоступно',
+  alreadyDone: (id) => `Заявку №${id} уже оброблено.`,
+  noSuchOrder: 'Такої заявки немає.',
+  awaitLicense: (o) => `Надішліть файл ліцензії для заявки №${o.id} (${o.name}). Скасувати — /cancel.`,
+  sentToClient: (id) => `Надіслано клієнту, заявка №${id}.`,
+  rejectedDone: (id) => `Відхилено №${id}.`,
+  pressSendFirst: 'Спершу натисніть «Надіслати ліцензію» під заявкою (/orders — список нових).',
+  noNewOrders: 'Нових заявок немає.',
+  stats: (d, o) => [
+    '<b>Завантаження</b>',
+    `сьогодні: ${d.today} · 7 днів: ${d.d7} · 30 днів: ${d.d30} · усього: ${d.total}`,
+    '',
+    '<b>Заявки</b>',
+    `нові: ${o.new} · видані: ${o.sent} · відхилені: ${o.rejected}`,
+    `отримано: ${o.paidUah} грн`,
+  ].join('\n'),
+
   orderCard: (o, config) => [
     `<b>Заявка №${o.id}</b> · ${html(o.who)} · ${html(KYIV_TIME.format(new Date(o.created)))}`,
     `Ім'я: ${html(o.name)}`,

@@ -29,9 +29,9 @@ test('chat state round-trips and defaults to null', async () => {
   const s = createStore(makeD1());
   assert.equal(await s.getChat(7), null);
   await s.setChat(7, { state: 'ask_code', name: 'Іван' });
-  assert.deepEqual(await s.getChat(7), { state: 'ask_code', name: 'Іван', code: null, order_id: null });
+  assert.deepEqual(await s.getChat(7), { state: 'ask_code', name: 'Іван', code: null, order_id: null, card_msg: null });
   await s.setChat(7, { state: 'idle' });
-  assert.deepEqual(await s.getChat(7), { state: 'idle', name: null, code: null, order_id: null });
+  assert.deepEqual(await s.getChat(7), { state: 'idle', name: null, code: null, order_id: null, card_msg: null });
 });
 
 test('openOrderByCode sees new and sent orders, not rejected ones', async () => {

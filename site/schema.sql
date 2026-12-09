@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS chats (
   state    TEXT NOT NULL,
   name     TEXT,
   code     TEXT,
-  order_id INTEGER
+  order_id INTEGER,              -- owner: the order waiting for a license file
+  card_msg INTEGER               -- owner: the order card whose buttons to remove
 );
 CREATE TABLE IF NOT EXISTS seen (
   update_id INTEGER PRIMARY KEY
