@@ -126,13 +126,15 @@ h2 { font-size: 34px; margin: 0 0 12px; }
 .steps li::before { content: "0" counter(s); display: block; font-family: var(--mono); color: var(--green); font-size: 13px; margin-bottom: 8px; }
 .steps h3 { margin: 0 0 8px; font-size: 16px; }
 .steps p { margin: 0; color: var(--muted); font-size: 15px; }
-.contact { margin-top: 32px; font-family: var(--mono); font-size: 15px; color: var(--text); background: var(--panel); border: 1px dashed var(--line-2); border-radius: 10px; padding: 20px 24px; }
+.contact { margin-top: 32px; font-family: var(--mono); font-size: 15px; color: var(--text); background: var(--panel); border: 1px dashed var(--line-2); border-radius: 10px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; }
+.contact a:not(.btn) { color: var(--green); }
 
 .faq { max-width: 860px; }
 .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
 .faq summary { font-family: var(--mono); font-weight: 600; font-size: 16px; color: var(--green); cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::before { content: "> "; }
+.faq a { color: var(--green); }
 .faq details[open] summary::before { content: "v "; }
 .faq details p { margin: 10px 0 0; color: var(--text-2); }
 
@@ -282,10 +284,10 @@ footer .wrap { padding-top: 20px; padding-bottom: 32px; }
     <ol class="steps">
       <li><h3>Завантажте WinAudit</h3><p>Запустіть WinAudit.exe — він відкриється як безкоштовна версія Lite.</p></li>
       <li><h3>Скопіюйте код комп'ютера</h3><p>«⚙ Налаштування» → «Ліцензія» → кнопка «Копіювати» біля коду WA1-…</p></li>
-      <li><h3>Надішліть код продавцю</h3><p>Разом з ім'ям, яке буде вказано в ліцензії.</p></li>
-      <li><h3>Завантажте файл ліцензії</h3><p>Отриманий license.key відкрийте кнопкою «Завантажити файл ліцензії…». Збережіть його копію.</p></li>
+      <li><h3>Надішліть код боту</h3><p>У Telegram-боті @WinAuditProBot: ім'я для ліцензії і код. До 31 грудня — безкоштовно.</p></li>
+      <li><h3>Завантажте файл ліцензії</h3><p>Отриманий від бота файл .key відкрийте кнопкою «Завантажити файл ліцензії…». Збережіть його копію.</p></li>
     </ol>
-    <div class="contact">Контакти продавця: [КОНТАКТИ ПРОДАВЦЯ]</div>
+    <div class="contact"><span>Заявки приймає Telegram-бот <a href="https://t.me/WinAuditProBot">@WinAuditProBot</a></span><a class="btn btn-primary" href="https://t.me/WinAuditProBot">оформити заявку в telegram</a></div>
   </div>
 </section>
 
@@ -298,7 +300,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 32px; }
     <details><summary>Що потрібно для роботи?</summary><p>Windows 10 або 11 і права адміністратора. Встановлювати нічого не треба: це один файл, його можна запускати з флешки.</p></details>
     <details><summary>Windows пише «Невідомий видавець»</summary><p>Файл не підписаний сертифікатом розробника, тому SmartScreen попереджає під час першого запуску. Натисніть «Докладніше → Виконати однаково».</p></details>
     <details><summary>Як прив'язана ліцензія Pro?</summary><p>До одного комп'ютера, безстроково, з 12 місяцями оновлень. Версії, що вийшли за цей час, працюють з Pro назавжди. Після заміни заліза ліцензію перевидають безкоштовно раз на 6 місяців.</p></details>
-    <details><summary>Файл ліцензії зник</summary><p>Завантажте збережену копію в налаштуваннях програми. Якщо копії немає, надішліть продавцю код комп'ютера — ліцензію надішлють повторно.</p></details>
+    <details><summary>Файл ліцензії зник</summary><p>Завантажте збережену копію в налаштуваннях програми. Якщо копії немає, напишіть боту <a href="https://t.me/WinAuditProBot">@WinAuditProBot</a> — ліцензію надішлють повторно.</p></details>
+    <details><summary>Які дані зберігає бот?</summary><p>Ім'я для ліцензії, код комп'ютера і ваш Telegram — лише щоб видати ліцензію. Даних про відвідувачів сайту ми не збираємо: лічильник знає тільки, скільки разів програму скачали за день.</p></details>
   </div>
 </section>
 
@@ -308,7 +311,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 32px; }
       <h2>Запустіть першу перевірку</h2>
       <p>Windows 10/11 · права адміністратора · безкоштовно</p>
     </div>
-    <a class="btn btn-primary" href="WinAudit.zip" download>завантажити WinAudit.zip</a>
+    <a class="btn btn-primary" href="/download">завантажити WinAudit.zip</a>
   </div>
 </section>
 </main>
