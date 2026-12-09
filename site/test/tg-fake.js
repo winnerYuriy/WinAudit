@@ -1,0 +1,12 @@
+// Records every Telegram call the bot makes, in the shape of lib/telegram.js.
+export function makeTg() {
+  const calls = [];
+  const rec = (method) => async (...args) => { calls.push({ method, args }); return { ok: true, result: { message_id: calls.length } }; };
+  return {
+    calls,
+    send: rec('send'), copy: rec('copy'), sendDocument: rec('sendDocument'), answerCallback: rec('answerCallback'), editButtons: rec('editButtons'),
+    to: (chatId) => calls.filter((c) => c.args[0] === chatId),
+    textsTo: (chatId) => calls.filter((c) => c.method === 'send' && c.args[0] === chatId).map((c) => c.args[1]),
+    clear: () => { calls.length = 0; },
+  };
+}
