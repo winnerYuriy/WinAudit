@@ -42,14 +42,14 @@ async function onMessage(m, deps) {
   if (chat.state === 'ask_name') {
     if (text == null) return tg.send(chatId, t.needText + '\n' + t.askName);
     const r = checkName(text);
-    if (!r.ok) return tg.send(chatId, r.error + '\n' + t.askName);
+    if (!r.ok) return tg.send(chatId, t.errors[r.error.key](r.error.arg) + '\n' + t.askName);
     await store.setChat(chatId, { state: 'ask_code', name: r.name });
     return tg.send(chatId, t.askCode);
   }
   if (chat.state === 'ask_code') {
     if (text == null) return tg.send(chatId, t.needText + '\n' + t.askCode);
     const r = await checkMachineCode(text);
-    if (!r.ok) return tg.send(chatId, r.error + '\n' + t.askCode);
+    if (!r.ok) return tg.send(chatId, t.errors[r.error.key](r.error.arg) + '\n' + t.askCode);
     if (!(await canOrder(chatId, r.code, deps))) return;
     const price = priceAt(deps.now, deps.config);
     if (price.promo) return createOrder(m, chat.name, r.code, 0, null, deps);

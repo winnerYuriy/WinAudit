@@ -23,7 +23,7 @@ test('promo: /start → name → code creates a free order and notifies the owne
   assert.ok(card.args[1].includes('--name &quot;Іван Петренко&quot;') || card.args[1].includes('--name "Іван Петренко"'), card.args[1]);
   assert.ok(card.args[1].includes('D:\\.my\\WinAudit-keys'));
   assert.equal(card.args[2].parse_mode, 'HTML');
-  assert.deepEqual(card.args[2].reply_markup.inline_keyboard.flat().map((k) => k.callback_data), ['send:1', 'reject:1']);
+  assert.deepEqual(card.args[2].reply_markup.inline_keyboard.flat().map((k) => k.callback_data), ['send:1', 'reject:1', 'msg:1']);
   assert.equal((await b.store.getChat(CLIENT)).state, 'idle');
 });
 
