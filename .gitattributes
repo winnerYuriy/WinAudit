@@ -1,0 +1,2 @@
+# Golden report files are compared byte for byte: never convert line endings
+tests/WinAudit.Core.Tests/Golden/** -text

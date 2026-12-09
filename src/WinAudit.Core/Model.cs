@@ -112,6 +112,8 @@ namespace WinAudit.Core
         public DateTime StartedAt;
         public string AppVersion;
         public bool Cancelled;
+        /// <summary>Language the scan was run in ("uk"/"en"); null for scans made before languages existed.</summary>
+        public string Language;
         public List<SectionResult> Sections = new List<SectionResult>();
 
         public SectionResult Get(string id)
@@ -128,6 +130,7 @@ namespace WinAudit.Core
             w.Prop("startedAt", StartedAt);
             w.Prop("appVersion", AppVersion);
             w.Prop("cancelled", Cancelled);
+            if (Language != null) w.Prop("language", Language);
             w.Prop("sections", Sections);
             w.EndObject();
         }
@@ -137,5 +140,7 @@ namespace WinAudit.Core
     {
         public HashSet<string> Sections = new HashSet<string>(StringComparer.Ordinal);
         public bool SearchPendingUpdates;
+        /// <summary>Language of the scan; null keeps the result as before languages (Ukrainian texts, no "language" in data.json).</summary>
+        public string Language;
     }
 }

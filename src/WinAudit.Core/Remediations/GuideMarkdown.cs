@@ -12,7 +12,7 @@ namespace WinAudit.Core
         private static readonly Regex Bold = new Regex(@"\*\*(.+?)\*\*");
         private static readonly Regex Code = new Regex("`([^`]+)`");
 
-        public static string ToHtml(string markdown)
+        public static string ToHtml(string markdown, string lang = "uk")
         {
             var sb = new StringBuilder();
             var lines = (markdown ?? "").Replace("\r\n", "\n").Split('\n');
@@ -27,7 +27,7 @@ namespace WinAudit.Core
                     Flush(sb, para, ref list);
                     var code = new List<string>();
                     for (i++; i < lines.Length && !lines[i].TrimStart().StartsWith("```"); i++) code.Add(lines[i].TrimEnd());
-                    sb.Append("<div class=\"cmd\"><button type=\"button\" class=\"copy\" onclick=\"copyCmd(this)\">Копіювати</button><pre>")
+                    sb.Append("<div class=\"cmd\"><button type=\"button\" class=\"copy\" onclick=\"copyCmd(this)\">").Append(Texts.Get(lang, "report.copy")).Append("</button><pre>")
                       .Append(Html.Encode(string.Join("\n", code))).Append("</pre></div>\n");
                     continue;
                 }

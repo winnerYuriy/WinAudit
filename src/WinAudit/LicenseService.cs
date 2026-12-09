@@ -7,11 +7,9 @@ namespace WinAudit
     /// <summary>The license state of this PC: Lite until a valid license file for this hardware is found.</summary>
     internal static class LicenseService
     {
-        public const string LiteMessage = "WinAudit Lite (безкоштовна версія)";
 
         private static LicenseCheck _current;
         private static byte[][] _hashes;
-        private static string _hardwareError;
         private static bool _probed;
         private static RemediationPack _guides;
 
@@ -30,7 +28,7 @@ namespace WinAudit
             get
             {
                 Probe();
-                return _hashes != null ? MachineCode.Format(_hashes) : _hardwareError;
+                return _hashes != null ? MachineCode.Format(_hashes) : AppInfo.T("ui.license.nohardware");
             }
         }
 
@@ -39,14 +37,14 @@ namespace WinAudit
             get { Probe(); return _hashes != null; }
         }
 
-        /// <summary>Reads the license file again (after "Завантажити файл ліцензії…").</summary>
+        /// <summary>Reads the license file again (after "Load license file…" or a language change).</summary>
         public static void Reload()
         {
             _guides = null;
             var text = LicenseStore.Load(AppInfo.AppDataDir, AppInfo.ExeDir);
             if (text == null)   // Lite: no need to query the hardware at start-up
             {
-                _current = new LicenseCheck { Status = LicenseStatus.None, Message = LiteMessage };
+                _current = new LicenseCheck { Status = LicenseStatus.None, Message = AppInfo.T("ui.license.lite") };
                 return;
             }
             _current = Check(text);
@@ -56,7 +54,7 @@ namespace WinAudit
         public static LicenseCheck Check(string text)
         {
             Probe();
-            return LicenseValidator.Validate(text, _hashes, AppInfo.BuildDate, LicenseKeys.PublicKey, LicenseKeys.Revoked);
+            return LicenseValidator.Validate(text, _hashes, AppInfo.BuildDate, LicenseKeys.PublicKey, LicenseKeys.Revoked, AppInfo.Lang);
         }
 
         /// <summary>Guides decrypted with this license; Empty in Lite or when the build has no guide pack.</summary>
@@ -81,7 +79,7 @@ namespace WinAudit
             if (_probed) return;
             _probed = true;
             try { _hashes = HardwareId.Hashes(HardwareProbe.Read()); }
-            catch (InvalidOperationException ex) { _hashes = null; _hardwareError = ex.Message; }
+            catch (InvalidOperationException) { _hashes = null; }
         }
     }
 }

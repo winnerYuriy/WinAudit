@@ -32,7 +32,7 @@ namespace WinAudit
         {
             using (var s = typeof(PowerShellCheck).Assembly.GetManifestResourceStream("Checks." + name + ".ps1"))
             {
-                if (s == null) throw new InvalidOperationException("Не знайдено вбудований скрипт перевірки: " + name);
+                if (s == null) throw new InvalidOperationException(AppInfo.T("check.noscript", name));
                 using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd();
             }
         }
@@ -65,7 +65,7 @@ namespace WinAudit
                 var output = ps.EndInvoke(async);
                 var line = output.Where(o => o != null).Select(o => o.ToString()).LastOrDefault(s => s.TrimStart().StartsWith("{", StringComparison.Ordinal));
                 if (line != null) return line;
-                var err = ps.Streams.Error.Count > 0 ? ps.Streams.Error[0].ToString() : "перевірка не повернула даних";
+                var err = ps.Streams.Error.Count > 0 ? ps.Streams.Error[0].ToString() : Texts.Get(options.Language, "check.nodata");
                 throw new InvalidOperationException(err);
             }
             finally

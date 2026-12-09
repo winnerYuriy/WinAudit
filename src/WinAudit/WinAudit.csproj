@@ -18,6 +18,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\WinAudit.Core\**\*.cs" Exclude="..\WinAudit.Core\obj\**;..\WinAudit.Core\bin\**" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The core sources are compiled in here, so the core's texts are embedded here too -->
+    <EmbeddedResource Include="..\WinAudit.Core\Texts\*.json" LogicalName="Texts.%(Filename).json" />
     <EmbeddedResource Include="..\..\checks\*.ps1" LogicalName="Checks.%(Filename)%(Extension)" />
     <!-- Encrypted "Як виправити" guides, produced in CI by: WinAudit.LicenseTool pack -->
     <EmbeddedResource Include="..\..\artifacts\remediations.bin" LogicalName="Remediations.bin" Condition="Exists('..\..\artifacts\remediations.bin')" />

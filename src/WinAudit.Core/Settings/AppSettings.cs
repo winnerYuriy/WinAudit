@@ -8,5 +8,7 @@ namespace WinAudit.Core
         public bool AnonymizeMachineName;
         /// <summary>Window theme: ThemeChoice.System, Light or Dark.</summary>
         public string Theme = ThemeChoice.System;
+        /// <summary>Interface and report language: LanguageChoice.Auto, Uk or En.</summary>
+        public string Language = LanguageChoice.Auto;
     }
 }

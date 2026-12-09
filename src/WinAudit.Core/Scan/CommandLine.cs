@@ -14,13 +14,32 @@ namespace WinAudit.Core
         public bool ReportGiven;
         public bool PrintMachineCode;
         public string OutDir;
+        /// <summary>/lang:uk|en, or null to follow settings and Windows.</summary>
+        public string Lang;
+        /// <summary>The error in Ukrainian (null when the arguments are fine); ErrorIn gives it in another language.</summary>
         public string Error;
+        public TextRef ErrorRef;
+
+        public string ErrorIn(string lang)
+        {
+            return ErrorRef == null ? Error : Texts.Get(lang, ErrorRef.Key, ErrorRef.Args);
+        }
+
+        internal CliArgs Fail(string key, params object[] args)
+        {
+            ErrorRef = new TextRef(key, args);
+            Error = Texts.Get(LanguageChoice.Uk, key, args);
+            return this;
+        }
     }
 
     /// <summary>WinAudit.exe /scan:all|quick|id,id /report:short,full /out:dir /updates:search | /machinecode</summary>
     public static class CommandLine
     {
-        public const string Usage = "WinAudit.exe /scan:all|quick|<id>,<id> /report:short,full /out:<папка> [/updates:search] | /machinecode";
+        /// <summary>The Ukrainian text of "cli.usage".</summary>
+        public const string Usage = "WinAudit.exe /scan:all|quick|<id>,<id> /report:short,full /out:<папка> [/updates:search] [/lang:uk|en] | /machinecode";
+
+        public static string UsageIn(string lang) { return Texts.Get(lang, "cli.usage"); }
 
         public static CliArgs Parse(string[] args)
         {
@@ -44,10 +63,10 @@ namespace WinAudit.Core
                         else
                             foreach (var id in ids)
                             {
-                                if (SectionCatalog.Find(id) == null) { a.Error = "Невідомий розділ: " + id; return a; }
+                                if (SectionCatalog.Find(id) == null) return a.Fail("cli.error.section", id);
                                 a.Options.Sections.Add(id);
                             }
-                        if (a.Options.Sections.Count == 0) { a.Error = "Не вказано жодного розділу"; return a; }
+                        if (a.Options.Sections.Count == 0) return a.Fail("cli.error.nosection");
                         break;
                     case "report":
                         a.ShortReport = a.DetailedReport = false;
@@ -56,7 +75,7 @@ namespace WinAudit.Core
                         {
                             if (r == "short" || r == "client") a.ShortReport = true;
                             else if (r == "full" || r == "tech") a.DetailedReport = true;
-                            else { a.Error = "Невідомий тип звіту: " + r; return a; }
+                            else return a.Fail("cli.error.report", r);
                         }
                         break;
                     case "machinecode":
@@ -66,12 +85,16 @@ namespace WinAudit.Core
                         a.OutDir = val.Trim().Trim('"');
                         break;
                     case "updates":
-                        if (val.Trim().ToLowerInvariant() != "search") { a.Error = "Невідоме значення /updates: " + val; return a; }
+                        if (val.Trim().ToLowerInvariant() != "search") return a.Fail("cli.error.updates", val);
                         a.Options.SearchPendingUpdates = true;
                         break;
+                    case "lang":
+                        var lang = val.Trim().ToLowerInvariant();
+                        if (lang != LanguageChoice.Uk && lang != LanguageChoice.En) return a.Fail("cli.error.lang", val);
+                        a.Lang = lang;
+                        break;
                     default:
-                        a.Error = "Невідомий параметр: " + arg;
-                        return a;
+                        return a.Fail("cli.error.param", arg);
                 }
             }
             if (!scanGiven) a.Options.Sections.UnionWith(SectionCatalog.All.Select(s => s.Id));

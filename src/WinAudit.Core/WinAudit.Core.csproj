@@ -5,4 +5,7 @@
     <RootNamespace>WinAudit.Core</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Texts\*.json" LogicalName="Texts.%(Filename).json" />
+  </ItemGroup>
 </Project>

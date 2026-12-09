@@ -12,10 +12,12 @@ namespace WinAudit.Core
         /// <summary>License holder shown at the bottom of the detailed report.</summary>
         public string LicensedTo;
         public RemediationPack Guides = RemediationPack.Empty;
+        /// <summary>Report language: "uk" or "en".</summary>
+        public string Lang = LanguageChoice.Uk;
 
         public string MachineLabel(ScanResult scan)
         {
-            return AnonymizeMachine ? "ПК-****" : (scan.MachineName ?? "");
+            return AnonymizeMachine ? Texts.Get(Lang, "report.machine.anon") : (scan.MachineName ?? "");
         }
     }
 }
