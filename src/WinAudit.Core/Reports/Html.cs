@@ -122,7 +122,10 @@ namespace WinAudit.Core
                 + "b.textContent='" + Texts.Get(lang, "report.copied") + "';setTimeout(function(){b.textContent='" + Texts.Get(lang, "report.copy") + "';},1500);}</script>\n";
         }
 
-        public const string BaseCss = @"
+        /// <summary>Report styles with \n line ends whatever the checkout's line endings.</summary>
+        public static readonly string BaseCss = Css.Replace("\r\n", "\n");
+
+        private const string Css = @"
 *{box-sizing:border-box}
 body{margin:0;background:#f4f5f7;color:#1f2933;font:15px/1.55 'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
 main{max-width:880px;margin:0 auto;padding:24px 16px 40px}

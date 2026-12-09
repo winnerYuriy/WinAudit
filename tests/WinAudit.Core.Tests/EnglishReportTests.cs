@@ -128,6 +128,10 @@ public class EnglishReportTests
             Assert.DoesNotMatch("['\\\\<]", Texts.Get(lang, key));
     }
 
+    // On Windows git checks .cs files out with CRLF; reports must not depend on that (the golden files are LF).
+    [Fact]
+    public void Css_HasNoCarriageReturns() => Assert.DoesNotContain("\r", Html.BaseCss);
+
     [Fact]
     public void ScanResult_LanguageWrittenOnlyWhenSet()
     {
