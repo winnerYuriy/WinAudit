@@ -366,6 +366,34 @@ public class RemediationFilesTests
         Assert.True(orphans.Count == 0, "no Ukrainian guide for: " + string.Join(", ", orphans));
     }
 
+    static readonly Regex Quoted = new Regex("'[^'\\n]*'|\"[^\"\\n]*\"");
+    static readonly Regex Cyrillic = new Regex("[Ѐ-ӿ]");
+
+    /// <summary>Null when the English block runs the same command as the Ukrainian one: identical outside quoted strings,
+    /// identical quoted strings, except that a Ukrainian placeholder or description ('НазваЗавдання') is translated.</summary>
+    internal static string CommandDifference(string uk, string en)
+    {
+        if (Quoted.Replace(uk, "Q") != Quoted.Replace(en, "Q")) return "commands differ";
+        var u = Quoted.Matches(uk).Cast<Match>().Select(m => m.Value).ToList();
+        var e = Quoted.Matches(en).Cast<Match>().Select(m => m.Value).ToList();
+        for (int i = 0; i < u.Count; i++)
+        {
+            if (!Cyrillic.IsMatch(u[i]) && u[i] != e[i]) return u[i] + " changed to " + e[i];
+            if (Cyrillic.IsMatch(e[i])) return e[i] + " is not translated";
+        }
+        return null;
+    }
+
+    [Theory]
+    [InlineData("Set-Service -Name 'НазваСлужби' -StartupType Manual", "Set-Service -Name 'ServiceName' -StartupType Manual", true)]
+    [InlineData("Checkpoint-Computer -Description \"WinAudit: перед\" -RestorePointType X", "Checkpoint-Computer -Description \"WinAudit: before\" -RestorePointType X", true)]
+    [InlineData("Set-Service -Name 'НазваСлужби' -StartupType Manual", "Set-Service -Name 'ServiceName' -StartupType Disabled", false)]
+    [InlineData("Get-Item 'HKLM:\\SOFTWARE\\A'", "Get-Item 'HKLM:\\SOFTWARE\\B'", false)]
+    [InlineData("Stop-Service -Name 'НазваСлужби'", "Stop-Service -Name 'НазваСлужби'", false)]
+    [InlineData("Get-Item 'a'", "Get-Item 'a'; Remove-Item 'b'", false)]
+    public void CommandDifference_AllowsOnlyTranslatedPlaceholders(string uk, string en, bool same) =>
+        Assert.Equal(same, CommandDifference(uk, en) == null);
+
     [Fact]
     public void EnglishGuidesRunTheSameCommandsAsUkrainian()
     {
@@ -373,8 +401,14 @@ public class RemediationFilesTests
         {
             var uk = Path.Combine(GuidesDir("uk"), Path.GetFileName(en));
             if (!File.Exists(uk)) continue; // EveryEnglishGuideHasAUkrainianOriginal
-            Assert.True(PowerShellBlocks(File.ReadAllText(uk)).SequenceEqual(PowerShellBlocks(File.ReadAllText(en))),
-                Path.GetFileName(en) + ": the powershell blocks differ from the Ukrainian guide (order or text)");
+            var u = PowerShellBlocks(File.ReadAllText(uk));
+            var e = PowerShellBlocks(File.ReadAllText(en));
+            Assert.True(u.Count == e.Count, Path.GetFileName(en) + ": " + e.Count + " powershell blocks, the Ukrainian guide has " + u.Count);
+            for (int i = 0; i < u.Count; i++)
+            {
+                var d = CommandDifference(u[i], e[i]);
+                Assert.True(d == null, Path.GetFileName(en) + ", powershell block " + (i + 1) + ": " + d);
+            }
         }
     }
 }
