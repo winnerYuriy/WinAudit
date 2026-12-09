@@ -71,7 +71,7 @@ site/
 ## Перше налаштування (один раз)
 
 1. **Токен Cloudflare.** Для викладання потрібен API-токен з дозволами **Pages Edit** і **D1 Edit** (шаблон «Edit Cloudflare Workers» плюс D1).
-2. **База.** Створіть її й впишіть отриманий `database_id` у `wrangler.toml`:
+2. **База** (уже створена, крок для довідки). Створіть її й впишіть отриманий `database_id` у `wrangler.toml`:
 
    ```bash
    npx wrangler d1 create winaudit
@@ -105,21 +105,20 @@ site/
 
 ## Як викласти
 
-Кроки нижче — у папці `site/`.
+Сайт викладає GitHub Actions (workflow `deploy-site`) сам:
+- після кожного злиття змін у `site/` в `main`;
+- після кожного нового релізу програми. Архів `WinAudit.zip` збирається з `WinAudit.exe` останнього релізу.
 
-1. Покладіть `WinAudit.exe` з останнього релізу в архів:
+Запустити вручну: GitHub → Actions → **deploy-site** → **Run workflow**.
 
-   ```powershell
-   New-Item -ItemType Directory -Force public\files
-   Compress-Archive -Path WinAudit.exe -DestinationPath public\files\WinAudit.zip -Force
-   ```
+Для цього в репозиторії потрібен секрет **`CLOUDFLARE_API_TOKEN`**: Settings → Secrets and variables → Actions → New repository secret. Це API-токен Cloudflare з дозволами **Pages Edit** і **D1 Edit**.
 
-2. Викладіть:
+Викласти з власного комп'ютера (потрібен Node.js) теж можна. У папці `site/`, після того як `WinAudit.zip` покладено в `public\files\`:
 
-   ```powershell
-   $env:CLOUDFLARE_API_TOKEN = "<токен Cloudflare>"
-   npx wrangler pages deploy --branch main
-   ```
+```powershell
+$env:CLOUDFLARE_API_TOKEN = "<токен Cloudflare>"
+npx wrangler pages deploy --branch main
+```
 
 `wrangler.toml` підказує wrangler, що викладати `public/` разом з `functions/` і базою.
 
