@@ -31,6 +31,15 @@ public class TextsTests
     }
 
     [Fact]
+    public void App_EmbedsTheTextsLikeTheCore()
+    {
+        // The app compiles the core sources itself, so the core's embedded texts must be embedded in the app too.
+        var root = WinAudit.Core.Tests.RemediationFilesTests.RepoRoot();
+        var app = File.ReadAllText(Path.Combine(root, "src", "WinAudit", "WinAudit.csproj"));
+        Assert.Contains("<EmbeddedResource Include=\"..\\WinAudit.Core\\Texts\\*.json\" LogicalName=\"Texts.%(Filename).json\" />", app);
+    }
+
+    [Fact]
     public void Get_ReturnsTheLanguageText()
     {
         Assert.Equal("WinAudit", Texts.Get("uk", "app.name"));
