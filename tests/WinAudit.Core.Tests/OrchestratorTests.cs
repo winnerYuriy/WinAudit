@@ -38,6 +38,18 @@ public class OrchestratorTests
     }
 
     [Fact]
+    public void Run_EnglishScan_ErrorsInEnglishAndLanguageRecorded()
+    {
+        var cts = new CancellationTokenSource(); cts.Cancel();
+        var r = ScanOrchestrator.Run(new ICheck[] { Fake("network") }, new ScanOptions { Language = "en" }, "PC", "1.0", null, cts.Token);
+        Assert.Equal("Scan cancelled", r.Get("network").Error);
+        Assert.Equal("en", r.Language);
+        var t = ScanOrchestrator.Run(new ICheck[] { Fake("license", sleepMs: 2000, timeoutMs: 200) }, new ScanOptions { Language = "en" }, "PC", "1.0", null, CancellationToken.None);
+        Assert.Equal("Timed out", t.Get("license").Error);
+        Assert.Null(ScanOrchestrator.Run(new ICheck[0], Opts(), "PC", "1.0", null, CancellationToken.None).Language);
+    }
+
+    [Fact]
     public void Run_TimeoutCancelsCheckToken()
     {
         var cancelled = new ManualResetEventSlim();

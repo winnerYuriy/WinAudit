@@ -47,6 +47,7 @@ public class GoldenReportTests
 
     static ReportContext Ctx(string lang, bool pro, RemediationPack guides) => new ReportContext
     {
+        Lang = lang,
         ClientName = "Іваненко",
         AppVersion = "0.1.0",
         Settings = new AppSettings(),

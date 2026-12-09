@@ -66,6 +66,20 @@ namespace WinAudit.Core
             return template == null ? key : Format(lang, template, args);
         }
 
+        /// <summary>A count with its noun: the key holds the forms split by '|' (uk: one|few|many, en: one|other), each with {0} for n.</summary>
+        public static string Plural(string lang, string key, long n)
+        {
+            var forms = (Raw(lang, key) ?? key).Split('|');
+            int i;
+            if (lang == LanguageChoice.En) i = n == 1 ? 0 : 1;
+            else
+            {
+                var form = Html.Plural(n, "0", "1", "2");
+                i = form == "0" ? 0 : form == "1" ? 1 : 2;
+            }
+            return string.Format(CultureInfo.InvariantCulture, forms[Math.Min(i, forms.Length - 1)], n);
+        }
+
         /// <summary>string.Format with the invariant culture; TextRef arguments are translated into the same language.</summary>
         public static string Format(string lang, string template, params object[] args)
         {

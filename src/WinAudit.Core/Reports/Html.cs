@@ -52,48 +52,62 @@ namespace WinAudit.Core
             }
         }
 
-        public static string SeverityLabel(Severity s)
+        /// <summary>The overall rating (RulesEngine.OverallRating keeps its Ukrainian values) as shown in a language.</summary>
+        public static string RatingLabel(string rating, string lang = "uk")
+        {
+            return Texts.Get(lang, "report.rating." + RatingClass(rating));
+        }
+
+        public static string SeverityLabel(Severity s, string lang = "uk")
         {
             switch (s)
             {
-                case Severity.Critical: return "Критично";
-                case Severity.Warning: return "Попередження";
-                case Severity.Info: return "Інформація";
-                default: return "Добре";
+                case Severity.Critical: return Texts.Get(lang, "severity.critical");
+                case Severity.Warning: return Texts.Get(lang, "severity.warning");
+                case Severity.Info: return Texts.Get(lang, "severity.info");
+                default: return Texts.Get(lang, "severity.ok");
             }
         }
 
-        public static string Summary(IEnumerable<Finding> findings)
+        public static string Summary(IEnumerable<Finding> findings, string lang = "uk")
         {
             var list = findings.ToList();
             int c = list.Count(f => f.Severity == Severity.Critical);
             int w = list.Count(f => f.Severity == Severity.Warning);
-            if (c == 0 && w == 0) return "Серйозних проблем не знайдено.";
-            return "Знайдено " + c + " " + Plural(c, "критичну проблему", "критичні проблеми", "критичних проблем") +
-                   " і " + w + " " + Plural(w, "попередження", "попередження", "попереджень") + ".";
+            if (c == 0 && w == 0) return Texts.Get(lang, "report.summary.none");
+            return Texts.Get(lang, "report.summary.counts", Texts.Plural(lang, "report.plural.critical", c), Texts.Plural(lang, "report.plural.warning", w));
         }
 
-        public static void Head(StringBuilder sb, string title)
+        /// <summary>Report date: 04.12.2026 14:27 in Ukrainian, 4 Dec 2026 14:27 in English.</summary>
+        public static string Date(DateTime at, string lang = "uk")
         {
-            sb.Append("<!DOCTYPE html>\n<html lang=\"uk\">\n<head>\n<meta charset=\"utf-8\">\n")
-              .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-              .Append("<title>").Append(Encode(title)).Append("</title>\n<style>\n").Append(BaseCss).Append("</style>\n").Append(CopyScript).Append("</head>\n<body>\n<main>\n");
+            return at.ToString(lang == LanguageChoice.En ? "d MMM yyyy HH:mm" : "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
         }
 
+        public static void Head(StringBuilder sb, string title, string lang = "uk")
+        {
+            sb.Append("<!DOCTYPE html>\n<html lang=\"").Append(lang == LanguageChoice.En ? "en" : "uk").Append("\">\n<head>\n<meta charset=\"utf-8\">\n")
+              .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+              .Append("<title>").Append(Encode(title)).Append("</title>\n<style>\n").Append(BaseCss).Append("</style>\n").Append(CopyScript(lang)).Append("</head>\n<body>\n<main>\n");
+        }
+
+        // Catalog texts are our own: inserted as written (the Ukrainian ones carry apostrophes the reports never encoded).
         public static void Header(StringBuilder sb, ScanResult scan, ReportContext ctx, string reportTitle)
         {
+            var lang = ctx.Lang;
             sb.Append("<header class=\"top\">\n<div class=\"head-text\">\n");
             sb.Append("<h1>").Append(Encode(reportTitle)).Append("</h1>\n<div class=\"meta\">");
-            sb.Append("<span>Дата: ").Append(scan.StartedAt.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)).Append("</span>");
-            sb.Append("<span>Комп'ютер: ").Append(Encode(ctx.MachineLabel(scan))).Append("</span>");
+            sb.Append("<span>").Append(Texts.Get(lang, "report.date")).Append(": ").Append(Date(scan.StartedAt, lang)).Append("</span>");
+            sb.Append("<span>").Append(Texts.Get(lang, "report.computer")).Append(": ").Append(Encode(ctx.MachineLabel(scan))).Append("</span>");
             sb.Append("</div>\n</div>\n</header>\n");
         }
 
-        public static void Rating(StringBuilder sb, List<Finding> findings)
+        public static void Rating(StringBuilder sb, List<Finding> findings, string lang = "uk")
         {
             var rating = RulesEngine.OverallRating(findings);
-            sb.Append("<section class=\"rating ").Append(RatingClass(rating)).Append("\">\n<div class=\"rating-label\">Загальна оцінка</div>\n<div class=\"rating-value\">")
-              .Append(Encode(rating)).Append("</div>\n<p>").Append(Encode(Summary(findings))).Append("</p>\n</section>\n");
+            sb.Append("<section class=\"rating ").Append(RatingClass(rating)).Append("\">\n<div class=\"rating-label\">").Append(Texts.Get(lang, "report.rating"))
+              .Append("</div>\n<div class=\"rating-value\">")
+              .Append(Encode(RatingLabel(rating, lang))).Append("</div>\n<p>").Append(Encode(Summary(findings, lang))).Append("</p>\n</section>\n");
         }
 
         public static void Tail(StringBuilder sb)
@@ -101,9 +115,12 @@ namespace WinAudit.Core
             sb.Append("</main>\n</body>\n</html>\n");
         }
 
-        private const string CopyScript = "<script>function copyCmd(b){var t=b.parentNode.querySelector('pre').innerText;"
-            + "if(navigator.clipboard){navigator.clipboard.writeText(t);}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}"
-            + "b.textContent='Скопійовано';setTimeout(function(){b.textContent='Копіювати';},1500);}</script>\n";
+        private static string CopyScript(string lang)
+        {
+            return "<script>function copyCmd(b){var t=b.parentNode.querySelector('pre').innerText;"
+                + "if(navigator.clipboard){navigator.clipboard.writeText(t);}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}"
+                + "b.textContent='" + Texts.Get(lang, "report.copied") + "';setTimeout(function(){b.textContent='" + Texts.Get(lang, "report.copy") + "';},1500);}</script>\n";
+        }
 
         public const string BaseCss = @"
 *{box-sizing:border-box}

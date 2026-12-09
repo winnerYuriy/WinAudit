@@ -8,6 +8,7 @@ namespace WinAudit.Core
 {
     public static class ScanOrchestrator
     {
+        // The Ukrainian texts of "scan.timeout" and "scan.cancelled".
         public const string TimeoutError = "Перевищено час очікування";
         public const string CancelledError = "Перевірку скасовано";
 
@@ -18,7 +19,8 @@ namespace WinAudit.Core
         public static ScanResult Run(IList<ICheck> checks, ScanOptions options, string machineName, string appVersion,
                                      IProgress<ScanProgress> progress, CancellationToken ct)
         {
-            var result = new ScanResult { MachineName = machineName, StartedAt = DateTime.Now, AppVersion = appVersion };
+            var lang = options != null ? options.Language : null;
+            var result = new ScanResult { MachineName = machineName, StartedAt = DateTime.Now, AppVersion = appVersion, Language = lang };
             for (int i = 0; i < checks.Count; i++)
             {
                 if (ct.IsCancellationRequested)
@@ -26,7 +28,7 @@ namespace WinAudit.Core
                     // Sections that never ran must show as "could not check", not silently vanish.
                     result.Cancelled = true;
                     for (int j = i; j < checks.Count; j++)
-                        result.Sections.Add(SectionResult.Failed(checks[j].Id, checks[j].Title, CancelledError, 0));
+                        result.Sections.Add(SectionResult.Failed(checks[j].Id, checks[j].Title, Texts.Get(lang, "scan.cancelled"), 0));
                     break;
                 }
                 var check = checks[i];
@@ -56,7 +58,7 @@ namespace WinAudit.Core
                 {
                     checkCts.Cancel();
                     task.ContinueWith(t => { var _ = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
-                    section = SectionResult.Failed(check.Id, check.Title, TimeoutError, sw.ElapsedMilliseconds);
+                    section = SectionResult.Failed(check.Id, check.Title, Texts.Get(lang, "scan.timeout"), sw.ElapsedMilliseconds);
                 }
                 else
                 {
