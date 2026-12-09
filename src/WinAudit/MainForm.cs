@@ -20,22 +20,29 @@ namespace WinAudit
         private static readonly Color GoodColor = Color.FromArgb(46, 125, 50);
 
         private readonly Dictionary<string, CheckBox> _sections = new Dictionary<string, CheckBox>();
-        private readonly CheckBox _searchUpdates = new CheckBox { Text = "шукати доступні оновлення (довго)", AutoSize = true };
-        private const string ProTip = "Детальний звіт з інструкціями «Як виправити» — у WinAudit Pro. Ліцензія: ⚙ Налаштування.";
-        private readonly CheckBox _clientReport = new CheckBox { Text = "Короткий", Checked = true, AutoSize = true };
-        private readonly CheckBox _techReport = new CheckBox { Text = "Детальний", Checked = true, AutoSize = true };
-        private readonly CheckBox _desktopCopy = new CheckBox { Text = "Зберегти короткий звіт на робочий стіл", AutoSize = true };
-        private readonly AccentButton _start = new AccentButton { Text = "▶  Почати перевірку", Anchor = AnchorStyles.Right };
-        private readonly Button _cancel = new Button { Text = "Скасувати", AutoSize = true, Visible = false, Anchor = AnchorStyles.Right };
+        private readonly CheckBox _searchUpdates = new CheckBox { AutoSize = true };
+        private static string ProTip { get { return AppInfo.T("ui.main.protip"); } }
+        private readonly CheckBox _clientReport = new CheckBox { Checked = true, AutoSize = true };
+        private readonly CheckBox _techReport = new CheckBox { Checked = true, AutoSize = true };
+        private readonly CheckBox _desktopCopy = new CheckBox { AutoSize = true };
+        private readonly AccentButton _start = new AccentButton { Anchor = AnchorStyles.Right };
+        private readonly Button _cancel = new Button { AutoSize = true, Visible = false, Anchor = AnchorStyles.Right };
         private readonly GradientProgressBar _progress = new GradientProgressBar { Anchor = AnchorStyles.Left | AnchorStyles.Right, Visible = false, Margin = new Padding(0, 3, 12, 3) };
         private readonly Label _progressText = new Label { AutoSize = true, Visible = false, Anchor = AnchorStyles.Left };
         private readonly TableLayoutPanel _resultPanel = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Top, AutoSize = true, Visible = false, Margin = new Padding(0, 8, 0, 0) };
         private readonly Label _rating = new Label { AutoSize = false, Height = 44, Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.White, Padding = new Padding(10, 0, 0, 0), Name = Theme.KeepColors };
         private readonly Label _counts = new Label { AutoSize = true, MaximumSize = new Size(660, 0) };
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 400, ReshowDelay = 200, ShowAlways = true };
-        private readonly Button _openClient = new Button { Text = "Відкрити короткий звіт", AutoSize = true };
-        private readonly Button _openTech = new Button { Text = "Відкрити детальний звіт", AutoSize = true };
-        private readonly Button _openFolder = new Button { Text = "Відкрити папку", AutoSize = true };
+        private readonly Button _openClient = new Button { AutoSize = true };
+        private readonly Button _openTech = new Button { AutoSize = true };
+        private readonly Button _openFolder = new Button { AutoSize = true };
+        private readonly Button _settings = new Button { AutoSize = true, Anchor = AnchorStyles.Right };
+        private readonly Button _all = new Button { AutoSize = true };
+        private readonly Button _quick = new Button { AutoSize = true };
+        private readonly Button _none = new Button { AutoSize = true };
+        private readonly Label _whatHeading = Heading();
+        private readonly Label _reportsHeading = Heading();
+        private Label _noAdmin;
         private readonly List<Control> _inputs = new List<Control>();
 
         private CancellationTokenSource _cts;
@@ -57,36 +64,32 @@ namespace WinAudit
             Controls.Add(root);
 
             if (!IsElevated())
-                root.Controls.Add(new Label
+                root.Controls.Add(_noAdmin = new Label
                 {
-                    Text = "Програма запущена без прав адміністратора — частина перевірок буде неповною. Запустіть її від імені адміністратора.",
                     BackColor = Color.FromArgb(255, 243, 205), ForeColor = Color.Black, Name = Theme.KeepColors, AutoSize = true, Padding = new Padding(8), Margin = new Padding(0, 0, 0, 10),
                     MaximumSize = new Size(660, 0)
                 });
 
-            var settings = new Button { Text = "⚙ Налаштування", AutoSize = true, Anchor = AnchorStyles.Right };
+            var settings = _settings;
             settings.Click += (s, e) =>
             {
+                var lang = AppInfo.Lang;
                 using (var f = new SettingsForm())
                 {
                     if (f.ShowDialog(this) == DialogResult.OK) ApplyTheme(f.SavedTheme);
+                    if (AppInfo.Lang != lang) { LicenseService.Reload(); ApplyTexts(); }
                     RefreshEdition();   // a license may have been loaded even if the dialog was cancelled
                 }
             };
 
             // Sections
-            var first = Heading("Що перевіряти:");
-            first.Margin = new Padding(0, 0, 0, 4);
-            root.Controls.Add(first);
+            _whatHeading.Margin = new Padding(0, 0, 0, 4);
+            root.Controls.Add(_whatHeading);
             var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             foreach (var s in SectionCatalog.All)
-            {
-                _sections[s.Id] = new CheckBox { Text = s.Title, AutoSize = true, Checked = s.Quick, Tag = s.Id };
-                _tips.SetToolTip(_sections[s.Id], s.Description);
-            }
-            _tips.SetToolTip(_searchUpdates, "Запитати Windows Update, які оновлення доступні. Потрібен інтернет; може тривати кілька хвилин.");
+                _sections[s.Id] = new CheckBox { AutoSize = true, Checked = s.Quick, Tag = s.Id };
 
             var left = Column(_sections["license"], _sections["protection"], _sections["updates"], Indent(_searchUpdates), _sections["firewall"]);
             var right = Column(_sections["network"], _sections["accounts"], _sections["system"], _sections["autostart"]);
@@ -99,9 +102,7 @@ namespace WinAudit
             root.Controls.Add(grid);
 
             var presets = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Left, Margin = new Padding(0) };
-            var all = new Button { Text = "Вибрати все", AutoSize = true };
-            var quick = new Button { Text = "Швидка перевірка", AutoSize = true };
-            var none = new Button { Text = "Зняти все", AutoSize = true };
+            Button all = _all, quick = _quick, none = _none;
             all.Click += (s, e) => SetSections(SectionCatalog.All.Select(x => x.Id));
             quick.Click += (s, e) => { SetSections(SectionCatalog.QuickIds); _searchUpdates.Checked = false; };
             none.Click += (s, e) => { SetSections(new string[0]); _searchUpdates.Checked = false; };
@@ -115,7 +116,7 @@ namespace WinAudit
             root.Controls.Add(buttonsRow);
 
             // Reports
-            root.Controls.Add(Heading("Звіти:"));
+            root.Controls.Add(_reportsHeading);
             var reports = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top };
             reports.Controls.AddRange(new Control[] { _clientReport, _techReport });
             root.Controls.Add(reports);
@@ -154,23 +155,24 @@ namespace WinAudit
                 if (_techReport.Checked && !_pro)
                 {
                     _techReport.Checked = false;
-                    MessageBox.Show(this, ProTip + "\n\n" + ProductInfo.PurchaseContacts, ProductInfo.ProName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, ProTip + "\n\n" + ProductInfo.Contacts(AppInfo.Lang), ProductInfo.ProName, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 UpdateState();
             };
+            ApplyTexts();
             RefreshEdition();
             _start.Click += async (s, e) => await StartScan();
             _cancel.Click += (s, e) =>
             {
                 if (_cts != null) _cts.Cancel();
                 _cancel.Enabled = false;
-                _progressText.Text = "Зупиняю після поточного розділу…";
+                _progressText.Text = AppInfo.T("ui.main.stopping");
             };
             AcceptButton = _start;
             FormClosing += (s, e) =>
             {
                 if (_cts == null) return;
-                var answer = MessageBox.Show(this, "Перевірка ще триває. Зупинити її й закрити програму?", Text,
+                var answer = MessageBox.Show(this, AppInfo.T("ui.main.closeconfirm"), Text,
                                              MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                 if (answer != DialogResult.Yes) { e.Cancel = true; return; }
                 _cts.Cancel();   // Program.Main ends the process, background sections included
@@ -186,6 +188,36 @@ namespace WinAudit
             };
             SystemEvents.UserPreferenceChanged += onPrefs;
             FormClosed += (s, e) => SystemEvents.UserPreferenceChanged -= onPrefs;
+        }
+
+        /// <summary>Every caption in the current language; called at start and after the language changes in the settings.
+        /// Ticks, the edition and the last result stay as they are.</summary>
+        private void ApplyTexts()
+        {
+            if (_noAdmin != null) _noAdmin.Text = AppInfo.T("ui.main.noadmin");
+            _settings.Text = AppInfo.T("ui.main.settings");
+            _whatHeading.Text = AppInfo.T("ui.main.what");
+            foreach (var s in SectionCatalog.All)
+            {
+                _sections[s.Id].Text = s.Title;
+                _tips.SetToolTip(_sections[s.Id], s.Description);
+            }
+            _searchUpdates.Text = AppInfo.T("ui.main.searchupdates");
+            _tips.SetToolTip(_searchUpdates, AppInfo.T("ui.main.searchupdates.tip"));
+            _all.Text = AppInfo.T("ui.main.all");
+            _quick.Text = AppInfo.T("ui.main.quick");
+            _none.Text = AppInfo.T("ui.main.none");
+            _reportsHeading.Text = AppInfo.T("ui.main.reports");
+            _clientReport.Text = AppInfo.T("ui.main.client");
+            _desktopCopy.Text = AppInfo.T("ui.main.desktop");
+            _start.Text = AppInfo.T("ui.main.start");
+            _cancel.Text = AppInfo.T("ui.main.cancel");
+            _openClient.Text = AppInfo.T("ui.main.openclient");
+            _openTech.Text = AppInfo.T("ui.main.opentech");
+            _openFolder.Text = AppInfo.T("ui.main.openfolder");
+            EditionTexts();
+            if (_outcome != null) ResultTexts(_outcome);
+            if (_progressText.Visible && _cts == null) _progressText.Text = AppInfo.T(_outcome != null ? "ui.main.done" : "ui.main.preparing");
         }
 
         private void ApplyTheme(string choice)
@@ -217,10 +249,10 @@ namespace WinAudit
             foreach (var kv in _sections) if (kv.Value.Checked) options.Sections.Add(kv.Key);
             if (options.Sections.Count == 0 || !(_clientReport.Checked || (_techReport.Checked && _pro))) return;
 
-            var problem = ReportsLocation.Problem(SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir).ReportsFolder);
+            var problem = ReportsLocation.Problem(SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir).ReportsFolder, AppInfo.Lang);
             if (problem != null)
             {
-                MessageBox.Show(this, problem, "Шлях збереження звітів", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, problem, AppInfo.T("ui.main.reportspath"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -243,7 +275,7 @@ namespace WinAudit
             }
             catch (Exception ex)
             {
-                ShowError("Перевірку не вдалося завершити", ex);
+                ShowError(AppInfo.T("ui.main.scanfailed"), ex);
             }
             finally
             {
@@ -256,23 +288,29 @@ namespace WinAudit
 
         private void ShowResult(ScanOutcome o)
         {
-            var crit = o.Findings.Count(f => f.Severity == Severity.Critical);
-            var warn = o.Findings.Count(f => f.Severity == Severity.Warning);
-            var failed = o.Scan.Sections.Count(s => !s.Ok);
-            _rating.Text = "Оцінка: " + o.Rating;
-            _rating.BackColor = o.Rating == "Критично" ? CriticalColor : o.Rating == "Є ризики" ? RiskColor : GoodColor;
-            _counts.Text = "Критичних: " + crit + " · Попереджень: " + warn +
-                           (failed > 0 ? " · Не вдалося перевірити: " + failed : "") +
-                           (o.Scan.Cancelled ? " · перевірку зупинено" : "") +
-                           "\nЗвіти збережено: " + ShortFolder(o.ReportFolder);
+            ResultTexts(o);
+            var cls = Html.RatingClass(o.Rating);
+            _rating.BackColor = cls == "critical" ? CriticalColor : cls == "risk" ? RiskColor : GoodColor;
             _openClient.Enabled = o.ClientReportPath != null;
             _openTech.Visible = o.TechReportPath != null;
             _resultPanel.Visible = true;
             _progress.Value = _progress.Maximum;
-            _progressText.Text = "Готово.";
+            _progressText.Text = AppInfo.T("ui.main.done");
         }
 
-        /// <summary>"Звіти\PC_2026-12-04_1530" instead of the full path (the full path is one click away).</summary>
+        private void ResultTexts(ScanOutcome o)
+        {
+            var crit = o.Findings.Count(f => f.Severity == Severity.Critical);
+            var warn = o.Findings.Count(f => f.Severity == Severity.Warning);
+            var failed = o.Scan.Sections.Count(s => !s.Ok);
+            _rating.Text = AppInfo.T("ui.main.rating", Html.RatingLabel(o.Rating, AppInfo.Lang));
+            _counts.Text = AppInfo.T("ui.main.counts", crit, warn) +
+                           (failed > 0 ? AppInfo.T("ui.main.counts.failed", failed) : "") +
+                           (o.Scan.Cancelled ? AppInfo.T("ui.main.counts.stopped") : "") +
+                           "\n" + AppInfo.T("ui.main.saved", ShortFolder(o.ReportFolder));
+        }
+
+        /// <summary>"Reports\PC_2026-12-04_1530" instead of the full path (the full path is one click away).</summary>
         private static string ShortFolder(string path)
         {
             if (string.IsNullOrEmpty(path)) return "";
@@ -293,7 +331,7 @@ namespace WinAudit
             {
                 _resultPanel.Visible = false;
                 _progress.Value = 0;
-                _progressText.Text = "Підготовка…";
+                _progressText.Text = AppInfo.T("ui.main.preparing");
                 UseWaitCursor = true;
             }
             else
@@ -312,11 +350,16 @@ namespace WinAudit
         private void RefreshEdition()
         {
             bool pro = _pro = LicenseService.Current.IsPro;
-            Text = "WinAudit" + (pro ? " Pro " : " ") + AppInfo.Version + " — утиліта перевірки безпеки ОС Windows 10/11";
-            _techReport.Text = pro ? "Детальний" : "Детальний 🔒 Pro";
+            EditionTexts();
             _techReport.Checked = pro;
-            _tips.SetToolTip(_techReport, pro ? "Усі знахідки з технічними деталями та інструкціями «Як виправити»." : ProTip);
             UpdateState();
+        }
+
+        private void EditionTexts()
+        {
+            Text = AppInfo.T("ui.main.title", "WinAudit" + (_pro ? " Pro " : " ") + AppInfo.Version);
+            _techReport.Text = AppInfo.T(_pro ? "ui.main.tech" : "ui.main.tech.locked");
+            _tips.SetToolTip(_techReport, _pro ? AppInfo.T("ui.main.tech.tip") : ProTip);
         }
 
         private void SetSections(IEnumerable<string> ids)
@@ -329,7 +372,7 @@ namespace WinAudit
         {
             if (string.IsNullOrEmpty(path)) return;
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (Exception ex) { ShowError("Не вдалося відкрити", ex); }
+            catch (Exception ex) { ShowError(AppInfo.T("ui.main.openfailed"), ex); }
         }
 
         private void ShowError(string title, Exception ex)
@@ -337,9 +380,9 @@ namespace WinAudit
             MessageBox.Show(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        private static Label Heading(string text)
+        private static Label Heading()
         {
-            return new Label { Text = text, AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Margin = new Padding(0, 12, 0, 4) };
+            return new Label { AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Margin = new Padding(0, 12, 0, 4) };
         }
 
         private static Control Indent(Control c)

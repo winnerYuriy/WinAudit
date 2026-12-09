@@ -51,15 +51,22 @@ jobs:
           }
           Import-Module Pester -MinimumVersion 5.0
           Invoke-Pester -Path tests/checks -CI -Output Detailed
-      - name: Smoke test (full scan via command line, Lite)
+      - name: Smoke test (full scan via command line, Lite, Ukrainian and English)
         shell: pwsh
         run: |
-          $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:short','/out:smoke' -Wait -PassThru -NoNewWindow
-          if ($p.ExitCode -ne 0) { throw "WinAudit exit code $($p.ExitCode)" }
-          $r = Get-ChildItem smoke -Recurse -Filter 'Короткий-звіт.html' -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $r) { throw 'missing Короткий-звіт.html' }
-          foreach ($f in 'Детальний-звіт.html', 'data.json') {
-            if (Test-Path -LiteralPath (Join-Path $r.DirectoryName $f)) { throw "$f must not be written in Lite" }
+          $runs = @(
+            @{ Lang = 'uk'; Out = 'smoke/uk'; Short = 'Короткий-звіт.html'; Detailed = 'Детальний-звіт.html'; Html = '<html lang="uk">' },
+            @{ Lang = 'en'; Out = 'smoke/en'; Short = 'Summary-report.html'; Detailed = 'Detailed-report.html'; Html = '<html lang="en">' }
+          )
+          foreach ($run in $runs) {
+            $p = Start-Process src/WinAudit/bin/Release/net48/WinAudit.exe -ArgumentList '/scan:all','/report:short',"/out:$($run.Out)","/lang:$($run.Lang)" -Wait -PassThru -NoNewWindow
+            if ($p.ExitCode -ne 0) { throw "WinAudit /lang:$($run.Lang) exit code $($p.ExitCode)" }
+            $r = Get-ChildItem $run.Out -Recurse -Filter $run.Short -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $r) { throw "missing $($run.Short)" }
+            if (-not (Get-Content -LiteralPath $r.FullName -Raw -Encoding UTF8).Contains($run.Html)) { throw "$($run.Short) has no $($run.Html)" }
+            foreach ($f in $run.Detailed, 'data.json') {
+              if (Test-Path -LiteralPath (Join-Path $r.DirectoryName $f)) { throw "$f must not be written in Lite" }
+            }
           }
       - name: Machine code (command line)
         shell: pwsh
@@ -106,22 +113,26 @@ jobs:
             if ($Click) { [Native]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Native]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) }
           }
           $cases = [ordered]@{
-            light   = '{"theme":"light"}'
-            dark    = '{"theme":"dark"}'
-            missing = '{"theme":"light","reportsFolder":"Q:\\NoSuchFolder"}'
-            scan    = '{"theme":"light"}'
-            scandark = '{"theme":"dark"}'
+            light   = '{"theme":"light","language":"uk"}'
+            dark    = '{"theme":"dark","language":"uk"}'
+            missing = '{"theme":"light","language":"uk","reportsFolder":"Q:\\NoSuchFolder"}'
+            scan    = '{"theme":"light","language":"uk"}'
+            scandark = '{"theme":"dark","language":"uk"}'
+            en      = '{"theme":"light","language":"en"}'
+            endark  = '{"theme":"dark","language":"en"}'
+            scanen  = '{"theme":"light","language":"en"}'
           }
           foreach ($name in $cases.Keys) {
             [IO.File]::WriteAllText($settings, $cases[$name])
             $p = Start-Process $exe -PassThru
             Start-Sleep -Seconds 6
             if ($name -eq 'light') { Shot 'light' }
-            if ($name -eq 'dark') {
-              Shot 'dark'
+            if ($name -eq 'en') { Shot 'en' }
+            if ($name -eq 'dark' -or $name -eq 'endark') {
+              Shot $name
               Point-At $p (Find-Control $p { $_.Current.Name -like "$([char]0x2699)*" }) -Click
               Start-Sleep -Seconds 3
-              Shot 'settings'
+              Shot "$name-settings"
             }
             if ($name -eq 'missing') {
               Point-At $p (Find-Control $p { $_.Current.Name -like "$([char]0x25B6)*" }) -Click

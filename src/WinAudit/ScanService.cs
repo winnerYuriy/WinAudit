@@ -27,6 +27,8 @@ namespace WinAudit
         public static ScanOutcome Run(ScanOptions o, bool shortReport, bool detailedReport, string outDirOverride,
                                       bool copyShortToDesktop, IProgress<ScanProgress> p, CancellationToken ct)
         {
+            var lang = AppInfo.Lang;
+            o.Language = lang;
             var checks = SectionCatalog.All.Where(s => o.Sections.Contains(s.Id)).Select(s => (ICheck)new PowerShellCheck(s, o)).ToList();
             var scan = ScanOrchestrator.Run(checks, o, Environment.MachineName, AppInfo.Version, p, ct);
             var findings = RulesEngine.Evaluate(scan, DateTime.Now);
@@ -42,6 +44,7 @@ namespace WinAudit
                 IsPro = pro,
                 LicensedTo = pro ? license.Data.Name : null,
                 Guides = pro ? LicenseService.Guides() : RemediationPack.Empty,
+                Lang = lang,
             };
             var outcome = new ScanOutcome { Scan = scan, Findings = findings, Rating = RulesEngine.OverallRating(findings), Context = ctx, ClientReport = shortReport, TechReport = detailed };
 
@@ -55,12 +58,12 @@ namespace WinAudit
                 TechHtml = detailed ? TechReportBuilder.Build(scan, ctx) : null,
                 DataJson = pro ? Json.Serialize(scan, indented: true) : null
             };
-            outcome.ReportFolder = ReportWriter.Write(bundle, folderName, baseDir, AppInfo.DesktopDir);
-            if (shortReport) outcome.ClientReportPath = Path.Combine(outcome.ReportFolder, ReportWriter.ClientFile);
-            if (detailed) outcome.TechReportPath = Path.Combine(outcome.ReportFolder, ReportWriter.TechFile);
+            outcome.ReportFolder = ReportWriter.Write(bundle, folderName, baseDir, AppInfo.DesktopDir, lang);
+            if (shortReport) outcome.ClientReportPath = Path.Combine(outcome.ReportFolder, ReportWriter.ClientFileName(lang));
+            if (detailed) outcome.TechReportPath = Path.Combine(outcome.ReportFolder, ReportWriter.TechFileName(lang));
             if (shortReport && copyShortToDesktop)
             {
-                try { outcome.DesktopCopyPath = ReportWriter.CopyClientToDesktop(outcome.ClientReportPath, AppInfo.DesktopDir, folderName); }
+                try { outcome.DesktopCopyPath = ReportWriter.CopyClientToDesktop(outcome.ClientReportPath, AppInfo.DesktopDir, folderName, lang); }
                 catch (Exception) { /* the report itself is already saved */ }
             }
             return outcome;

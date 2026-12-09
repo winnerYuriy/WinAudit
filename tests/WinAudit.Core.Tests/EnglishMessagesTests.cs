@@ -95,4 +95,16 @@ public class EnglishMessagesTests
         }
         Assert.Contains("foo", CommandLine.Parse(new[] { "/scan:foo" }).ErrorIn("en"));
     }
+
+    [Fact]
+    public void ReportsLocation_English()
+    {
+        var missing = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "wa-missing-" + Guid.NewGuid().ToString("N"));
+        var msg = ReportsLocation.Problem(missing, "en");
+        NoCyrillic(msg);
+        Assert.Contains(missing, msg);
+        Assert.Contains(Texts.Get("en", "ui.main.settings"), msg);
+        Assert.Equal(ReportsLocation.Problem(missing), ReportsLocation.Problem(missing, "uk"));
+        Assert.Contains("«⚙ Налаштування»", ReportsLocation.Problem(missing, "uk"));
+    }
 }

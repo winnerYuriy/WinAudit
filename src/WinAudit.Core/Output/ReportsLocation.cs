@@ -7,12 +7,11 @@ namespace WinAudit.Core
     {
         /// <summary>Null when reports can go there: an empty setting means "next to the program".
         /// Otherwise the message to show the technician.</summary>
-        public static string Problem(string reportsFolder)
+        public static string Problem(string reportsFolder, string lang = "uk")
         {
             if (string.IsNullOrWhiteSpace(reportsFolder)) return null;
             if (Directory.Exists(reportsFolder.Trim())) return null;
-            return "Потрібно вказати шлях збереження звітів.\n\nПапку «" + reportsFolder.Trim() +
-                   "» не знайдено на цьому комп'ютері. Виберіть іншу папку в «⚙ Налаштування».";
+            return Texts.Get(lang, "reports.location.missing", reportsFolder.Trim(), new TextRef("ui.main.settings"));
         }
     }
 }

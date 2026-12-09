@@ -1,11 +1,27 @@
 using System;
 using System.IO;
 using System.Reflection;
+using WinAudit.Core;
 
 namespace WinAudit
 {
     internal static class AppInfo
     {
+        /// <summary>Language of the windows, messages and reports ("uk"/"en"); set at start-up and after the settings change.</summary>
+        public static string Lang = LanguageChoice.Uk;
+
+        /// <summary>Language for a choice ("auto"/"uk"/"en"): "auto" follows the Windows display language.</summary>
+        public static string ResolveLang(string choice)
+        {
+            return LanguageChoice.Resolve(choice, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        }
+
+        /// <summary>A text of the catalog in the current language.</summary>
+        public static string T(string key, params object[] args)
+        {
+            return Texts.Get(Lang, key, args);
+        }
+
         public static string Version
         {
             get
