@@ -19,21 +19,20 @@ test('checkMachineCode forgives case, dashes, spaces and O for 0', async () => {
 
 test('checkMachineCode catches a single typo by the checksum', async () => {
   const typo = REF_CODE.replace('3GG28', '3GG29');
-  assert.deepEqual(await checkMachineCode(typo), { ok: false, error: "Код комп'ютера введено з помилкою (не збігається контрольна сума)" });
+  assert.deepEqual(await checkMachineCode(typo), { ok: false, error: { key: 'code.checksum' } });
 });
 
 test('checkMachineCode rejects a wrong prefix', async () => {
-  assert.deepEqual(await checkMachineCode('XYZ-12345'), { ok: false, error: "Код комп'ютера має починатися з WA1-" });
+  assert.deepEqual(await checkMachineCode('XYZ-12345'), { ok: false, error: { key: 'code.prefix' } });
 });
 
 test('checkMachineCode rejects a short code', async () => {
-  assert.deepEqual(await checkMachineCode('WA1-ZZZZZ'), { ok: false, error: "Код комп'ютера неповний або задовгий" });
+  assert.deepEqual(await checkMachineCode('WA1-ZZZZZ'), { ok: false, error: { key: 'code.length' } });
 });
 
 test('checkMachineCode names a bad character', async () => {
   const r = await checkMachineCode('WA1-ABCDU');
-  assert.equal(r.ok, false);
-  assert.ok(r.error.startsWith("Код комп'ютера містить помилку: Неприпустимий символ «U»"), r.error);
+  assert.deepEqual(r, { ok: false, error: { key: 'code.char', arg: 'U' } });
 });
 
 test('checkName trims and accepts letters, digits and the LicenseTool punctuation', () => {
@@ -44,5 +43,8 @@ test('checkName trims and accepts letters, digits and the LicenseTool punctuatio
 
 test('checkName rejects markup, a leading dash, empty and too long names', () => {
   for (const v of ['<b>x</b>', '-x', '', '   ', 'a'.repeat(61)]) assert.equal(checkName(v).ok, false, JSON.stringify(v));
+  assert.deepEqual(checkName('  '), { ok: false, error: { key: 'name.empty' } });
+  assert.deepEqual(checkName('a'.repeat(61)), { ok: false, error: { key: 'name.long', arg: 60 } });
+  assert.deepEqual(checkName('<b>x</b>'), { ok: false, error: { key: 'name.chars' } });
   assert.equal(checkName('a'.repeat(60)).ok, true);
 });

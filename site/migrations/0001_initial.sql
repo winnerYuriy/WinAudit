@@ -1,4 +1,5 @@
--- WinAudit site database (Cloudflare D1). Apply: npx wrangler d1 execute winaudit --remote --file schema.sql
+-- WinAudit site database (Cloudflare D1), first migration: the schema as it was before the English bot.
+-- Applied by the deploy-site workflow: npx wrangler d1 migrations apply winaudit --remote
 CREATE TABLE IF NOT EXISTS downloads (
   day TEXT PRIMARY KEY,          -- Kyiv date YYYY-MM-DD
   n   INTEGER NOT NULL           -- downloads that day; nothing else about visitors is kept

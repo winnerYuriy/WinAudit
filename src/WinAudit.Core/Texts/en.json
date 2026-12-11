@@ -63,7 +63,7 @@
   "file.tech": "Detailed-report.html",
   "file.desktop": "Summary-report_{0}.html",
   "error.reports.folder": "Could not create the reports folder in “{0}” or in “{1}”.",
-  "product.contacts": "Telegram bot: t.me/WinAuditProBot · website: winaudit.pages.dev",
+  "product.contacts": "Telegram bot: t.me/WinAuditProBot?start=en · website: winaudit.pages.dev/en/",
   "os.unsupported": "This version of Windows is not supported and no longer gets security updates.",
   "license.notconfigured": "Licensing is not set up in this version yet.",
   "license.malformed": "The file is damaged or is not a WinAudit license.",

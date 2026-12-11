@@ -27,7 +27,8 @@ public class EnglishMessagesTests
     {
         var c = ProductInfo.Contacts("en");
         Assert.Contains("t.me/WinAuditProBot", c);
-        Assert.Contains("winaudit.pages.dev", c);
+        Assert.Contains("winaudit.pages.dev/en/", c);
+        Assert.Contains("t.me/WinAuditProBot?start=en", c);
         NoCyrillic(c);
         Assert.Equal(ProductInfo.PurchaseContacts, ProductInfo.Contacts("uk"));
     }

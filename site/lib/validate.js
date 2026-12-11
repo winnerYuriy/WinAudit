@@ -1,16 +1,15 @@
 // The same rules as LicenseTool (name) and WinAudit.Core MachineCode/Base32 (code),
 // so a request the bot accepts is one the license tool will accept too.
+// Errors come back as { key, arg? }; the bot words them in the client's language (texts.js, errors).
 
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .,'’ʼ()\-]*$/u;
 const NAME_MAX = 60;
 
 export function checkName(text) {
   const name = String(text ?? '').trim();
-  if (!name) return { ok: false, error: "Напишіть ім'я, яке буде вказано в ліцензії." };
-  if (name.length > NAME_MAX) return { ok: false, error: `Ім'я задовге: до ${NAME_MAX} символів.` };
-  if (!NAME.test(name)) {
-    return { ok: false, error: "Ім'я не підходить: можна лише літери, цифри, пробіли та знаки . , ' - ( ), і починатися воно має з літери чи цифри." };
-  }
+  if (!name) return { ok: false, error: { key: 'name.empty' } };
+  if (name.length > NAME_MAX) return { ok: false, error: { key: 'name.long', arg: NAME_MAX } };
+  if (!NAME.test(name)) return { ok: false, error: { key: 'name.chars' } };
   return { ok: true, name };
 }
 
@@ -40,7 +39,7 @@ function base32Decode(text) {
     if (c === 'O') c = '0';
     else if (c === 'I' || c === 'L') c = '1';
     const v = ALPHABET.indexOf(c);
-    if (v < 0) throw new Error('Неприпустимий символ «' + raw + '»');
+    if (v < 0) throw Object.assign(new Error('bad character'), { char: raw });
     buffer = ((buffer << 5) | v) & 0xffff;
     bits += 5;
     if (bits >= 8) { out.push((buffer >> (bits - 8)) & 0xff); bits -= 8; }
@@ -64,15 +63,15 @@ export async function formatMachineCode(bytes24) {
 export async function checkMachineCode(text) {
   const t = String(text ?? '').trim().replace(/[-\s]/g, '');
   if (t.slice(0, PREFIX.length).toUpperCase() !== PREFIX) {
-    return { ok: false, error: "Код комп'ютера має починатися з " + PREFIX + '-' };
+    return { ok: false, error: { key: 'code.prefix' } };
   }
   let payload;
   try { payload = base32Decode(t.slice(PREFIX.length)); }
-  catch (e) { return { ok: false, error: "Код комп'ютера містить помилку: " + e.message }; }
-  if (payload.length !== HASH_BYTES + CHECK_BYTES) return { ok: false, error: "Код комп'ютера неповний або задовгий" };
+  catch (e) { return { ok: false, error: { key: 'code.char', arg: e.char } }; }
+  if (payload.length !== HASH_BYTES + CHECK_BYTES) return { ok: false, error: { key: 'code.length' } };
   const check = await checksum(payload);
   if (payload[HASH_BYTES] !== check[0] || payload[HASH_BYTES + 1] !== check[1]) {
-    return { ok: false, error: "Код комп'ютера введено з помилкою (не збігається контрольна сума)" };
+    return { ok: false, error: { key: 'code.checksum' } };
   }
   return { ok: true, code: await formatMachineCode(payload) };
 }
