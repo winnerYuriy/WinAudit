@@ -135,7 +135,7 @@ site/
 
 Сайт викладає GitHub Actions (workflow `deploy-site`) сам:
 - після кожного злиття змін у `site/` в `main`;
-- після кожного нового релізу програми. Архів `WinAudit.zip` збирається з `WinAudit.exe` останнього релізу.
+- після кожного нового релізу програми (його запускає workflow `release`). Архів `WinAudit.zip` збирається з `WinAudit.exe` останнього релізу.
 
 Запустити вручну: GitHub → Actions → **deploy-site** → **Run workflow**.
 
