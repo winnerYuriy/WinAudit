@@ -30,6 +30,8 @@ public class VersionTableTests
     {
         Assert.Equal(new[] { 6, 2, 11 }, VersionNumber.Parse("6.2.11 (52286)"));
         Assert.Equal(new[] { 1, 2 }, VersionNumber.Parse("v1.2"));
+        Assert.Equal(new[] { 9, 0, 4 }, VersionNumber.Parse("ad 9.0.4"));
+        Assert.Null(VersionNumber.Parse("dev"));
         Assert.Null(VersionNumber.Parse("abc"));
         Assert.Null(VersionNumber.Parse(""));
         Assert.Null(VersionNumber.Parse(null));
@@ -110,6 +112,27 @@ public class VersionTableTests
     {
         Assert.Equal("notConfigured", VersionTable.Load(Sign(Sample), "").Error);
         Assert.Equal("notConfigured", VersionTable.Load(Sign(Sample), null).Error);
+    }
+
+    /// <summary>TEST-ONLY public key; the matching secret is in site/test/versions.test.js, which signed the fixture.</summary>
+    const string NodeTestPublicKey = "YFT1sO5568HBsSSnyD9hd8HcBf1B5W6imhRxAB7C2zcNe1zefxfOgObamhEd+9a1FAemnNSUZAjuj17W4kpQ7Q==";
+
+    [Fact]
+    public void Load_NodeSignedFixture_Verifies()
+    {
+        var text = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "versions-node.json"));
+        var r = VersionTable.Load(text, NodeTestPublicKey);
+        Assert.Null(r.Error);
+        Assert.Equal(25, r.Table.Programs.Count);
+        var rar = r.Table.Programs.Find(p => p.Id == "winrar");
+        Assert.Equal("7.23.0", rar.Latest);
+        Assert.Equal("7.13", rar.MinSafe);
+        Assert.Equal(new DateTime(2026, 12, 11), rar.LatestSince);
+        Assert.Equal(Severity.Warning, r.Table.Programs.Find(p => p.Id == "chrome").OutdatedSeverity);
+        Assert.Equal(30, r.Table.Programs.Find(p => p.Id == "chrome").OutdatedAfterDays);
+        Assert.Equal(new DateTime(2025, 5, 5), r.Table.Programs.Find(p => p.Id == "skype").EndOfLife);
+        foreach (var p in r.Table.Programs) new System.Text.RegularExpressions.Regex(p.Match);
+        Assert.Equal("signature", VersionTable.Load(text, PublicKey).Error);
     }
 
     [Fact]

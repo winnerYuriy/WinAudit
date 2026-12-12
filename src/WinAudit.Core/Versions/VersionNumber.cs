@@ -7,13 +7,15 @@ namespace WinAudit.Core
     /// <summary>Program versions as numeric parts: "24.09" = "24.9.0", "6.2.11 (52286)" → 6.2.11.</summary>
     public static class VersionNumber
     {
-        /// <summary>Numeric parts, or null when the text is not a dotted number (after dropping a leading "v"
+        /// <summary>Numeric parts, or null when the text is not a dotted number (after dropping leading non-digits
         /// and anything from the first space or "(").</summary>
         public static int[] Parse(string s)
         {
             if (string.IsNullOrWhiteSpace(s)) return null;
             var t = s.Trim();
-            if (t.StartsWith("v", StringComparison.OrdinalIgnoreCase)) t = t.Substring(1);
+            int start = 0;
+            while (start < t.Length && !char.IsDigit(t[start])) start++;   // "v1.2", AnyDesk's "ad 9.0.4"
+            t = t.Substring(start);
             var cut = t.IndexOfAny(new[] { ' ', '(' });
             if (cut >= 0) t = t.Substring(0, cut);
             if (t.Length == 0) return null;
