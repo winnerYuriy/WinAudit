@@ -58,7 +58,7 @@ namespace WinAudit.Core
                 sb.Append("</ul>\n<p class=\"muted\">").Append(Texts.Get(lang, "report.failed.note")).Append("</p>\n");
             }
 
-
+            VersionReport.Line(sb, scan, lang);
             Footer(sb, ctx);
             Html.Tail(sb);
             return sb.ToString();

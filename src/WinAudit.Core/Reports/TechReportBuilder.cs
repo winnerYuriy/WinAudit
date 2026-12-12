@@ -55,6 +55,7 @@ namespace WinAudit.Core
                     sb.Append("</article>\n");
                 }
                 if (sec.Section == "policies") OtherPolicies(sb, sec, lang);
+                if (sec.Section == "software") VersionReport.Table(sb, scan, lang);
                 RawData(sb, sec, lang);
             }
 
