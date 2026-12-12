@@ -1,7 +1,10 @@
 name: deploy-site
 
-# Publishes site/ to Cloudflare Pages (winaudit.pages.dev) with the program archive from the latest release.
+# Publishes site/ to Cloudflare Pages (winaudit.pages.dev) with the program archive from the latest release
+# and the signed software version table (rebuilt daily by the schedule).
 on:
+  schedule:
+    - cron: '17 3 * * *'
   push:
     branches: [main]
     paths: ['site/**', '.github/workflows/deploy-site.yml']
@@ -44,6 +47,21 @@ jobs:
           gh release download --repo "$GITHUB_REPOSITORY" --pattern WinAudit.exe --dir dl
           (cd dl && zip -9 ../site/public/files/WinAudit.zip WinAudit.exe)
           unzip -l site/public/files/WinAudit.zip
+      - name: Software versions table
+        working-directory: site
+        env:
+          VERSIONS_SIGNING_KEY: ${{ secrets.VERSIONS_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # The site must deploy even when the table cannot be built: then the table already on the site is kept.
+          if [ -z "$VERSIONS_SIGNING_KEY" ]; then
+            echo "::error::Add the repository secret VERSIONS_SIGNING_KEY (README, «Таблиця версій програм»); the table already on the site is kept."
+          elif node tools/versions.mjs --out public/versions.json --previous https://winaudit.pages.dev/versions.json; then
+            exit 0
+          else
+            echo "::error::The version table was not built; the table already on the site is kept."
+          fi
+          curl -fsS https://winaudit.pages.dev/versions.json -o public/versions.json || { rm -f public/versions.json; echo "::warning::There is no version table on the site yet."; }
       - name: Deploy to Cloudflare Pages
         working-directory: site
         env:

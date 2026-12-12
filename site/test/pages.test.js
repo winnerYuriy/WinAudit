@@ -81,3 +81,11 @@ test('every bot link on the Ukrainian page opens the Ukrainian conversation, wha
   assert.ok(links.length >= 2, links.join());
   for (const l of links) assert.equal(l, 'https://t.me/WinAuditProBot?start=uk');
 });
+
+test('FAQ mentions the optional online version table', () => {
+  const uk = visibleText(UK), en = visibleText(EN);
+  assert.match(uk, /таблиці свіжих версій програм/);
+  assert.match(uk, /За замовчуванням вимкнено/);
+  assert.match(en, /table of current program versions/);
+  assert.match(en, /Off by default/);
+});

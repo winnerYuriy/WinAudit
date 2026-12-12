@@ -139,6 +139,8 @@ site/
 
 Запустити вручну: GitHub → Actions → **deploy-site** → **Run workflow**.
 
+Крім того, workflow запускається **щодня за розкладом** і збирає свіжу підписану таблицю версій програм `versions.json` (крок «Software versions table», див. розділ «Таблиця версій програм» у головному README). Для цього потрібен секрет **`VERSIONS_SIGNING_KEY`**. Без нього або якщо таблицю не вдалося зібрати, сайт однаково викладається, а таблиця, що вже є на сайті, лишається.
+
 Перед викладанням workflow застосовує нові зміни бази з `migrations/` (`wrangler d1 migrations apply winaudit --remote`). Вже застосовані він пропускає.
 
 Для цього в репозиторії потрібен секрет **`CLOUDFLARE_API_TOKEN`**: Settings → Secrets and variables → Actions → New repository secret. Це API-токен Cloudflare з дозволами **Pages Edit** і **D1 Edit**.
