@@ -34,6 +34,17 @@ public class VersionReportTests
         Assert.Contains("версії програм не перевірялись", ClientReportBuilder.Build(s, Ctx()));
     }
 
+    [Theory]
+    [InlineData("uk", "network", "язку із сайтом.")]
+    [InlineData("uk", "older", "старіша за вбудовану")]
+    [InlineData("en", "signature", "signature did not match")]
+    public void Client_EmbeddedAfterOnlineFailure_SaysWhy(string lang, string reason, string text)
+    {
+        var s = Scan("embedded");
+        s.Versions.Reason = reason;
+        Assert.Contains(text, ClientReportBuilder.Build(s, Ctx(lang)));
+    }
+
     [Fact]
     public void Client_NoVersions_NoLine()
     {

@@ -41,7 +41,7 @@ namespace WinAudit.Core
         /// embedded one and not dated more than a day after nowUtc.</summary>
         public static VersionTableChoice Choose(string embeddedText, Func<string> fetchOnline, string publicKey, DateTime nowUtc)
         {
-            if (string.IsNullOrEmpty(publicKey)) return new VersionTableChoice { Source = "none", Reason = "notConfigured" };
+            if (!VersionTable.KeyUsable(publicKey)) return new VersionTableChoice { Source = "none", Reason = "notConfigured" };
 
             VersionTable embedded = null;
             if (!string.IsNullOrEmpty(embeddedText)) embedded = VersionTable.Load(embeddedText, publicKey).Table;

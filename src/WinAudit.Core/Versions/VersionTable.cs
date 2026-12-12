@@ -44,7 +44,7 @@ namespace WinAudit.Core
 
         public static VersionTableLoad Load(string fileText, string publicKey)
         {
-            if (string.IsNullOrEmpty(publicKey)) return new VersionTableLoad { Error = "notConfigured" };
+            if (!KeyUsable(publicKey)) return new VersionTableLoad { Error = "notConfigured" };
             byte[] payload, signature;
             try
             {
@@ -70,6 +70,14 @@ namespace WinAudit.Core
                 return table == null ? Fail("format") : new VersionTableLoad { Table = table };
             }
             catch (Exception) { return Fail("format"); }
+        }
+
+        /// <summary>The key is a base64 P-256 point (64 bytes); an empty or broken key means version checks are off in this build.</summary>
+        public static bool KeyUsable(string publicKey)
+        {
+            if (string.IsNullOrEmpty(publicKey)) return false;
+            try { using (LicenseFormat.PublicKey(publicKey)) return true; }
+            catch (Exception) { return false; }
         }
 
         private static VersionTableLoad Fail(string error) { return new VersionTableLoad { Error = error }; }

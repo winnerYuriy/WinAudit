@@ -117,6 +117,16 @@ public class VersionChooserTests
         Assert.Equal(0, calls);
     }
 
+    [Theory]
+    [InlineData("not base64!")]
+    [InlineData("AAAA")]
+    public void Choose_MalformedPublicKey_NoneNoCrash(string key)
+    {
+        var c = VersionTableChooser.Choose(Embedded, () => Embedded, key, Now);
+        Assert.Equal("none", c.Source);
+        Assert.Equal("notConfigured", c.Reason);
+    }
+
     [Fact]
     public void ScanJson_HasVersionTable()
     {

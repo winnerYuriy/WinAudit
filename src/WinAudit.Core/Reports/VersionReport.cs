@@ -13,7 +13,11 @@ namespace WinAudit.Core
             if (scan.Versions == null || sw == null || !sw.Ok) return null;
             if (scan.Versions.Table == null || !scan.Versions.Generated.HasValue) return Texts.Get(lang, "report.versions.none");
             var date = scan.Versions.Generated.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
-            return Texts.Get(lang, scan.Versions.Source == "online" ? "report.versions.online" : "report.versions.embedded", date);
+            var line = Texts.Get(lang, scan.Versions.Source == "online" ? "report.versions.online" : "report.versions.embedded", date);
+            // Pro with the online check on, but the downloaded table was not used: say why.
+            var why = scan.Versions.Source != "online" ? scan.Versions.Reason : null;
+            if (why != null && why != "notConfigured") line += " " + Texts.Get(lang, "report.versions.reason." + why);
+            return line;
         }
 
         public static void Line(StringBuilder sb, ScanResult scan, string lang)

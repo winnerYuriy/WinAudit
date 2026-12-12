@@ -104,6 +104,9 @@ test('versions: catalog has the agreed programs only', () => {
   assert.equal(catalog.programs.find((p) => p.id === 'winrar').minSafe.cve, 'CVE-2025-8088');
   assert.equal(catalog.programs.find((p) => p.id === '7zip').minSafe.version, '24.09');
   for (const p of catalog.programs.filter((x) => x.category === 'browser')) assert.equal(p.outdatedAfterDays, 30, p.id);
+  const reader = new RegExp(catalog.programs.find((p) => p.id === 'acrobat-reader').match);
+  for (const n of ['Adobe Acrobat Reader DC', 'Adobe Acrobat Reader - Ukrainian', 'Adobe Acrobat (64-bit)']) assert.match(n, reader, n);
+  assert.doesNotMatch('Adobe Acrobat DC Pro Updater', reader);
 });
 
 test('versions: the builder refuses to run without the signing key', () => {

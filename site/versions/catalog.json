@@ -11,7 +11,7 @@
     { "id": "winrar", "name": "WinRAR", "match": "^WinRAR\\b", "category": "archiver", "source": "winget:RARLab.WinRAR",
       "minSafe": { "version": "7.13", "cve": "CVE-2025-8088",
         "note": { "uk": "підміна шляху під час розпакування: архів може покласти файл в автозапуск", "en": "path traversal when extracting: an archive can drop a file into startup" } } },
-    { "id": "acrobat-reader", "name": "Adobe Acrobat Reader", "match": "^Adobe Acrobat Reader\\b", "category": "pdf", "source": "winget:Adobe.Acrobat.Reader.64-bit" },
+    { "id": "acrobat-reader", "name": "Adobe Acrobat Reader", "match": "^Adobe Acrobat( Reader\\b| \\(64-bit\\)$)", "category": "pdf", "source": "winget:Adobe.Acrobat.Reader.64-bit" },
     { "id": "foxit-reader", "name": "Foxit PDF Reader", "match": "^Foxit (PDF )?Reader\\b", "category": "pdf", "source": "winget:Foxit.FoxitReader" },
     { "id": "java8", "name": "Oracle Java 8", "match": "^Java 8 Update\\b", "publisher": "^Oracle", "category": "java", "source": "winget:Oracle.JavaRuntimeEnvironment" },
     { "id": "temurin21", "name": "Eclipse Temurin 21", "match": "^Eclipse Temurin (JDK|JRE)\\b.*\\b21\\.", "category": "java", "source": "winget:EclipseAdoptium.Temurin.21.JDK" },
