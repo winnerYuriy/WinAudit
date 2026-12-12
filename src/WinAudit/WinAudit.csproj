@@ -23,6 +23,7 @@
     <EmbeddedResource Include="..\..\checks\*.ps1" LogicalName="Checks.%(Filename)%(Extension)" />
     <!-- Encrypted "Як виправити" guides, produced in CI by: WinAudit.LicenseTool pack -->
     <EmbeddedResource Include="..\..\artifacts\remediations.bin" LogicalName="Remediations.bin" Condition="Exists('..\..\artifacts\remediations.bin')" />
+    <EmbeddedResource Include="..\..\artifacts\versions.json" LogicalName="Versions.json" Condition="Exists('..\..\artifacts\versions.json')" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

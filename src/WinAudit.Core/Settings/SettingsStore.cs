@@ -27,7 +27,8 @@ namespace WinAudit.Core
                         ReportsFolder = Facts.Str(d, "reportsFolder") ?? "",
                         AnonymizeMachineName = Facts.Bool(d, "anonymizeMachineName") == true,
                         Theme = ThemeChoice.Normalize(Facts.Str(d, "theme")),
-                        Language = LanguageChoice.Normalize(Facts.Str(d, "language"))
+                        Language = LanguageChoice.Normalize(Facts.Str(d, "language")),
+                        OnlineVersionCheck = Facts.Bool(d, "onlineVersionCheck") == true
                     };
                 }
                 catch (Exception)
@@ -47,6 +48,7 @@ namespace WinAudit.Core
                 { "anonymizeMachineName", s.AnonymizeMachineName },
                 { "theme", ThemeChoice.Normalize(s.Theme) },
                 { "language", LanguageChoice.Normalize(s.Language) },
+                { "onlineVersionCheck", s.OnlineVersionCheck },
             }, indented: true);
             var primary = Path.Combine(exeDir ?? "", FileName);
             try
