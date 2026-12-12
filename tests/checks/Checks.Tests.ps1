@@ -60,6 +60,11 @@ Describe 'Check <_>' -ForEach $Ids {
 }
 
 Describe 'Specific facts' {
+    It 'software programs carry a scope' {
+        $j = (Invoke-Check 'software').Raw | ConvertFrom-Json
+        foreach ($p in @($j.data.programs)) { $p.scope | Should -Match '^(HKLM|HKCU|HKU:S-1-5-21-[\d-]+)$' }
+    }
+
     It 'updates.lastSecurityUpdate is null or yyyy-MM-dd' {
         $j = (Invoke-Check 'updates').Raw | ConvertFrom-Json
         if ($null -ne $j.data.lastSecurityUpdate) { $j.data.lastSecurityUpdate | Should -Match '^\d{4}-\d{2}-\d{2}$' }
