@@ -826,6 +826,20 @@
           }
         },
         {
+          "id": "sys.autorun.open",
+          "section": "system",
+          "severity": "info",
+          "client": {
+            "title": "Автозапуск з флешок і дисків не обмежений",
+            "risk": "Вставлена флешка може сама запустити програму, і так поширюються віруси.",
+            "action": "Вимкнути автозапуск для всіх дисків у політиках або параметрах Windows."
+          },
+          "tech": {
+            "detail": "AutoRun is not restricted (NoDriveTypeAutoRun != 255).",
+            "evidence": []
+          }
+        },
+        {
           "id": "sys.wsh",
           "section": "system",
           "severity": "info",
