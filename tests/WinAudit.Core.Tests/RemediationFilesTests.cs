@@ -190,7 +190,7 @@ public class RemediationFilesTests
     public static readonly string[] PlannedWarningIds =
     {
         "acc.autologon", "acc.uac.silent", "sys.bitlocker.off", "sys.secureBoot.off",
-        "fw.off", "net.rdp.enabled", "net.remoteTool", "net.share.everyone", "prot.exclusions",
+        "fw.off", "fw.inbound.allow", "net.rdp.enabled", "net.remoteTool", "net.share.everyone", "prot.exclusions", "prot.realtime.off",
         "upd.notifyOnly", "upd.pending", "upd.stale", "upd.win10",
         "lic.hosts.other", "lic.notActivated", "lic.repack", "auto.suspiciousTasks", "auto.unsigned", "br.forcedExtensions",
         "pol.defender.off", "pol.firewall.off", "pol.remote.weak", "pol.restore.off", "pol.smartscreen.off",
@@ -205,6 +205,8 @@ public class RemediationFilesTests
         { "sys.bitlocker.off", "ключ відновлення" },
         { "sys.secureBoot.off", "MBR" },
         { "fw.off", "інші комп'ютери" },
+        { "fw.inbound.allow", "інші комп'ютери" },
+        { "prot.realtime.off", "сторонній антивірус" },
         { "net.rdp.enabled", "віддалено" },
         { "net.remoteTool", "віддалено" },
         { "net.share.everyone", "інші комп'ютери" },
@@ -241,6 +243,8 @@ public class RemediationFilesTests
     [InlineData("sys.bitlocker.off")]
     [InlineData("sys.secureBoot.off")]
     [InlineData("fw.off")]
+    [InlineData("fw.inbound.allow")]
+    [InlineData("prot.realtime.off")]
     [InlineData("net.rdp.enabled")]
     [InlineData("net.remoteTool")]
     [InlineData("net.share.everyone")]
@@ -320,6 +324,8 @@ public class RemediationFilesTests
         { "sys.bitlocker.off", "recovery key" },
         { "sys.secureBoot.off", "MBR" },
         { "fw.off", "other computers" },
+        { "fw.inbound.allow", "other computers" },
+        { "prot.realtime.off", "third-party antivirus" },
         { "net.rdp.enabled", "remotely" },
         { "net.remoteTool", "remotely" },
         { "net.share.everyone", "other computers" },

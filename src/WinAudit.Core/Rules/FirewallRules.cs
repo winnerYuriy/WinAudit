@@ -19,6 +19,13 @@ namespace WinAudit.Core.Rules
                 yield return R.OkK("fw.ok", third.Count > 0 ? "fw.ok.third" : "fw.ok",
                     third.Count > 0 ? "Third-party firewall enabled: " + string.Join(", ", third.Select(f => Facts.Str(f, "name"))) : "All Windows Firewall profiles enabled.",
                     null, third.Count > 0 ? Facts.Str(third[0], "name") : null);
+
+            var allow = Facts.List(d, "profiles").Where(p => Facts.Bool(p, "enabled") == true
+                && string.Equals(Facts.Str(p, "defaultInbound"), "Allow", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (allow.Count > 0 && !R.InDomain(scan))
+                yield return R.F("fw.inbound.allow", Severity.Warning,
+                    "Inbound connections are allowed by default in: " + string.Join(", ", allow.Select(p => Facts.Str(p, "name"))) + ".",
+                    allow, R.Join(allow.Select(p => Facts.Str(p, "name"))));
         }
     }
 }

@@ -20,6 +20,14 @@ namespace WinAudit.Core.Rules
             return s != null && s.Ok ? s.Data : null;
         }
 
+        /// <summary>True only when the license section ran and the computer is part of a domain: there, firewall and
+        /// SmartScreen defaults come from the organisation's policy and are not the owner's to change.</summary>
+        public static bool InDomain(ScanResult scan)
+        {
+            var d = Data(scan, "license");
+            return d != null && Facts.Bool(d, "partOfDomain") == true;
+        }
+
         /// <summary>A finding whose texts are the catalog keys &lt;id&gt;.title, .risk, .action with args for {0}, {1}…</summary>
         public static Finding F(string id, Severity sev, string detail, IEnumerable<object> evidence = null, params object[] args)
         {
