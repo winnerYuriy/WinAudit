@@ -10,5 +10,7 @@ namespace WinAudit.Core
         public string Theme = ThemeChoice.System;
         /// <summary>Interface and report language: LanguageChoice.Auto, Uk or En.</summary>
         public string Language = LanguageChoice.Auto;
+        /// <summary>WinAudit Pro: download the current program version table from the site during a scan (off by default).</summary>
+        public bool OnlineVersionCheck;
     }
 }

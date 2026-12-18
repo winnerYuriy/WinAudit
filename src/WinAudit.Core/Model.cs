@@ -118,6 +118,8 @@ namespace WinAudit.Core
         /// <summary>Language the scan was run in ("uk"/"en"); null for scans made before languages existed.</summary>
         public string Language;
         public List<SectionResult> Sections = new List<SectionResult>();
+        /// <summary>The software version table the scan used; null when version checks did not run.</summary>
+        public VersionTableChoice Versions;
 
         public SectionResult Get(string id)
         {
@@ -134,6 +136,7 @@ namespace WinAudit.Core
             w.Prop("appVersion", AppVersion);
             w.Prop("cancelled", Cancelled);
             if (Language != null) w.Prop("language", Language);
+            if (Versions != null) w.Prop("versionTable", Versions);
             w.Prop("sections", Sections);
             w.EndObject();
         }

@@ -195,6 +195,7 @@ public class RemediationFilesTests
         "lic.hosts.other", "lic.notActivated", "lic.repack", "auto.suspiciousTasks", "auto.unsigned", "br.forcedExtensions",
         "pol.defender.off", "pol.firewall.off", "pol.remote.weak", "pol.restore.off", "pol.smartscreen.off",
         "pol.updates.off", "pol.updates.wsus", "pol.user.restricted",
+        "sw.vulnerable", "sw.endOfLife", "sw.outdated.browser",
     };
 
     /// <summary>id → phrase that must appear (any case) in the guide's "Перед початком" section.</summary>
@@ -262,6 +263,9 @@ public class RemediationFilesTests
     [InlineData("pol.updates.off")]
     [InlineData("pol.updates.wsus")]
     [InlineData("pol.user.restricted")]
+    [InlineData("sw.vulnerable")]
+    [InlineData("sw.endOfLife")]
+    [InlineData("sw.outdated.browser")]
     public void GuideExists(string id) =>
         Assert.True(File.Exists(GuidePath("uk", id)), "no guide for " + id);
 

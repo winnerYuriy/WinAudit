@@ -1,0 +1,33 @@
+{
+  "programs": [
+    { "id": "chrome", "name": "Google Chrome", "match": "^Google Chrome$", "category": "browser", "source": "chrome", "outdatedAfterDays": 30 },
+    { "id": "edge", "name": "Microsoft Edge", "match": "^Microsoft Edge$", "category": "browser", "source": "edge", "outdatedAfterDays": 30 },
+    { "id": "firefox", "name": "Mozilla Firefox", "match": "^Mozilla Firefox(?! ESR)\\b", "category": "browser", "source": "firefox", "outdatedAfterDays": 30 },
+    { "id": "opera", "name": "Opera", "match": "^Opera Stable\\b", "category": "browser", "source": "winget:Opera.Opera", "outdatedAfterDays": 30 },
+    { "id": "brave", "name": "Brave", "match": "^Brave$", "category": "browser", "source": "winget:Brave.Brave", "outdatedAfterDays": 30 },
+    { "id": "7zip", "name": "7-Zip", "match": "^7-Zip\\b", "category": "archiver", "source": "winget:7zip.7zip",
+      "minSafe": { "version": "24.09", "cve": "CVE-2025-0411",
+        "note": { "uk": "обхід позначки «завантажено з інтернету» в архівах; використовувалась в атаках на Україну", "en": "bypass of the downloaded-from-the-internet mark in archives; used in attacks on Ukraine" } } },
+    { "id": "winrar", "name": "WinRAR", "match": "^WinRAR\\b", "category": "archiver", "source": "winget:RARLab.WinRAR",
+      "minSafe": { "version": "7.13", "cve": "CVE-2025-8088",
+        "note": { "uk": "підміна шляху під час розпакування: архів може покласти файл в автозапуск", "en": "path traversal when extracting: an archive can drop a file into startup" } } },
+    { "id": "acrobat-reader", "name": "Adobe Acrobat Reader", "match": "^Adobe Acrobat( Reader\\b| \\(64-bit\\)$)", "category": "pdf", "source": "winget:Adobe.Acrobat.Reader.64-bit" },
+    { "id": "foxit-reader", "name": "Foxit PDF Reader", "match": "^Foxit (PDF )?Reader\\b", "category": "pdf", "source": "winget:Foxit.FoxitReader" },
+    { "id": "java8", "name": "Oracle Java 8", "match": "^Java 8 Update\\b", "publisher": "^Oracle", "category": "java", "source": "winget:Oracle.JavaRuntimeEnvironment" },
+    { "id": "temurin21", "name": "Eclipse Temurin 21", "match": "^Eclipse Temurin (JDK|JRE)\\b.*\\b21\\.", "category": "java", "source": "winget:EclipseAdoptium.Temurin.21.JDK" },
+    { "id": "zoom", "name": "Zoom", "match": "^Zoom( Workplace)?$", "category": "messenger", "source": "winget:Zoom.Zoom", "parts": 3 },
+    { "id": "telegram", "name": "Telegram Desktop", "match": "^Telegram Desktop\\b", "category": "messenger", "source": "winget:Telegram.TelegramDesktop" },
+    { "id": "viber", "name": "Viber", "match": "^Viber$", "category": "messenger", "source": "winget:Rakuten.Viber" },
+    { "id": "skype", "name": "Skype", "match": "^Skype\\b", "category": "messenger", "source": "manual", "endOfLife": "2025-05-05" },
+    { "id": "anydesk", "name": "AnyDesk", "match": "^AnyDesk$", "category": "remote", "source": "winget:AnyDesk.AnyDesk" },
+    { "id": "teamviewer", "name": "TeamViewer", "match": "^TeamViewer\\b(?! Host| QuickSupport)", "category": "remote", "source": "winget:TeamViewer.TeamViewer" },
+    { "id": "vlc", "name": "VLC media player", "match": "^VLC media player$", "category": "media", "source": "winget:VideoLAN.VLC" },
+    { "id": "notepadpp", "name": "Notepad++", "match": "^Notepad\\+\\+", "category": "tools", "source": "winget:Notepad++.Notepad++" },
+    { "id": "libreoffice", "name": "LibreOffice", "match": "^LibreOffice\\b", "category": "office", "source": "winget:TheDocumentFoundation.LibreOffice" },
+    { "id": "filezilla", "name": "FileZilla", "match": "^FileZilla\\b(?! Server)", "category": "tools", "source": "manual" },
+    { "id": "winscp", "name": "WinSCP", "match": "^WinSCP\\b", "category": "tools", "source": "winget:WinSCP.WinSCP" },
+    { "id": "putty", "name": "PuTTY", "match": "^PuTTY\\b", "category": "tools", "source": "winget:PuTTY.PuTTY" },
+    { "id": "keepass", "name": "KeePass", "match": "^KeePass Password Safe 2\\b", "category": "tools", "source": "winget:DominikReichl.KeePass" },
+    { "id": "medoc", "name": "M.E.Doc", "match": "^M\\.?E\\.?Doc\\b", "category": "accounting", "source": "manual" }
+  ]
+}

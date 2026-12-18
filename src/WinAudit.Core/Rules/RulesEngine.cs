@@ -18,6 +18,7 @@ namespace WinAudit.Core
             new SystemRules(),
             new AutostartRules(),
             new SoftwareRules(),
+            new VersionRules(),
             new PoliciesRules(),
         };
 

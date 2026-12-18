@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using WinAudit.Core;
 
 namespace WinAudit
@@ -30,11 +31,16 @@ namespace WinAudit
             var lang = AppInfo.Lang;
             o.Language = lang;
             var checks = SectionCatalog.All.Where(s => o.Sections.Contains(s.Id)).Select(s => (ICheck)new PowerShellCheck(s, o)).ToList();
-            var scan = ScanOrchestrator.Run(checks, o, Environment.MachineName, AppInfo.Version, p, ct);
-            var findings = RulesEngine.Evaluate(scan, DateTime.Now, lang);
             var settings = SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir);
             var license = LicenseService.Current;
             bool pro = license.IsPro;
+            // The version table is picked while the checks run; the network is used only in Pro with the setting on.
+            bool online = OnlineVersionPolicy.Allowed(pro, settings.OnlineVersionCheck, o.Sections);
+            var versions = Task.Run(() => VersionTableChooser.Choose(VersionDownloader.Embedded(), online ? (Func<string>)VersionDownloader.Download : null,
+                                                                       VersionKeys.PublicKey, DateTime.UtcNow));
+            var scan = ScanOrchestrator.Run(checks, o, Environment.MachineName, AppInfo.Version, p, ct);
+            if (o.Sections.Contains("software")) scan.Versions = versions.Result;
+            var findings = RulesEngine.Evaluate(scan, DateTime.Now, lang);
             bool detailed = detailedReport && pro;   // the detailed report and data.json are WinAudit Pro only
             var ctx = new ReportContext
             {

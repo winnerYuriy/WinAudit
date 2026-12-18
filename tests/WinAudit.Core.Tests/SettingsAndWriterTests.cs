@@ -14,6 +14,32 @@ public class SettingsAndWriterTests : IDisposable
     static ReportBundle Bundle() => new ReportBundle { ClientHtml = "<p>клієнт</p>", TechHtml = "<p>тех</p>", DataJson = "{}" };
 
     [Fact]
+    public void Settings_OnlineVersionCheckDefaultsFalse()
+    {
+        Assert.False(new AppSettings().OnlineVersionCheck);
+        Assert.False(SettingsStore.Load(Path.Combine(_root, "none"), Path.Combine(_root, "none2")).OnlineVersionCheck);
+    }
+
+    [Fact]
+    public void Settings_OnlineVersionCheckRoundTrips()
+    {
+        Directory.CreateDirectory(_root);
+        SettingsStore.Save(new AppSettings { OnlineVersionCheck = true }, _root, _root);
+        Assert.Contains("\"onlineVersionCheck\": true", File.ReadAllText(Path.Combine(_root, SettingsStore.FileName)));
+        Assert.True(SettingsStore.Load(_root, _root).OnlineVersionCheck);
+    }
+
+    [Fact]
+    public void Settings_OldFileWithoutFieldLoads()
+    {
+        Directory.CreateDirectory(_root);
+        File.WriteAllText(Path.Combine(_root, SettingsStore.FileName), "{\"reportsFolder\":\"D:\\\\R\",\"theme\":\"dark\"}");
+        var s = SettingsStore.Load(_root, _root);
+        Assert.False(s.OnlineVersionCheck);
+        Assert.Equal("D:\\R", s.ReportsFolder);
+    }
+
+    [Fact]
     public void FolderName_SanitizesIllegalChars() =>
         Assert.Equal("PC1_2026-12-04_1530_Іваненко_ _№5__ПК_", ReportWriter.FolderName("PC1", At, "Іваненко: <№5>/ПК?"));
 

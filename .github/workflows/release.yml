@@ -37,6 +37,23 @@ jobs:
         env:
           WINAUDIT_CONTENT_KEY: ${{ secrets.WINAUDIT_CONTENT_KEY }}
         run: dotnet run --project tools/WinAudit.LicenseTool -c Release -- pack --src remediations --out artifacts/remediations.bin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Software versions table (built into the exe)
+        shell: pwsh
+        env:
+          VERSIONS_SIGNING_KEY: ${{ secrets.VERSIONS_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # A release always carries a version table that its own public key can check.
+          if (-not $env:VERSIONS_SIGNING_KEY) { throw "Add the repository secret VERSIONS_SIGNING_KEY (README, «Таблиця версій програм»)." }
+          $pub = (node --input-type=module -e "import { parseSecret } from './site/tools/versions-lib.mjs'; console.log(parseSecret(process.env.VERSIONS_SIGNING_KEY).publicKeyB64)" | Out-String).Trim()
+          $m = Select-String -Path src/WinAudit.Core/Versions/VersionKeys.cs -Pattern 'PublicKey = "([^"]*)"'
+          if (-not $m -or $m.Matches[0].Groups[1].Value -ne $pub) { throw "VersionKeys.PublicKey does not match VERSIONS_SIGNING_KEY: put the public key printed by versions-keygen.mjs into src/WinAudit.Core/Versions/VersionKeys.cs" }
+          node site/tools/versions.mjs --out artifacts/versions.json --previous https://winaudit.pages.dev/versions.json
+          if ($LASTEXITCODE -ne 0) { throw "versions.mjs exit code $LASTEXITCODE" }
+          if (-not (Test-Path artifacts/versions.json) -or (Get-Item artifacts/versions.json).Length -lt 100) { throw "artifacts/versions.json is missing or empty" }
       - name: Build WinAudit.exe
         run: dotnet build src/WinAudit -c Release -p:Version=${{ steps.ver.outputs.version }}
       - name: Core unit tests

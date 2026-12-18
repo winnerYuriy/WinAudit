@@ -10,6 +10,8 @@ namespace WinAudit
     {
         private readonly TextBox _folder = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
         private readonly CheckBox _anonymize = new CheckBox { Text = AppInfo.T("ui.settings.anonymize"), AutoSize = true, Margin = new Padding(3, 8, 3, 3) };
+        private readonly CheckBox _onlineVersions = new CheckBox { Text = AppInfo.T("ui.settings.onlineVersions"), AutoSize = true, Margin = new Padding(3, 4, 3, 3) };
+        private readonly Label _onlineVersionsHint = new Label { AutoSize = true, MaximumSize = new Size(420, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(20, 0, 0, 4) };
         private readonly ComboBox _theme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
         private static readonly string[] ThemeValues = { ThemeChoice.System, ThemeChoice.Light, ThemeChoice.Dark };
         private readonly ComboBox _language = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
@@ -70,6 +72,12 @@ namespace WinAudit
             t.Controls.Add(new Label { AutoSize = true });
             t.Controls.Add(_anonymize);
             t.SetColumnSpan(_anonymize, 2);
+            t.Controls.Add(new Label { AutoSize = true });
+            t.Controls.Add(_onlineVersions);
+            t.SetColumnSpan(_onlineVersions, 2);
+            t.Controls.Add(new Label { AutoSize = true });
+            t.Controls.Add(_onlineVersionsHint);
+            t.SetColumnSpan(_onlineVersionsHint, 2);
 
             // License: status, this PC's code for the seller, loading the license file.
             var licHeading = new Label { Text = AppInfo.T("ui.settings.license"), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 14, 0, 4) };
@@ -116,6 +124,7 @@ namespace WinAudit
             _loaded = SettingsStore.Load(AppInfo.ExeDir, AppInfo.AppDataDir);
             _folder.Text = _loaded.ReportsFolder;
             _anonymize.Checked = _loaded.AnonymizeMachineName;
+            _onlineVersions.Checked = _loaded.OnlineVersionCheck;
             _theme.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeValues, ThemeChoice.Normalize(_loaded.Theme)));
             _language.SelectedIndex = Math.Max(0, Array.IndexOf(LanguageValues, LanguageChoice.Normalize(_loaded.Language)));
             _machineCode.Text = LicenseService.MachineCodeText;
@@ -129,6 +138,9 @@ namespace WinAudit
             _licenseStatus.Text = c.Message;
             _licenseHint.Text = LicenseHelp.SettingsHint(c.IsPro, path, AppInfo.Lang);
             _saveCopy.Enabled = c.IsPro && path != null;
+            // The online version check is WinAudit Pro only: in Lite the box is shown but cannot be ticked.
+            _onlineVersions.Enabled = c.IsPro;
+            _onlineVersionsHint.Text = AppInfo.T(c.IsPro ? "ui.settings.onlineVersions.tip" : "ui.settings.onlineVersions.proOnly");
         }
 
         /// <summary>A backup of the license file wherever the user wants it (flash drive, cloud folder).</summary>
@@ -183,6 +195,7 @@ namespace WinAudit
             var s = _loaded;
             s.ReportsFolder = _folder.Text.Trim();
             s.AnonymizeMachineName = _anonymize.Checked;
+            s.OnlineVersionCheck = _onlineVersions.Checked;
             s.Theme = SelectedTheme();
             s.Language = LanguageValues[Math.Max(0, _language.SelectedIndex)];
             try
