@@ -157,11 +157,13 @@ jobs:
           name: smoke-reports
           path: smoke/
           if-no-files-found: ignore
+          retention-days: 3
       - name: Upload WinAudit.exe
         uses: actions/upload-artifact@v4
         with:
           name: WinAudit
           path: src/WinAudit/bin/Release/net48/WinAudit.exe
+          retention-days: 3
       - name: Publish license tool (single file, owner only)
         run: dotnet publish tools/WinAudit.LicenseTool -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o licensetool
       - name: Upload license tool
@@ -169,3 +171,4 @@ jobs:
         with:
           name: WinAudit.LicenseTool
           path: licensetool/WinAudit.LicenseTool.exe
+          retention-days: 3
