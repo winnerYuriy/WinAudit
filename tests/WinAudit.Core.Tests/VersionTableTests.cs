@@ -136,6 +136,13 @@ public class VersionTableTests
     }
 
     [Fact]
+    public void Keys_PublicKeyOfTheBuildIsConfigured()
+    {
+        Assert.True(VersionTable.KeyUsable(VersionKeys.PublicKey), "VersionKeys.PublicKey is empty or not a P-256 public key");
+        Assert.NotEqual(NodeTestPublicKey, VersionKeys.PublicKey);
+    }
+
+    [Fact]
     public void Keys_UrlIsTheSite()
     {
         Assert.Equal("https://winaudit.pages.dev/versions.json", VersionKeys.Url);
