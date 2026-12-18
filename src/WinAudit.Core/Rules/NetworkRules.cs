@@ -103,6 +103,17 @@ namespace WinAudit.Core.Rules
                 yield return R.F("net.proxy", Severity.Info,
                     "ProxyEnable=" + Facts.Bool(d, "proxy.enabled") + ", server=" + Facts.Str(d, "proxy.server") + ", pac=" + Facts.Str(d, "proxy.pac"), new object[] { Facts.Obj(d, "proxy") });
 
+            if (Facts.Bool(d, "smbSigningRequired") == false)
+                yield return R.F("net.smbSigning.off", Severity.Info,
+                    "SMB server does not require signing.");
+
+            var remote = new List<string>();
+            if (R.Has(Facts.Str(d, "winrm"), "Running")) remote.Add(Texts.Get(lang, "common.service.winrm"));
+            if (R.Has(Facts.Str(d, "remoteRegistry"), "Running")) remote.Add(Texts.Get(lang, "common.service.remoteRegistry"));
+            if (remote.Count > 0)
+                yield return R.F("net.remoteServices.running", Severity.Info,
+                    "Running: winrm=" + Facts.Str(d, "winrm") + ", remoteRegistry=" + Facts.Str(d, "remoteRegistry"), null, R.Join(remote));
+
             if (Facts.Bool(d, "llmnrDisabled") != true)
                 yield return R.F("net.llmnr", Severity.Info,
                     "LLMNR EnableMulticast not set to 0.");

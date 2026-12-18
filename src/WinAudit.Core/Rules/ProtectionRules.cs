@@ -17,6 +17,8 @@ namespace WinAudit.Core.Rules
             long sigAge = Facts.Int(defender, "signatureAgeDays") ?? 0;
             bool defenderOnly = enabled.Count > 0 && enabled.All(a => R.Has(Facts.Str(a, "name"), "Defender"));
             bool defenderStale = defenderOnly && defender != null && sigAge > 7;
+            bool normalMode = defender != null && string.Equals(Facts.Str(defender, "mode"), "Normal", StringComparison.OrdinalIgnoreCase);
+            bool realtimeOff = normalMode && Facts.Bool(defender, "realTime") == false;
             bool anyUpToDate = enabled.Any(a => Facts.Bool(a, "upToDate") == true);
 
             if (enabled.Count == 0)
@@ -26,12 +28,19 @@ namespace WinAudit.Core.Rules
                 yield return R.F("prot.av.outdated", Severity.Critical,
                     defenderStale ? "Defender signatures are " + sigAge + " days old (> 7)." : "No enabled antivirus reports up-to-date signatures.",
                     enabled);
-            else
+            else if (!realtimeOff)
             {
                 var good = enabled.First(a => Facts.Bool(a, "upToDate") == true);
                 yield return R.Ok("prot.ok",
                     "Enabled and up to date: " + string.Join(", ", enabled.Select(a => Facts.Str(a, "name"))), enabled, Facts.Str(good, "name"));
             }
+
+            if (realtimeOff)
+                yield return R.F("prot.realtime.off", Severity.Warning, "Defender is the active antivirus but real-time protection is off.", new object[] { defender });
+            if (normalMode && Facts.Bool(defender, "tamperProtected") == false)
+                yield return R.F("prot.tamper.off", Severity.Info, "Defender tamper protection is off.", new object[] { defender });
+            if (string.Equals(Facts.Str(d, "smartScreen"), "Off", StringComparison.OrdinalIgnoreCase) && !R.InDomain(scan))
+                yield return R.F("prot.smartscreen.off", Severity.Info, "SmartScreen is set to Off.");
 
             var active = Facts.List(d, "threats").Where(t => Facts.Bool(t, "active") == true).ToList();
             if (active.Count > 0)

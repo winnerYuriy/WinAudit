@@ -26,6 +26,16 @@ namespace WinAudit.Core.Rules
                 yield return R.Ok("sys.hvci.ok",
                     "VBS running, HVCI enabled.");
 
+            if (Facts.Bool(d, "autorunRestricted") == false)
+                yield return R.F("sys.autorun.open", Severity.Info,
+                    "AutoRun is not restricted (NoDriveTypeAutoRun != 255).");
+            if (Facts.Bool(d, "tpm.present") == false)
+                yield return R.F("sys.tpm.missing", Severity.Info,
+                    "Get-Tpm: no TPM present.", new object[] { Facts.Obj(d, "tpm") });
+            if (Facts.Bool(d, "lsaPpl") == false)
+                yield return R.F("sys.lsa.off", Severity.Info,
+                    "LSA protection (RunAsPPL) is not enabled.");
+
             if (Facts.Bool(d, "wshEnabled") == true)
                 yield return R.F("sys.wsh", Severity.Info,
                     "Windows Script Host Enabled != 0.");

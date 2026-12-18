@@ -826,6 +826,20 @@
           }
         },
         {
+          "id": "sys.autorun.open",
+          "section": "system",
+          "severity": "info",
+          "client": {
+            "title": "AutoRun from flash drives and discs is not restricted",
+            "risk": "An inserted flash drive can start a program by itself; this is how viruses spread.",
+            "action": "Turn off AutoRun for all drives in the Windows policies or settings."
+          },
+          "tech": {
+            "detail": "AutoRun is not restricted (NoDriveTypeAutoRun != 255).",
+            "evidence": []
+          }
+        },
+        {
           "id": "sys.wsh",
           "section": "system",
           "severity": "info",

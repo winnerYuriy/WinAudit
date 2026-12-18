@@ -107,6 +107,7 @@ summary{cursor:pointer;font-weight:600}
 <tr><td><span class="badge info">Info</span></td><td>Network and remote access</td><td><code>net.netbios</code></td><td>The outdated NetBIOS protocol is on</td></tr>
 <tr><td><span class="badge info">Info</span></td><td>User accounts</td><td><code>acc.admin.noPassword</code></td><td>An administrator account may have no password</td></tr>
 <tr><td><span class="badge info">Info</span></td><td>User accounts</td><td><code>acc.minPwd0</code></td><td>No minimum password length is set</td></tr>
+<tr><td><span class="badge info">Info</span></td><td>System protection</td><td><code>sys.autorun.open</code></td><td>AutoRun from flash drives and discs is not restricted</td></tr>
 <tr><td><span class="badge info">Info</span></td><td>System protection</td><td><code>sys.wsh</code></td><td>Running outdated Windows scripts is allowed</td></tr>
 <tr><td><span class="badge info">Info</span></td><td>Startup</td><td><code>auto.orphanTasks</code></td><td>Tasks in Task Scheduler with no program: 1</td></tr>
 <tr><td><span class="badge info">Info</span></td><td>Browsers</td><td><code>br.riskyExtensions</code></td><td>Browser extensions with broad access to websites: 1</td></tr>
@@ -523,6 +524,10 @@ summary{cursor:pointer;font-weight:600}
 <tr><td class="nw">C:</td><td class="nw">Off</td><td class="nw">FullyDecrypted</td></tr>
 </table>
 <p class="muted">No instructions for this finding yet.</p>
+</article>
+<article class="card info">
+<h3><span class="badge info">Info</span>AutoRun from flash drives and discs is not restricted <code class="muted">sys.autorun.open</code></h3>
+<div class="detail">AutoRun is not restricted (NoDriveTypeAutoRun != 255).</div>
 </article>
 <article class="card info">
 <h3><span class="badge info">Info</span>Running outdated Windows scripts is allowed <code class="muted">sys.wsh</code></h3>
