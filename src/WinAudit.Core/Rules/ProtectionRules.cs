@@ -20,10 +20,22 @@ namespace WinAudit.Core.Rules
             bool normalMode = defender != null && string.Equals(Facts.Str(defender, "mode"), "Normal", StringComparison.OrdinalIgnoreCase);
             bool realtimeOff = normalMode && Facts.Bool(defender, "realTime") == false;
             bool anyUpToDate = enabled.Any(a => Facts.Bool(a, "upToDate") == true);
+            // Windows itself says some antivirus is on: Security Center's own health answer, or Defender
+            // stepping aside (passive mode) for another antivirus. Then an empty product list is a reading gap, not an unprotected PC.
+            string wscHealth = Facts.Str(d, "wscAvHealth");
+            string amMode = Facts.Str(d, "amRunningMode") ?? Facts.Str(defender, "mode");
+            bool windowsSaysAvOn = string.Equals(wscHealth, "good", StringComparison.OrdinalIgnoreCase)
+                || (amMode != null && amMode.IndexOf("Passive", StringComparison.OrdinalIgnoreCase) >= 0);
 
-            if (enabled.Count == 0)
+            if (enabled.Count == 0 && windowsSaysAvOn)
+                yield return R.F("prot.av.unlisted", Severity.Info,
+                    "Security Center lists no enabled antivirus, but Windows reports antivirus protection as on (health: "
+                    + (wscHealth ?? "n/a") + ", Defender mode: " + (amMode ?? "n/a") + ")"
+                    + (Facts.Str(d, "scError") != null ? "; Security Center query failed: " + Facts.Str(d, "scError") : "") + ".", av);
+            else if (enabled.Count == 0)
                 yield return R.F("prot.av.none", Severity.Critical,
-                    "No enabled antivirus registered in Security Center.", av);
+                    "No enabled antivirus registered in Security Center"
+                    + (Facts.Str(d, "scError") != null ? " (query failed: " + Facts.Str(d, "scError") + ")" : "") + ".", av);
             else if (!anyUpToDate || defenderStale)
                 yield return R.F("prot.av.outdated", Severity.Critical,
                     defenderStale ? "Defender signatures are " + sigAge + " days old (> 7)." : "No enabled antivirus reports up-to-date signatures.",

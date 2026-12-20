@@ -13,19 +13,52 @@ try {
     }
 } catch { $defender = $null }
 
+$amRunningMode = $null
+if ($mpStatus) { $amRunningMode = "$($mpStatus.AMRunningMode)" }
+
+# productState of a Security Center product: byte 1 = scanner state (0x10/0x11 on), byte 0 = signatures (0x00 up to date).
+function ConvertFrom-ProductState($State) {
+    try { $hex = '{0:X6}' -f [uint32]$State } catch { return $null }
+    [ordered]@{ enabled = [bool]($hex.Substring($hex.Length - 4, 2) -in '10', '11'); upToDate = [bool]($hex.Substring($hex.Length - 2, 2) -eq '00') }
+}
+
+# Overall antivirus health as Windows Security Center reports it through wscapi.dll, without WMI:
+# 'good', 'notMonitored', 'poor', 'snooze', or $null when it cannot be read (Windows Server has no Security Center).
+if (-not (Get-Command Get-WscAvHealth -CommandType Function -ErrorAction SilentlyContinue)) {
+    function Get-WscAvHealth {
+        try {
+            $t = 'WinAudit.Wsc' -as [type]
+            if (-not $t) {
+                Add-Type -Namespace WinAudit -Name Wsc -ErrorAction Stop -MemberDefinition '[DllImport("wscapi.dll")] public static extern int WscGetSecurityProviderHealth(int providers, out int health);'
+                $t = 'WinAudit.Wsc' -as [type]
+            }
+            $h = 0
+            if ($t::WscGetSecurityProviderHealth(4, [ref]$h) -ne 0) { return $null }   # 4 = WSC_SECURITY_PROVIDER_ANTIVIRUS
+            switch ($h) { 0 { 'good' } 1 { 'notMonitored' } 2 { 'poor' } 3 { 'snooze' } default { $null } }
+        } catch { $null }
+    }
+}
+
 $avProducts = @()
 $scOk = $false
+$scError = $null
 try {
-    $avProducts = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntivirusProduct -ErrorAction Stop | ForEach-Object {
-        $hex = '{0:X6}' -f [int]$_.productState
-        [ordered]@{ name = "$($_.displayName)"; enabled = [bool]($hex.Substring(2, 2) -in '10', '11'); upToDate = [bool]($hex.Substring(4, 2) -eq '00') }
-    })
+    $scRaw = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntivirusProduct -ErrorAction Stop)
     $scOk = $true
-} catch {}
+    # One product with an odd productState must not hide the others.
+    foreach ($prod in $scRaw) {
+        if ($null -eq $prod) { continue }
+        $st = ConvertFrom-ProductState $prod.productState
+        $item = [ordered]@{ name = "$($prod.displayName)"; enabled = $null; upToDate = $null }
+        if ($st) { $item.enabled = $st.enabled; $item.upToDate = $st.upToDate }
+        $avProducts += $item
+    }
+} catch { $scError = "$($_.Exception.Message)" }
 # Windows Server has no Security Center: describe Defender from its own status instead.
 if (-not $scOk -and $defender) {
     $avProducts = @([ordered]@{ name = 'Windows Defender'; enabled = [bool]$mpStatus.AntivirusEnabled; upToDate = [bool]($defender.signatureAgeDays -le 7) })
 }
+$wscAvHealth = Get-WscAvHealth
 
 $exclusions = [ordered]@{ paths = @(); processes = @(); extensions = @() }
 try {
@@ -45,7 +78,10 @@ $smartScreen = $null
 if ($null -ne $smart) { $smartScreen = "$smart" }
 
 New-Section 'protection' ([ordered]@{
-    avProducts  = $avProducts
+    avProducts    = $avProducts
+    scError       = $scError
+    wscAvHealth   = $wscAvHealth
+    amRunningMode = $amRunningMode
     defender    = $defender
     exclusions  = $exclusions
     threats     = $threats

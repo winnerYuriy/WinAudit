@@ -76,6 +76,29 @@ Describe 'Specific facts' {
         (Invoke-Check 'updates').Raw | Should -Match '"pending":null'
     }
 
+    It 'protection keeps every Security Center product when one has an odd productState' {
+        $pre = 'function Get-WscAvHealth { ''good'' }; function Get-CimInstance { [pscustomobject]@{ displayName = ''Windows Defender''; productState = 393472 }; [pscustomobject]@{ displayName = ''Odd AV''; productState = ''x'' }; [pscustomobject]@{ displayName = ''ESET Security''; productState = 266240 } }'
+        $j = (Invoke-Check 'protection' $pre).Raw | ConvertFrom-Json
+        @($j.data.avProducts).Count | Should -Be 3
+        $eset = @($j.data.avProducts) | Where-Object { $_.name -eq 'ESET Security' }
+        $eset.enabled | Should -BeTrue
+        $eset.upToDate | Should -BeTrue
+        (@($j.data.avProducts) | Where-Object { $_.name -eq 'Windows Defender' }).enabled | Should -BeFalse
+        $j.data.wscAvHealth | Should -Be 'good'
+        $j.data.scError | Should -BeNullOrEmpty
+    }
+
+    It 'protection records why the Security Center query failed' {
+        $j = (Invoke-Check 'protection' 'function Get-CimInstance { throw ''no security center'' }').Raw | ConvertFrom-Json
+        $j.data.scError | Should -Match 'no security center'
+    }
+
+    It 'protection reads Security Center health through wscapi without failing' {
+        $j = (Invoke-Check 'protection').Raw | ConvertFrom-Json
+        $j.data.PSObject.Properties.Name | Should -Contain 'wscAvHealth'
+        if ($null -ne $j.data.wscAvHealth) { $j.data.wscAvHealth | Should -BeIn 'good', 'notMonitored', 'poor', 'snooze' }
+    }
+
     It 'protection survives Get-MpComputerStatus throwing' {
         $r = Invoke-Check 'protection' 'function Get-MpComputerStatus { throw ''x'' }'
         $r.Lines.Count | Should -Be 1

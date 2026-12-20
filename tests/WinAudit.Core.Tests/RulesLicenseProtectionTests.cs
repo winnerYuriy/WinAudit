@@ -14,8 +14,8 @@ public class RulesLicenseProtectionTests
         "{\"section\":\"license\",\"data\":{\"partOfDomain\":" + (domain ? "true" : "false") + ",\"products\":[" + products + "],\"kmsRegistry\":[],\"ifeoHooks\":[],\"activatorFiles\":[],\"activatorTasks\":[],\"activatorServices\":[],\"defenderExclusions\":[],\"hostsBlocked\":[],\"repacks\":[]" + extra + "}}";
     static string Kms(string name, int grace = 178, string host = "") =>
         "{\"name\":\"" + name + "\",\"channel\":\"VOLUME_KMSCLIENT\",\"keyChannel\":\"Volume:GVLK\",\"status\":\"Licensed\",\"graceDays\":" + grace + ",\"kmsHost\":\"" + host + "\",\"kmsClient\":true}";
-    static string Protection(string av, string defender = "null", string exclusions = "{\"paths\":[],\"processes\":[],\"extensions\":[]}", string threats = "[]") =>
-        "{\"section\":\"protection\",\"data\":{\"avProducts\":" + av + ",\"defender\":" + defender + ",\"exclusions\":" + exclusions + ",\"threats\":" + threats + ",\"smartScreen\":null}}";
+    static string Protection(string av, string defender = "null", string exclusions = "{\"paths\":[],\"processes\":[],\"extensions\":[]}", string threats = "[]", string extra = "") =>
+        "{\"section\":\"protection\",\"data\":{\"avProducts\":" + av + ",\"defender\":" + defender + ",\"exclusions\":" + exclusions + ",\"threats\":" + threats + ",\"smartScreen\":null" + extra + "}}";
 
     [Fact]
     public void PirateProneOldVersion_IsTechOnlyInfoInLicenseSection()
@@ -79,6 +79,55 @@ public class RulesLicenseProtectionTests
         var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":false,\"upToDate\":true}]")));
         Assert.Contains(f, x => x.Id == "prot.av.none" && x.Severity == Severity.Critical);
         Assert.DoesNotContain(f, x => x.Id == "prot.ok");
+    }
+
+    // Defender switched off because ESET took over, but Security Center's product list came back without ESET:
+    // Windows still reports antivirus health as good, so this is not an unprotected PC.
+    const string DefenderOff = "[{\"name\":\"Windows Defender\",\"enabled\":false,\"upToDate\":true}]";
+
+    [Fact]
+    public void Protection_DefenderOff_ThirdPartyNotListed_WscGood_NoCritical()
+    {
+        var f = Eval(TestScan.Of(Protection(DefenderOff, extra: ",\"wscAvHealth\":\"good\",\"amRunningMode\":\"Not running\",\"scError\":null")));
+        Assert.DoesNotContain(f, x => x.Severity == Severity.Critical);
+        var x1 = Assert.Single(f, x => x.Id == "prot.av.unlisted");
+        Assert.Equal(Severity.Info, x1.Severity);
+        Assert.Contains("good", x1.Tech.Detail);
+    }
+
+    [Fact]
+    public void Protection_DefenderPassive_ThirdPartyNotListed_NoCritical()
+    {
+        var f = Eval(TestScan.Of(Protection(DefenderOff,
+            "{\"mode\":\"Passive Mode\",\"realTime\":false,\"signatureAgeDays\":0,\"tamperProtected\":false}")));
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.none");
+        Assert.Contains(f, x => x.Id == "prot.av.unlisted");
+        Assert.DoesNotContain(f, x => x.Id == "prot.realtime.off");
+    }
+
+    [Fact]
+    public void Protection_SecurityCenterFailed_DefenderFallbackOff_WscGood_NoCritical()
+    {
+        var f = Eval(TestScan.Of(Protection(DefenderOff, extra: ",\"wscAvHealth\":\"good\",\"scError\":\"Invalid class\"")));
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.none");
+        Assert.Contains("Invalid class", Assert.Single(f, x => x.Id == "prot.av.unlisted").Tech.Detail);
+    }
+
+    [Fact]
+    public void Protection_NoEnabledAv_WscPoor_StillCritical()
+    {
+        var f = Eval(TestScan.Of(Protection(DefenderOff, extra: ",\"wscAvHealth\":\"poor\",\"amRunningMode\":\"Normal\"")));
+        Assert.Contains(f, x => x.Id == "prot.av.none" && x.Severity == Severity.Critical);
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.unlisted");
+    }
+
+    [Fact]
+    public void Protection_ThirdPartyListed_WscGood_IsOk()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":false,\"upToDate\":true},{\"name\":\"ESET Internet Security\",\"enabled\":true,\"upToDate\":true}]",
+            extra: ",\"wscAvHealth\":\"good\"")));
+        Assert.Contains(f, x => x.Id == "prot.ok" && x.Client.Title.Contains("ESET"));
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.unlisted");
     }
 
     [Fact]
