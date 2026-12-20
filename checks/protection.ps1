@@ -60,6 +60,24 @@ if (-not $scOk -and $defender) {
 }
 $wscAvHealth = Get-WscAvHealth
 
+# Running services of known antivirus vendors, confirmed by the file's valid signature. A third-party antivirus
+# can work while Security Center has no registration for it (then Windows shows only Defender, turned off).
+$avVendors = 'ESET', 'Kaspersky', 'Bitdefender', 'AVAST Software', 'AVG Technologies', 'McAfee', 'Sophos', 'Doctor Web',
+    'Trend Micro', 'Symantec', 'NortonLifeLock', 'F-Secure', 'Panda Security', 'Emsisoft', 'G DATA', 'Avira'
+$avServices = @()
+try {
+    $seen = @{}
+    foreach ($svc in @(Get-CimInstance Win32_Service -Filter "State='Running'" -ErrorAction Stop)) {
+        $text = "$($svc.Name) $($svc.DisplayName) $($svc.PathName)"
+        if ($text -notmatch '(?i)ESET|ekrn|Kaspersky|\bAVP|Bitdefender|vsserv|Avast|\bAVG|McAfee|Sophos|Dr\.?Web|Trend ?Micro|Symantec|Norton|F-Secure|Panda|Emsisoft|G ?DATA|Avira') { continue }
+        $signer = Get-Signer (Get-ExePath $svc.PathName)
+        $vendor = $avVendors | Where-Object { $signer -like "*$_*" } | Select-Object -First 1
+        if (-not $vendor -or $seen.ContainsKey($vendor)) { continue }
+        $seen[$vendor] = $true
+        $avServices += [ordered]@{ vendor = $vendor; service = "$($svc.Name)"; displayName = "$($svc.DisplayName)"; signer = $signer }
+    }
+} catch {}
+
 $exclusions = [ordered]@{ paths = @(); processes = @(); extensions = @() }
 try {
     $p = Get-MpPreference -ErrorAction Stop
@@ -82,6 +100,7 @@ New-Section 'protection' ([ordered]@{
     scError       = $scError
     wscAvHealth   = $wscAvHealth
     amRunningMode = $amRunningMode
+    avServices    = $avServices
     defender    = $defender
     exclusions  = $exclusions
     threats     = $threats

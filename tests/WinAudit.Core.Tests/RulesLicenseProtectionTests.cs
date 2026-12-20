@@ -121,6 +121,30 @@ public class RulesLicenseProtectionTests
         Assert.DoesNotContain(f, x => x.Id == "prot.av.unlisted");
     }
 
+    // The case from a real PC: Security Center lists only Windows Defender (productState 393472, off) although
+    // ESET Internet Security is installed and running; Windows health is not "good".
+    const string EsetService = ",\"avServices\":[{\"vendor\":\"ESET\",\"service\":\"ekrn\",\"displayName\":\"ESET Service\",\"signer\":\"ESET, spol. s r.o.\"}]";
+
+    [Fact]
+    public void Protection_DefenderOff_EsetRunningButNotRegistered_WarningNotCritical()
+    {
+        var f = Eval(TestScan.Of(Protection(DefenderOff, extra: ",\"wscAvHealth\":\"poor\",\"amRunningMode\":null" + EsetService)));
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.none");
+        var w = Assert.Single(f, x => x.Id == "prot.av.notRegistered");
+        Assert.Equal(Severity.Warning, w.Severity);
+        Assert.Contains("ESET", w.Client.Title);
+        Assert.Contains("ekrn", w.Tech.Detail);
+    }
+
+    [Fact]
+    public void Protection_EsetRunningAndListed_IsOkWithoutNotRegistered()
+    {
+        var f = Eval(TestScan.Of(Protection("[{\"name\":\"Windows Defender\",\"enabled\":false,\"upToDate\":true},{\"name\":\"ESET Internet Security\",\"enabled\":true,\"upToDate\":true}]",
+            extra: EsetService)));
+        Assert.Contains(f, x => x.Id == "prot.ok");
+        Assert.DoesNotContain(f, x => x.Id == "prot.av.notRegistered");
+    }
+
     [Fact]
     public void Protection_ThirdPartyListed_WscGood_IsOk()
     {

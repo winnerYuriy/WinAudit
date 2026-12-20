@@ -93,6 +93,12 @@ Describe 'Specific facts' {
         $j.data.scError | Should -Match 'no security center'
     }
 
+    It 'protection lists running antivirus services only with a vendor' {
+        $j = (Invoke-Check 'protection').Raw | ConvertFrom-Json
+        $j.data.PSObject.Properties.Name | Should -Contain 'avServices'
+        foreach ($s in @($j.data.avServices)) { $s.vendor | Should -Not -BeNullOrEmpty; $s.service | Should -Not -BeNullOrEmpty }
+    }
+
     It 'protection reads Security Center health through wscapi without failing' {
         $j = (Invoke-Check 'protection').Raw | ConvertFrom-Json
         $j.data.PSObject.Properties.Name | Should -Contain 'wscAvHealth'

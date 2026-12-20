@@ -27,11 +27,18 @@ namespace WinAudit.Core.Rules
             bool windowsSaysAvOn = string.Equals(wscHealth, "good", StringComparison.OrdinalIgnoreCase)
                 || (amMode != null && amMode.IndexOf("Passive", StringComparison.OrdinalIgnoreCase) >= 0);
 
+            var avServices = Facts.List(d, "avServices").Where(a => !string.IsNullOrEmpty(Facts.Str(a, "vendor"))).ToList();
+
             if (enabled.Count == 0 && windowsSaysAvOn)
                 yield return R.F("prot.av.unlisted", Severity.Info,
                     "Security Center lists no enabled antivirus, but Windows reports antivirus protection as on (health: "
                     + (wscHealth ?? "n/a") + ", Defender mode: " + (amMode ?? "n/a") + ")"
                     + (Facts.Str(d, "scError") != null ? "; Security Center query failed: " + Facts.Str(d, "scError") : "") + ".", av);
+            else if (enabled.Count == 0 && avServices.Count > 0)
+                yield return R.F("prot.av.notRegistered", Severity.Warning,
+                    "Security Center lists no enabled antivirus, but signed antivirus services are running: "
+                    + string.Join(", ", avServices.Select(a => Facts.Str(a, "vendor") + " (" + Facts.Str(a, "service") + ")")) + ".",
+                    avServices, R.Join(avServices.Select(a => Facts.Str(a, "vendor"))));
             else if (enabled.Count == 0)
                 yield return R.F("prot.av.none", Severity.Critical,
                     "No enabled antivirus registered in Security Center"
