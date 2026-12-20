@@ -190,7 +190,7 @@ public class RemediationFilesTests
     public static readonly string[] PlannedWarningIds =
     {
         "acc.autologon", "acc.uac.silent", "sys.bitlocker.off", "sys.secureBoot.off",
-        "fw.off", "fw.inbound.allow", "net.rdp.enabled", "net.remoteTool", "net.share.everyone", "prot.exclusions", "prot.realtime.off",
+        "fw.off", "fw.inbound.allow", "net.rdp.enabled", "net.remoteTool", "net.share.everyone", "prot.av.notRegistered", "prot.exclusions", "prot.realtime.off",
         "upd.notifyOnly", "upd.pending", "upd.stale", "upd.win10",
         "lic.hosts.other", "lic.notActivated", "lic.repack", "auto.suspiciousTasks", "auto.unsigned", "br.forcedExtensions",
         "pol.defender.off", "pol.firewall.off", "pol.remote.weak", "pol.restore.off", "pol.smartscreen.off",
